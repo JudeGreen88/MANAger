@@ -1,6 +1,6 @@
 # Roommates household ("דירת שותפים") - feature design
 
-Status: **V1.1, design only.** Nothing here is built until all seven V1 core completion
+Status: **V1.1, design only.** Nothing here is built until all eight V1 core completion
 criteria pass (CLAUDE.md rule 10). The feature name is a working title.
 
 ## 1. Why

@@ -19,6 +19,7 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
 - Chain ranking from each chain's nearest-branch price file, with distance (US9)
 - One combined shopping list for the chosen chain, rounded up to package sizes, no pantry staples (oil, salt, sugar, spices), price per item and total (US10)
 - Check-off list for use in the store (US11)
+- Accessibility: WCAG 2.0 A and AA checklist (IS 5568 level AA) and an accessibility statement (US23); details in the spec, "Accessibility (V1 core)"
 
 **V1.1** (only after all completion criteria pass): list download, meal history, "now" suggestion, private-label vs. brands, over-budget options (keep / cheaper brands / replace 1-2 dishes), Hebrew RTL, promotions/seasons/holidays, roommates household.
 
@@ -34,7 +35,8 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
 7. Budget ceiling = target budget + chosen flexibility (strict 0%, flexible up to 10%). If the plan cannot fit, say so clearly (V1 core).
 8. Savings baseline = average of the three chains for the same basket.
 9. Nutrition values are shown as estimates, from one official source (candidate: Israeli Ministry of Health database, to verify).
-10. Nothing outside V1 core is built before all seven completion criteria pass.
+10. Nothing outside V1 core is built before all eight completion criteria pass.
+11. Accessible by default: every screen follows the spec's accessibility checklist. Colour is never the only signal, every control has a text label, everything works by keyboard and with a screen reader, GPS is never the only way to set a location, and the accessibility statement claims only what was tested. The legal position (turnover exemption) is re-checked before any revenue, business registration or partnership.
 
 ## Completion criteria (definition of done)
 1. Sign-up to priced shopping list in under 5 minutes.
@@ -44,6 +46,7 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
 5. The plan stays within the budget ceiling, or the app says it cannot.
 6. No recipe contains an ingredient conflicting with a marked sensitivity or diet (including meat+dairy for kashrut); an automated test checks it.
 7. Runs on demo day from a public URL in a phone browser.
+8. Accessibility checklist passes: automated check with no serious or critical issue, manual keyboard, screen-reader and 200% text runs of the full flow, and the statement linked on every screen.
 
 ## Build order (PROPOSED; the spec mentions six phases but does not list them, team to confirm)
 1. Ingredient catalogue and tags (allergens, meat/dairy/pareve, nutrition per 100 g, package sizes).
@@ -51,9 +54,9 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
    2a. Risk-first spike before step 3: price a 15-20 item sample basket from real branch files of the three chains; report coverage, file date and the spread between chains in `docs/price_spike.md`.
 3. Profile and calculation engine (calorie/protein targets, budget ceiling, filters) with tests.
 4. AI plan generation restricted to the catalogue, plus single-meal swap.
-5. Streamlit UI: Auth0, questionnaire, location, plan, ranking, shopping list, check-off.
-6. Hardening and deploy: criteria tests, public URL, phone check.
-7. (V1.1, only after steps 1-6 and all seven criteria pass) Roommates household, see `docs/roommates_household.md`. Depends on step 3 (profile and filters) and step 5 (Auth0, UI), and on a chosen shared database.
+5. Streamlit UI: Auth0, questionnaire, location, plan, ranking, shopping list, check-off, accessibility statement. Test accessibility of the first screens early.
+6. Hardening and deploy: criteria tests, accessibility check (`docs/accessibility_check.md`), public URL, phone check.
+7. (V1.1, only after steps 1-6 and all eight criteria pass) Roommates household, see `docs/roommates_household.md`. Depends on step 3 (profile and filters) and step 5 (Auth0, UI), and on a chosen shared database.
 
 ## V1.1 completion criteria: roommates household
 H1. A shared meal passes the strictest common filter: an automated test over allergen, vegetarian/vegan and kashrut combinations (extends criterion 6).
@@ -77,8 +80,9 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Savings baseline | Average of the three chains |
 | UI design | Stitch prototype in `design/` (reference only, mock data labelled "Test data"); app stays Streamlit |
 | Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own Auth0 accounts; V1 core "people" only multiplies quantities |
+| Accessibility | V1 core: build to IS 5568 level AA (WCAG 2.0 A and AA checklist) with an accessibility statement and completion criterion 8, even though the turnover exemption (up to ILS 100,000) probably applies today |
 
-**Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library.
+**Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and Auth0 limits).
 
 ## Team and conventions
 Roles: price data; catalogue and AI prompt; interface and integration. Keep commits small, add a decision-log line whenever a decision changes. Test command: `python -m pytest -q` (activate `.venv` first).
