@@ -219,3 +219,14 @@ The design system uses a **Rounded** (`2`) shape language to reinforce a friendl
 - **Price Comparison Badge:** A compact pill badge highlighting the cheapest store in primary green (`Best Price: Rami Levy`) or a warm amber (`Save ₪4.50`) tag.
 - **Budget Progress Bar:** A rounded `8px`-tall track (`#E2E8F0`) filled with primary green that transitions to warm amber (`#D97706`) when approaching 85% of the weekly student budget.
 - **Meal Plan Day Card:** Collapsible card displaying the day header, total estimated cost in `title-md`, and nested ingredient rows.
+
+## Accessibility (overrides the palette and components above)
+
+The app must meet WCAG 2.0 AA (see the spec, "Accessibility (V1 core)"). Contrast ratios below were calculated for these colour pairs; other pairs still need checking.
+
+- `#16A34A` with white (3.30:1) and `#D97706` with white (3.19:1) are below the 4.5:1 minimum for normal text. For buttons, chips and text use green `#15803D` (5.02:1 with white, 4.79:1 on `#F8FAFC`) or `#006B2C` (6.69:1), and amber `#904D00` (6.47:1 with white).
+- `#64748B` on `#F1F5F9` is 4.34:1: use `#475569` (6.92:1) on that surface.
+- The focus ring must be clearly visible: use a solid ring, not 25% opacity.
+- Give input fields a border that is easy to see; `#CBD5E1` on white is only 1.48:1 (a team choice for readability).
+- Best price, budget warnings and checked items are stated in words or icons with a text name, never by colour alone.
+- The Stitch HTML screens are reference only and were not made or checked for accessibility.

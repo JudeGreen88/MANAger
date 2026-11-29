@@ -1,6 +1,6 @@
 # MANAger – Product Specification
 
-*Revised Nov 15, 2026 (previous version: Nov 1, 2026) · Team 6 les bgs*
+*Revised Nov 29, 2026 (previous version: Nov 15, 2026) · Team 6 les bgs*
 
 # Changes in this version
 
@@ -15,6 +15,8 @@
 5.  **What we are not building now.** Future ideas are split into "Nice to have" (pantry items, saved baseline cart, other plan durations) and "Out of scope" (other cities, multi-store shopping, a separate FastAPI backend, alternative team split). The MVP itself is split into V1 core and V1.1, and all open decisions from October 25 are settled.
 
 6.  **Rules clarified (new in this revision).** Budget ceiling includes the user's chosen flexibility; items without a price are handled the same way in every chain so the ranking compares identical baskets; kashrut is handled as a recipe-level rule, not only an ingredient tag; soy added to the allergen tags.
+
+7.  **Accessibility added (Nov 29, 2026).** The relevant parts of Israeli web-accessibility law are now part of the product: a new section in MVP scope, user story US23, an eighth completion criterion, two risks and a decision-log line. Items 1–6 describe the Nov 15 revision.
 
 MANAger (מנה + manager) is a mobile-first web app that plans a Jerusalem student's meals for the week, builds the shopping list, and ranks Shufersal, Rami Levy and Osher Ad from cheapest to most expensive for that basket. The app is not delivery-based: it sends the student to shop in person at the nearest branch, with a ready list in hand.
 
@@ -105,6 +107,7 @@ Stories marked V1 core are built this semester; V1.1 follows once V1 core passes
 | US20   | household member           | mark each meal as together or just me, and choose who takes part and each person's portion size (small / regular / large)                                                                               | the plan matches how we actually eat                              | V1.1         |
 | US21   | household member           | see one combined shopping list rounded to packages, with each person's share of the cost                                                       | we buy each package once and split the bill fairly                | V1.1         |
 | US22   | household member           | see how much the household saves compared with each of us shopping alone                                                                       | I know the benefit of planning together                           | V1.1         |
+| US23 | student with a disability | use the whole app with a screen reader, keyboard only or enlarged text | I can plan, compare and shop like any other student | V1 core |
 
 # 5. User flow
 
@@ -189,6 +192,8 @@ The MVP is split in two: V1 core is what we must deliver this semester, and V1.1
 
 - Interface in English.
 
+- **Accessibility:** every V1 core screen follows the accessibility requirements below, and the app has an accessibility statement (US23).
+
 - "How many people do you cook for": in V1 core this number only multiplies the quantities for the one profile. Separate profiles, diets and budgets for roommates come with the V1.1 household feature.
 
 ## V1.1
@@ -222,6 +227,93 @@ The questionnaire is the first thing a user completes after signing in. It also 
 | Sensitivities and special diets | Allergies and sensitivities (gluten, lactose, nuts, eggs, soy), vegetarian / vegan, kashrut                                                                         | Filters recipes and ingredients                         |
 | Eating habits                   | Meals per day and at what times, healthy vs. relaxed eating                                                                                                         | Weekly planning, and the "now" suggestion in V1.1       |
 
+## Accessibility (V1 core)
+
+MANAger is built to be usable by people with disabilities (blind and low vision, deaf and hard of hearing, motor and cognitive), following the Israeli rules for internet services. This section is the team's reading of those rules for this product; it is not legal advice.
+
+### What the law says
+
+- **Source:** the Equal Rights for Persons with Disabilities Law and the Service Accessibility Adjustments Regulations, 5773-2013, regulations 35 to 35F (35א–35ו).
+
+- **Standard:** websites that serve the public in Israel follow Israeli Standard IS 5568 at level AA (reg. 35A). The standard is based on the W3C Web Content Accessibility Guidelines (WCAG) 2.0.
+
+- **Web app, not a native app:** MANAger runs in the phone browser, so the website rule (35A) is the one we apply. The separate rule for native apps (35C) would matter only if we built one.
+
+- **Fixing problems:** under reg. 35A(d), a gap becomes a violation if it is not fixed within a reasonable time, at most 60 days, after a notice. After a notice, an alternative way to get the service must also be given as soon as possible.
+
+- **Enforcement:** according to Kol Zchut, a violation can lead to a criminal fine of about ₪150,000, civil compensation of up to ₪50,000 per claimant without proof of damage, an accessibility order from the Equal Rights Commission, or a class action.
+
+### Does it bind MANAger today?
+
+Probably not yet. Reg. 35F(g) exempts an exempt dealer (osek patur), or a body whose average annual turnover is up to ₪100,000, from the internet-service rules, and MANAger is a course project with no revenue. We have not established whether a student project counts as an obligated body at all. The exemption for older sites (35F(i)) does not fit a new app, and we do not rely on the exemption for closed services with up to 500 registered users (35F(e)). **The team decision is to build to the standard from the start**, because adding it later is harder and users with disabilities should be able to use the pilot. The legal position must be checked again before any revenue (premium, partnerships, sponsorship), registration as a business, or a partnership with a student union or campus.
+
+### Requirements
+
+The checklist below applies WCAG 2.0 levels A and AA to our screens. Numbers in the last column are WCAG success criteria.
+
+| Area | What MANAger must do | WCAG |
+|---|---|---|
+| Text alternatives | Every meaningful image, icon and icon-only button has a text name; decorative images are hidden from screen readers. Text is real text, not pictures of text. The budget gauge, nutrition summary and any chart also give their values as text. | 1.1.1, 1.4.5 |
+| Structure and forms | Real headings, lists and tables in a logical reading order. Every field in sign-up, onboarding, budget and location has a visible label that screen readers announce. | 1.3.1, 1.3.2, 2.4.6, 3.3.2 |
+| Colour and contrast | Colour is never the only signal: the cheapest chain, "price unknown", budget warnings, checked items and test data are also stated in words or symbols. Contrast is at least 4.5:1 for text and 3:1 for large text. Instructions do not depend on shape or position alone. | 1.3.3, 1.4.1, 1.4.3 |
+| Text size | Text can be enlarged to 200% on a phone without losing content or functions; zoom is never blocked. | 1.4.4 |
+| Keyboard and focus | The whole flow (choose, swap, rank, check off) works with a keyboard alone, in a logical order, with a visible focus mark and no focus traps. | 2.1.1, 2.1.2, 2.4.3, 2.4.7 |
+| Time and movement | No time limit or automatic refresh that the user cannot control (including the household check-off refresh in V1.1). Nothing flashes. | 2.2.1, 2.2.2, 2.3.1 |
+| Navigation | Each screen has a clear title, the same navigation in the same order, a way to skip repeated blocks, and link and button names that make sense. Screens that are not a step in the flow can be reached in more than one way. | 2.4.1, 2.4.2, 2.4.4, 2.4.5, 3.2.3, 3.2.4 |
+| Language | The page language is declared. Hebrew text inside the English interface (product and branch names) is marked as Hebrew. The V1.1 Hebrew interface declares Hebrew and right-to-left. | 3.1.1, 3.1.2 |
+| Errors and changes | Errors are described in text next to the field, with a suggested fix. Changing a field does not move the user without warning, and saved profile data can be reviewed and corrected. "The plan cannot fit the budget" is written text that says what to change. | 3.2.1, 3.2.2, 3.3.1, 3.3.3, 3.3.4 |
+| Code quality | Controls built with custom HTML expose a correct name, role and state to assistive technology. | 4.1.1, 4.1.2 |
+
+Team choices for phone use, beyond what WCAG 2.0 requires: touch targets of at least 44 px, and no content that needs sideways scrolling on a narrow screen.
+
+### Location, files, video and third parties
+
+- **Location:** GPS is never the only way; typing an address or neighbourhood always works (US5). Branch name and distance are shown as text, so any map is only an extra.
+
+- **Downloaded list (V1.1, US12):** documents posted by the service must be accessible (reg. 35A(c)), so a download uses a tagged, readable format, never an image of the list.
+
+- **Video and audio:** none is planned. If added, recorded video gets captions. The specific video duty (reg. 35D) applies to public authorities and to bodies with turnover above ₪5 million that produce or edit video.
+
+- **Third parties:** the exemption for third-party content (reg. 35B) covers content others supply that we did not produce, edit or order. Recipes generated for MANAger and our price screens are treated as our content. We check the Auth0 sign-in screens in the same tests and do not assume they are accessible.
+
+- **Advertisements:** reg. 35F(j) excludes ads only if the service information in them is also available accessibly. We apply the same checklist to sponsored placements.
+
+### Accessibility statement and contact
+
+A link called "Accessibility" is visible on every screen, including before sign-in. The statement (reg. 35E, following the guidance in IS 5568) says:
+
+- what was done to make the app accessible and how to use it;
+
+- what is not yet accessible, and how to get that information or service another way;
+
+- how to report a problem or ask for an adjustment: [contact name, email and phone to add];
+
+- details of an accessibility coordinator, if one has to be appointed (to verify; not assumed for a team of three);
+
+- the date of the last check.
+
+The statement describes only what was actually tested; it never claims full compliance without that. A reported problem gets an alternative way as soon as possible and a fix within 60 days at most.
+
+### How we test it
+
+- An automated accessibility check on every screen, with no serious or critical findings. Automated tools catch only part of the problems, so they are not enough alone.
+
+- A manual run of the full flow from sign-in to check-off: keyboard only, a phone screen reader (VoiceOver or TalkBack), and text at 200%.
+
+- A contrast check of the theme colours.
+
+- Results and known gaps are written in docs/accessibility_check.md, with the date.
+
+### To verify
+
+- The regulation text was read from an unofficial copy that says it reproduces the official Nevo text (page last updated April 2023). Check it against the current official version, including later amendments.
+
+- IS 5568 itself was not read. Check the edition in force and its Israeli changes to WCAG 2.0; some secondary sources mention WCAG 2.1.
+
+- Whether the standard or other rules require the statement in Hebrew while the V1 interface is in English. Until checked, we plan to publish it in Hebrew and English.
+
+- How far Streamlit and the Auth0 screens can meet the checklist (page language, custom components, focus, zoom). Test this early.
+
 ## Completion criteria (definition of done)
 
 1.  A new user goes from sign-up to a priced shopping list in under 5 minutes.
@@ -238,7 +330,9 @@ The questionnaire is the first thing a user completes after signing in. It also 
 
 7.  The app runs on the course demo day from a public URL, on a phone browser.
 
-**Non-negotiable rules:** test data is always labelled as such; the AI never invents prices or products; no feature outside V1 core is built before all seven criteria pass.
+8.  The app meets the accessibility checklist above (WCAG 2.0 A and AA): the automated check finds no serious or critical issue, the manual keyboard, screen-reader and 200% text runs of the full flow pass, and the accessibility statement is linked on every screen.
+
+**Non-negotiable rules:** test data is always labelled as such; the AI never invents prices or products; no feature outside V1 core is built before all eight criteria pass.
 
 # 7. Success metrics
 
@@ -289,6 +383,8 @@ The project is feasible because Israeli law requires supermarket chains to publi
 | Package sizes vs. recipe quantities                                | List under- or over-buys                       | Round up to the nearest package in code; ingredient reuse across recipes                                                                                                                  |
 | Roommates household (V1.1): strictest filter leaves few recipes; no shared storage in Streamlit | Few shared meals; households cannot be saved | Offer "just me" for the meal; choose a small shared database after V1 core (see `docs/roommates_household.md`) |
 | Beginner team, one semester                                        | Unfinished app                                 | Six-phase build order in CLAUDE.md; nothing outside V1 core before the completion criteria pass                                                                                           |
+| Accessibility gaps in Streamlit or the Auth0 screens | Users with disabilities cannot use the app; criterion 8 fails | Test the first screens early; prefer built-in Streamlit controls over custom HTML; record gaps and an alternative in the accessibility statement |
+| Accessibility law applies once the business conditions change | Notices, claims or fines | Build to IS 5568 level AA from the start; re-check the legal position before any revenue or partnership |
 
 **Team roles:** price data · catalogue and AI prompt · interface and integration.
 
@@ -341,11 +437,18 @@ All decisions left open on October 25 are now settled.
 | Promotions, seasons and holidays | V1.1                                                                                                       |
 | Savings baseline                 | Average of the three chains                                                                                |
 | Roommates household              | V1.1. Meals marked together or solo; shared meals use the strictest common filter, calculated in code; each participant picks a portion size; the owner builds and locks the plan; only the household total ceiling binds; the leftover part of a package is split by use; members join with an expiring invite code, owner approval and their own accounts |
+| Accessibility | V1 core. Build to IS 5568 level AA (checklist based on WCAG 2.0 A and AA), publish an accessibility statement, and make it completion criterion 8, even though the turnover exemption probably applies today |
 
-**Still open:** the cost per weekly plan (to estimate after 50 generations), the nutrition data source (to verify), and testing the open-source price-file library.
+**Still open:** the cost per weekly plan (to estimate after 50 generations), the nutrition data source (to verify), testing the open-source price-file library, and the accessibility items under "To verify" in section 6.
 
 # Sources
 
 - Supermarket transparency lowers prices — VoxEU
 
 - Price gaps between supermarket branches — Mako
+
+- [Website and app accessibility — Kol Zchut (Hebrew)](https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%92%D7%A9%D7%AA_%D7%90%D7%AA%D7%A8%D7%99_%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%95%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA_%D7%9C%D7%90%D7%A0%D7%A9%D7%99%D7%9D_%D7%A2%D7%9D_%D7%9E%D7%95%D7%92%D7%91%D7%9C%D7%95%D7%AA)
+
+- [Official regulations, 5773-2013 — Nevo (to check; text not readable in our check)](https://www.nevo.co.il/law_html/law01/500_865.htm)
+
+- [Unofficial copy of regulation 35 that we read (Hebrew)](https://adn-accesstime.com/%D7%A7%D7%A8%D7%99%D7%90%D7%94-%D7%A0%D7%95%D7%97%D7%94-%D7%99%D7%95%D7%AA%D7%A8-%D7%A9%D7%9C-%D7%AA%D7%A7%D7%A0%D7%94-35/)

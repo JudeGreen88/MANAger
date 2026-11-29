@@ -39,6 +39,31 @@ def ingredient_violations(ing: Ingredient, r: Restrictions) -> List[str]:
     return reasons
 
 
+def describe_violation(reason: str, catalogue: Dict[str, Ingredient]) -> str:
+    """A violation code as an English sentence (WCAG 1.4.1 and 3.3.1).
+
+    The UI shows this text, so a rejection is never signalled by colour or an
+    icon alone. Raises ValueError for a code this module does not produce.
+    """
+    if reason == "kashrut:meat_and_dairy":
+        return "Kashrut: the recipe mixes meat and dairy."
+    head, _, rest = reason.partition(":")
+    if head == "unknown" and rest:
+        return f"Unknown ingredient: {rest} is not in the catalogue."
+    # "allergen:dairy" for an ingredient, "milk:allergen:dairy" for a recipe.
+    name = "This ingredient"
+    if head in catalogue:
+        name = catalogue[head].name_en
+        head, _, rest = rest.partition(":")
+    if head == "allergen" and rest in ALLERGENS:
+        return f"{name} contains an allergen you marked: {rest}."
+    if head == "diet" and rest in {"vegetarian", "vegan"}:
+        return f"{name} does not fit a {rest} diet."
+    if head == "kashrut" and rest == "non_kosher":
+        return f"{name} is in a non-kosher category."
+    raise ValueError(f"unknown violation code {reason!r}")
+
+
 def allowed_ingredients(
     catalogue: Dict[str, Ingredient], r: Restrictions
 ) -> Dict[str, Ingredient]:
