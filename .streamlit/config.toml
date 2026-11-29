@@ -1,0 +1,8 @@
+# Colours chosen for WCAG AA text contrast. Keep in sync with
+# manager/accessibility.py (tests/test_accessibility.py checks this).
+[theme]
+base = "light"
+primaryColor = "#15803D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0B1C30"
