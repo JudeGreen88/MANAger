@@ -2,3 +2,4 @@ streamlit
 anthropic
 pytest
 tomli; python_version < "3.11"
+psycopg[binary]
