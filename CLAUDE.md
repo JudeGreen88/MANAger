@@ -80,6 +80,7 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Savings baseline | Average of the three chains |
 | UI design | Stitch prototype in `design/` (reference only, mock data labelled "Test data"); app stays Streamlit |
 | Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own Auth0 accounts; V1 core "people" only multiplies quantities |
+| Database | Neon (serverless Postgres) for saved profiles (US1): table `profiles` keyed by Auth0 `sub`, profile as JSONB; `DATABASE_URL` only in `.streamlit/secrets.toml` or env, never committed; setup in `docs/neon_setup.md` |
 | Accessibility | V1 core: build to IS 5568 level AA (WCAG 2.0 A and AA checklist) with an accessibility statement and completion criterion 8, even though the turnover exemption (up to ILS 100,000) probably applies today |
 
 **Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and Auth0 limits).
