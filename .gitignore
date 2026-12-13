@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 ~$*
 data/prices_cache/
+.streamlit/secrets.toml
