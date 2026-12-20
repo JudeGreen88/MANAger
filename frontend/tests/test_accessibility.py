@@ -9,11 +9,8 @@ try:
 except ImportError:  # Python < 3.11
     import tomli as tomllib
 
-from manager import accessibility as a11y
-from manager.catalogue import load_catalogue
-from manager.filters import Restrictions, describe_violation, recipe_violations
+from ui import accessibility as a11y
 
-CAT = load_catalogue()  # test data (labelled is_test_data)
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -115,27 +112,3 @@ def test_complete_statement_shows_all_content():
     assert "coordinator" in a11y.render_statement(
         replace(COMPLETE, coordinator="Test data coordinator")
     )
-
-
-def test_every_filter_violation_has_a_text_description():
-    everything = Restrictions(
-        allergens=frozenset({"gluten", "dairy", "nuts", "eggs", "soy"}),
-        vegan=True,
-        kosher=True,
-    )
-    codes = recipe_violations(list(CAT) + ["unicorn"], CAT, everything)
-    assert codes
-    for code in codes:
-        assert describe_violation(code, CAT).endswith(".")
-
-
-def test_violation_descriptions_name_the_problem():
-    assert (
-        describe_violation("milk:allergen:dairy", CAT)
-        == f"{CAT['milk'].name_en} contains an allergen you marked: dairy."
-    )
-    assert "vegan diet" in describe_violation("diet:vegan", CAT)
-    assert "non-kosher" in describe_violation("kashrut:non_kosher", CAT)
-    assert "meat and dairy" in describe_violation("kashrut:meat_and_dairy", CAT)
-    with pytest.raises(ValueError):
-        describe_violation("colour:red", CAT)

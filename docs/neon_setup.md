@@ -20,7 +20,7 @@ reset the password in Neon (Roles → Reset password).
 ```bash
 source .venv/bin/activate
 pip install -r requirements.txt
-DATABASE_URL="postgresql://..." python -m pytest -q tests/test_db.py
+DATABASE_URL="postgresql://..." python -m pytest -q backend/tests/test_db.py
 ```
 The round-trip test creates the `profiles` table if needed, writes one row
 labelled as test data, reads it back and deletes it.

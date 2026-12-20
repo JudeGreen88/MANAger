@@ -20,7 +20,8 @@ import requests
 from botocore.config import Config
 from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parent.parent
+BACKEND = Path(__file__).resolve().parent.parent
+ROOT = BACKEND.parent  # neon.ts, .neon and `neon env pull` live at the repo root
 BUCKET = "uploads"  # declared in neon.ts
 FUNCTION_SLUG = "hello"  # declared in neon.ts
 TIMEOUT = 30  # seconds; a suspended database takes a moment to wake

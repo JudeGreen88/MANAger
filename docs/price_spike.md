@@ -4,7 +4,7 @@ Status: **not run yet.** This file holds the plan, the candidates and the runboo
 results section after running it.
 
 ## Goal
-Show that real branch price files can price a 15-20 item sample basket from `data/catalogue.csv`
+Show that real branch price files can price a 15-20 item sample basket from `backend/data/catalogue.csv`
 for Shufersal, Rami Levy and Osher Ad, and measure how far apart the chains are.
 
 ## Candidates (from a web search; licences and maintenance NOT verified)

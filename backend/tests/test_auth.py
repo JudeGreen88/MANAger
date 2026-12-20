@@ -1,12 +1,7 @@
 """Offline tests of sign-in with a fake Neon Auth. No account is created."""
-from pathlib import Path
-
 import pytest
-from streamlit.testing.v1 import AppTest
 
-from manager import auth, profile_store
-
-APP = str(Path(__file__).resolve().parent.parent / "app.py")
+from manager import auth
 
 
 class Response:
@@ -87,22 +82,3 @@ def test_server_errors_are_not_shown_verbatim():
     with pytest.raises(auth.AuthError) as error:
         client(Broken()).current_user()
     assert "internal detail" not in str(error.value)
-
-
-def test_app_screens(monkeypatch):
-    fake = FakeNeonAuth()
-    monkeypatch.setattr(auth, "require", lambda name: "https://example.test/db/auth")
-    monkeypatch.setattr(auth.requests, "Session", lambda: fake)
-    monkeypatch.setattr(profile_store, "load_profile", lambda user_id: None)
-    app = AppTest.from_file(APP, default_timeout=30).run()
-    app.radio[0].set_value("Create account").run()
-    for field, value in zip(app.text_input, ["Test data", "a@example.test", PASSWORD]):
-        field.input(value)
-    app.button[0].click().run()
-    assert app.text[0].value == "Signed in as Test data (a@example.test)"
-    next(b for b in app.button if b.label == "Sign out").click().run()
-    assert "user" not in app.session_state
-    app.text_input[0].input("a@example.test")
-    app.text_input[1].input("wrong-test-data")
-    app.button[0].click().run()
-    assert app.error[0].value == "Error: Invalid email or password"

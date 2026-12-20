@@ -6,7 +6,7 @@ Source of truth for scope: `MANAger_Product_Specification.md`. If this file and 
 Mobile-first web app for Jerusalem students (19-30, dorms/shared flats, tight budget). It builds a weekly meal plan from a short profile, produces one shopping list, and ranks Shufersal, Rami Levy and Osher Ad from cheapest to most expensive for that basket. The user shops in person at the nearest branch. No delivery, no ordering. Main promise: save money.
 
 ## Stack
-Python, Streamlit, Claude API, Neon Auth login, shared GitHub repo. No separate FastAPI backend until Streamlit hits a real limit. UI language: English in V1 core (Hebrew RTL in V1.1).
+Python, Streamlit (`frontend/`), FastAPI (`backend/`), Claude API, Neon Auth login, shared GitHub repo. UI language: English in V1 core (Hebrew RTL in V1.1).
 
 ## Scope
 **V1 core** (build this semester):
@@ -23,7 +23,7 @@ Python, Streamlit, Claude API, Neon Auth login, shared GitHub repo. No separate 
 
 **V1.1** (only after all completion criteria pass): list download, meal history, "now" suggestion, private-label vs. brands, over-budget options (keep / cheaper brands / replace 1-2 dishes), Hebrew RTL, promotions/seasons/holidays, roommates household.
 
-**Later / out of scope**: pantry items at home; other plan durations; other cities or chains; families/non-students; splitting a basket across chains; separate backend; delivery or pick-up; medical advice.
+**Later / out of scope**: pantry items at home; other plan durations; other cities or chains; families/non-students; splitting a basket across chains; delivery or pick-up; medical advice.
 
 ## Non-negotiable rules
 1. Test data is always labelled as test data.
@@ -85,8 +85,9 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Accessibility | V1 core: build to IS 5568 level AA (WCAG 2.0 A and AA checklist) with an accessibility statement and completion criterion 8, even though the turnover exemption (up to ILS 100,000) probably applies today |
 | Neon | Services provisioned (`docs/neon.md`); choosing Neon as the shared database for app data is still to be confirmed |
 | Sign-in | Neon Auth, email and password, replaces Auth0 (2026-12-20); users are stored in Neon. The product specification still says Auth0 and needs updating |
-| Daily targets | Mifflin-St Jeor times a training-frequency factor, lose -15% / gain +10% (no deficit under BMI 18.5); protein 0.8-1.8 g/kg by goal and training (`manager/targets.py`). Estimates; factors still to be verified |
-| Open: two profile stores | The Database row (`profiles`, Auth0 `sub`, `manager/db.py`) predates the Neon Auth sign-in; the app uses `user_profiles` (`manager/profile_store.py`). Team to keep one |
+| Daily targets | Mifflin-St Jeor times a training-frequency factor, lose -15% / gain +10% (no deficit under BMI 18.5); protein 0.8-1.8 g/kg by goal and training (`backend/manager/targets.py`). Estimates; factors still to be verified |
+| Railway and code layout | Railway project `MANAger`: environments `production` (branch `main`) and `dev` (branch `dev`), each with services `frontend` and `backend`, root directories `/frontend` and `/backend`; app code is developed in two separate folders, `frontend/` and `backend/` (decided 2026-12-20). Replaces the earlier "no separate backend" scope: `backend/` is a FastAPI service that does all calculation, sign-in checks and data access; `frontend/` is Streamlit and reaches it only over HTTP (`docs/railway.md`) |
+| Open: two profile stores | The Database row (`profiles`, Auth0 `sub`, `backend/manager/db.py`) predates the Neon Auth sign-in; the app uses `user_profiles` (`backend/manager/profile_store.py`). Team to keep one |
 
 **Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and sign-in screen limits).
 
