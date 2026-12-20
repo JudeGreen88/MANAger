@@ -21,7 +21,7 @@ with st.form("prefs", border=False):
     with st.container(border=True):
         st.markdown("**💰 Budget de la semaine**")
         budget = st.slider(
-            "Budget (₪)", 50, 1000, int(prefs["budget"]), step=10, format="%d ₪", label_visibility="collapsed"
+            "Budget (₪)", 50, 1000, int(prefs["budget"]), step=10, format="%d\u00a0₪", label_visibility="collapsed"
         )
         st.markdown("**🏠 Combien de personnes mangent ?**")
         nb = st.segmented_control(

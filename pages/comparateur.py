@@ -68,11 +68,8 @@ with st.expander("Détail produit par produit"):
     for i, ligne in enumerate(comp["paniers"][classement[0]]["lignes"]):
         rangee = {"Produit": f'{catalogue[ligne["id"]]["emoji"]} {ligne["nom"]}', "Quantité": ligne["a_acheter"]}
         for ch, nom in donnees.CHAINES.items():
-            rangee[nom] = comp["paniers"][ch]["lignes"][i]["cout"]
+            cout = comp["paniers"][ch]["lignes"][i]["cout"]
+            rangee[nom] = "prix inconnu" if cout is None else cx.shekels(cout)
         lignes.append(rangee)
-    st.dataframe(
-        lignes,
-        hide_index=True,
-        width="stretch",
-        column_config={n: st.column_config.NumberColumn(n, format="%.2f ₪") for n in donnees.CHAINES.values()},
-    )
+    # Prix déjà mis en forme (virgule décimale) : le tableau n'a pas besoin de les trier.
+    st.dataframe(lignes, hide_index=True, width="stretch")

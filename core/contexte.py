@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from services import menu
+from services import formats, menu
 
 from . import db, donnees
 
@@ -42,13 +42,14 @@ def bandeau_prix_fictifs() -> None:
         )
     else:
         st.caption(
-            f"Prix publiés par les chaînes, mis à jour le {p['date']}. "
+            f"Prix publiés par les chaînes, mis à jour le {formats.date_longue(p['date'])}. "
             "Promotions réservées aux membres de club non appliquées."
         )
 
 
 def shekels(x: float) -> str:
-    return f"{x:,.2f} ₪".replace(",", " ").replace(".", ",")
+    """Prix au format français : « 138,04 ₪ » (voir services/formats.py)."""
+    return formats.prix(x)
 
 
 def lien_jour(i: int) -> str:

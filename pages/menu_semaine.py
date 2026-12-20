@@ -6,7 +6,7 @@ import streamlit as st
 from components import carte_recette, fiche, theme
 from core import config, db, donnees
 from core import contexte as cx
-from services import calculs, ia, menu, regles
+from services import calculs, formats, ia, menu, regles
 
 u = cx.utilisateur()
 prefs = cx.preferences()
@@ -16,7 +16,7 @@ recettes = cx.recettes()
 semaine, plats = cx.menu_courant()
 nb = prefs["nb_personnes"]
 
-theme.entete("Menu de la semaine", f"Semaine du {semaine} · {nb} personne{'s' if nb > 1 else ''}")
+theme.entete("Menu de la semaine", f"{formats.semaine_du(semaine)} · {nb} personne{'s' if nb > 1 else ''}")
 cx.bandeau_prix_fictifs()
 
 
