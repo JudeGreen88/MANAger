@@ -9,10 +9,9 @@ from core import db, donnees
 from services import calculs, magasins, menu, regles
 
 u = cx.utilisateur()
-prenom = u["nom"].split("@")[0].split(" ")[0].capitalize()
-theme.entete(f"Bonjour {prenom} 👋", "Voici votre semaine en un coup d'œil.")
-
 prefs = db.lire_preferences(u["id"])
+prenom = ((prefs or {}).get("prenom") or "").strip() or u["nom"].split("@")[0].split(" ")[0].capitalize()
+theme.entete(f"Bonjour {prenom} 👋", "Voici votre semaine en un coup d'œil.")
 if prefs is None:
     theme.etat_vide(
         "👋", "Bienvenue !", "Commençons par votre profil : budget, personnes et préférences, en 30 secondes."
@@ -84,6 +83,24 @@ with gauche:
                         semaine,
                         True,
                     )
+
+with gauche:
+    lignes = []
+    for d in (1, 2):
+        j = aujourdhui + d
+        if j > 6:
+            continue
+        r = recettes.get(plats[j]["recette_id"])
+        nom_r = html.escape(r["nom"]) if r else "Pas de dîner prévu"
+        quand = "Demain" if d == 1 else "Après-demain"
+        lignes.append(
+            f"<li><span><small>{quand} · {menu.JOURS[j]}</small><b>{nom_r}</b></span>"
+            + (f"<small>{cx.cout_portion_txt(r, catalogue, prix_chaines)}</small>" if r else "")
+            + "</li>"
+        )
+    if lignes:
+        st.markdown('<h2 class="titre-section">Les prochains dîners</h2>', unsafe_allow_html=True)
+        st.markdown(f'<ul class="prochains">{"".join(lignes)}</ul>', unsafe_allow_html=True)
 
 with droite:
     besoins = calculs.besoins_semaine(plats, recettes, prefs["nb_personnes"])

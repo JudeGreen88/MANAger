@@ -3,7 +3,7 @@ from datetime import date
 
 import streamlit as st
 
-from components import carte_recette, fiche, theme
+from components import badges, carte_recette, fiche, theme
 from core import config, db, donnees
 from core import contexte as cx
 from services import calculs, formats, ia, menu, regles
@@ -129,6 +129,8 @@ nb_cuisines = sum(p["cuisine"] and p["recette_id"] is not None for p in plats)
 theme.resume_semaine(total, valeur, prefs["budget"], nb_vege, len(presents), nb_cuisines, cx.shekels, formats.approx)
 if total > prefs["budget"]:
     st.error("Le menu dépasse votre budget : remplacez un plat cher (triez par « moins cher d'abord »).")
+
+st.markdown(badges.legende(), unsafe_allow_html=True)
 
 # --- Les 7 jours : grille responsive (CSS grid sur le conteneur « grille ») ---
 aujourdhui = (date.today().weekday() + 1) % 7  # dimanche = 0, comme en Israël

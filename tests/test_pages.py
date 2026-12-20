@@ -56,3 +56,11 @@ def test_bandeau_prix_fictifs_une_fois_et_masquable(utilisateur):
     assert sum("Prix fictifs</b>" in m.value for m in at.markdown) == 1
     at.button(key="masquer_bandeau").click().run()
     assert not any("Prix fictifs</b>" in m.value for m in at.markdown)
+
+
+def test_badges_ont_une_definition():
+    from components import badges
+
+    h = badges.chips({"cacherout": "halavi", "vegetarien": False, "sans_gluten": False})
+    assert "Halavi = à base de lait" in h
+    assert "ni lait ni viande" in badges.legende() and "à base de viande" in badges.legende()
