@@ -9,7 +9,6 @@ theme.etroite()
 prefs = cx.preferences()
 semaine, plats = cx.menu_courant()
 theme.entete("Liste de courses", "Quantités additionnées sur toute la semaine, rangées par rayon.")
-cx.bandeau_prix_fictifs()
 
 supplements = db.supplements(cx.utilisateur()["id"], semaine) if plats is not None else []
 if not plats and not supplements:

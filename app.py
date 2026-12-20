@@ -3,7 +3,8 @@
 import streamlit as st
 
 from components import theme
-from core import auth
+from core import auth, donnees
+from core import contexte as cx
 
 VERSION = "5"
 
@@ -110,6 +111,7 @@ with st.container(horizontal=True, key="nav", gap="small"):
     if st.button("Quitter", icon=":material/logout:", help=f"Se déconnecter ({utilisateur['email']})", type="tertiary"):
         auth.deconnexion()
 
+cx.bandeau_prix_fictifs()
 page.run()
 st.divider()
-st.caption(f"Panier de la semaine · version {VERSION}")
+st.caption(f"Panier de la semaine · version {VERSION}" + (" · prix fictifs" if donnees.prix()["fictif"] else ""))

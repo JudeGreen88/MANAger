@@ -222,3 +222,11 @@ h2.titre-section {font-size: 1.15rem !important; font-weight: 700 !important; ma
 details.info {margin-top: .4rem; font-size: .9rem;}
 details.info summary {cursor: pointer; color: var(--accent-texte); font-weight: 600; min-height: 44px; display: flex; align-items: center;}
 details.info p {margin: .2rem 0 .4rem; color: var(--gris);}
+
+/* Bandeau « prix fictifs » : une ligne, discret, masquable */
+.st-key-bandeau_prix {background: var(--astuce-bg); border: 1px solid var(--ambre); border-radius: 10px; padding: .15rem .6rem; margin-bottom: .6rem; min-height: 2.75rem;}
+.st-key-bandeau_prix p {margin: 0; font-size: .95rem;}
+.st-key-bandeau_prix .stMarkdown {flex: 1 1 auto;}
+.badge-budget {display: inline-block; padding: .35rem .8rem; border-radius: 999px; font-size: 1rem; border: 1px solid var(--bord); background: var(--sable);}
+.badge-budget.depasse {border-color: var(--rouge); color: var(--rouge);}
+.badge-budget.alerte {border-color: var(--ambre);}

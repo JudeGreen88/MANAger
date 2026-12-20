@@ -117,6 +117,18 @@ def jauge_budget(cout: float, budget: float, texte_cout: str, texte_reste: str) 
     )
 
 
+def badge_budget(cout: float, budget: float, texte_cout: str, texte_budget: str) -> None:
+    """Pastille compacte « 138 ₪ / 200 ₪ » (le détail des coûts est sur la page Menu)."""
+    ratio = 0 if budget <= 0 else cout / budget
+    classe = "ok" if ratio <= 0.85 else ("alerte" if ratio <= 1 else "depasse")
+    etat = "dans le budget" if ratio <= 1 else "au-dessus du budget"
+    st.markdown(
+        f'<div class="badge-budget {classe}" role="status"><b>{texte_cout}</b> / {texte_budget}'
+        f'<span class="sr-only"> : {etat}</span></div>',
+        unsafe_allow_html=True,
+    )
+
+
 EXPLICATION_DEUX_PRIX = (
     "En magasin on achète des paquets entiers (un sac de riz d'1 kg, une boîte de 12 œufs…). "
     "« Courses à acheter » est ce que vous payez à la caisse. « Valeur des repas » ne compte que la part "

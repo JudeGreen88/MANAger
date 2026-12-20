@@ -11,7 +11,6 @@ from services import calculs, magasins, menu, regles
 u = cx.utilisateur()
 prenom = u["nom"].split("@")[0].split(" ")[0].capitalize()
 theme.entete(f"Bonjour {prenom} 👋", "Voici votre semaine en un coup d'œil.")
-cx.bandeau_prix_fictifs()
 
 prefs = db.lire_preferences(u["id"])
 if prefs is None:
@@ -91,7 +90,7 @@ with droite:
     comp = calculs.comparer_chaines(besoins, catalogue, prix_chaines)
     if comp["moins_chere"]:
         total = comp["paniers"][comp["moins_chere"]]["total"]
-        theme.jauge_budget(total, prefs["budget"], cx.shekels(total), cx.shekels(abs(prefs["budget"] - total)))
+        theme.badge_budget(total, prefs["budget"], cx.shekels(total), cx.shekels(prefs["budget"]))
         theme.carte(
             f'<div class="carte-titre">Magasin conseillé</div>'
             f'<div class="carte-valeur">🏆 {html.escape(donnees.CHAINES[comp["moins_chere"]])}</div>'

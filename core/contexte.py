@@ -33,18 +33,29 @@ def sauver_menu(semaine: str, plats: list[dict]) -> None:
 
 
 def bandeau_prix_fictifs() -> None:
+    """Bandeau d'information sur les prix : UNE seule ligne, affichée une fois pour toutes les pages (app.py).
+
+    Prix fictifs : le bandeau peut être masqué pour la session, une pastille « Prix fictifs » reste dans le pied de page.
+    """
     p = donnees.prix()
-    if p["fictif"]:
-        st.warning(
-            "⚠️ **PRIX FICTIFS** — données d'essai inventées pour tester l'application. "
-            "Ce ne sont pas les vrais prix des magasins.",
-            icon=None,
-        )
-    else:
+    if not p["fictif"]:
         st.caption(
             f"Prix publiés par les chaînes, mis à jour le {formats.date_longue(p['date'])}. "
             "Promotions réservées aux membres de club non appliquées."
         )
+        return
+    if st.session_state.get("bandeau_masque"):
+        return
+    with st.container(horizontal=True, vertical_alignment="center", key="bandeau_prix", gap="small"):
+        st.markdown(
+            '<p class="bandeau-texte"><b>⚠️ Prix fictifs</b> · données d\'essai, pas les vrais prix des magasins.</p>',
+            unsafe_allow_html=True,
+        )
+        if st.button(
+            "Masquer", icon=":material/close:", type="tertiary", key="masquer_bandeau", help="Masquer ce message"
+        ):
+            st.session_state["bandeau_masque"] = True
+            st.rerun()
 
 
 def shekels(x: float) -> str:

@@ -47,3 +47,12 @@ def test_page_avec_menu(page, utilisateur):
     db.ecrire_menu(utilisateur["id"], db.debut_semaine(), plats)
     at = ouvrir(page, utilisateur)
     assert not at.exception, [e.value for e in at.exception]
+
+
+def test_bandeau_prix_fictifs_une_fois_et_masquable(utilisateur):
+    at = AppTest.from_file(str(RACINE / "app.py"), default_timeout=30)
+    at.session_state["email_demo"] = utilisateur["email"]
+    at.run()
+    assert sum("Prix fictifs</b>" in m.value for m in at.markdown) == 1
+    at.button(key="masquer_bandeau").click().run()
+    assert not any("Prix fictifs</b>" in m.value for m in at.markdown)

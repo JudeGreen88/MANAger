@@ -17,7 +17,6 @@ semaine, plats = cx.menu_courant()
 nb = prefs["nb_personnes"]
 
 theme.entete("Menu de la semaine", f"{formats.semaine_du(semaine)} · {nb} personne{'s' if nb > 1 else ''}")
-cx.bandeau_prix_fictifs()
 
 
 def generer():
