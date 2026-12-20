@@ -3,7 +3,7 @@ import streamlit as st
 from components import carte_recette, theme
 from core import contexte as cx
 from core import db, donnees
-from services import calculs, magasins
+from services import bidi, calculs, magasins
 
 theme.etroite()
 prefs = cx.preferences()
@@ -107,10 +107,14 @@ for categorie, nom_rayon in RAYONS + [(c, c) for c in sorted(inconnues)]:
                 key=f"achat_{semaine}_{ligne['id']}",
             )
             # Nom hébreu hors du libellé : une case à cocher ne peut pas porter lang="he".
-            st.markdown(f'<div class="nom-he">{theme.hebreu(ligne["nom_he"])}</div>', unsafe_allow_html=True)
+            if cx.preferences().get("afficher_hebreu", True):
+                st.markdown(f'<div class="nom-he">{theme.hebreu(ligne["nom_he"])}</div>', unsafe_allow_html=True)
 
 texte = f"Courses — {donnees.CHAINES[chaine]}\n" + "\n".join(
-    f"[ ] {ligne['nom']} / {ligne['nom_he']} : {ligne['a_acheter']}" for ligne in pa["lignes"]
+    f"[ ] {ligne['nom']}"
+    + (f" / {bidi.isoler_texte(ligne['nom_he'])}" if cx.preferences().get("afficher_hebreu", True) else "")
+    + f" : {ligne['a_acheter']}"
+    for ligne in pa["lignes"]
 )
 st.download_button(
     "Télécharger la liste",

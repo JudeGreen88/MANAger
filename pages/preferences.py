@@ -19,6 +19,17 @@ PERSONNES = {1: "🧍 Seul", 2: "👥 2", 3: "👥 3", 4: "👥 4"}
 
 with st.form("prefs", border=False):
     with st.container(border=True):
+        st.markdown("**👋 Votre prénom**")
+        prenom = st.text_input(
+            "Prénom", value=prefs.get("prenom", ""), max_chars=30, help="Pour vous accueillir : « Bonjour Johan »."
+        )
+        st.markdown("**🔤 Noms en hébreu**")
+        afficher_hebreu = st.toggle(
+            "Afficher les noms en hébreu",
+            value=bool(prefs.get("afficher_hebreu", True)),
+            help="Sous chaque produit de la liste de courses, comme sur les étiquettes du magasin.",
+        )
+    with st.container(border=True):
         st.markdown("**💰 Budget de la semaine**")
         budget = st.slider(
             "Budget (₪)", 50, 1000, int(prefs["budget"]), step=10, format="%d\u00a0₪", label_visibility="collapsed"
@@ -97,6 +108,9 @@ if envoye:
         db.ecrire_preferences(
             u["id"],
             {
+                **prefs,  # ne jamais perdre les réglages qui ne sont pas dans ce formulaire (allergènes, goûts…)
+                "prenom": prenom.strip(),
+                "afficher_hebreu": afficher_hebreu,
                 "budget": float(budget),
                 "nb_personnes": nb or 1,
                 "cacherout": cacherout,

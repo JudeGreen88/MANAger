@@ -6,6 +6,7 @@ from functools import lru_cache
 import streamlit as st
 
 from core import config
+from services import bidi
 
 NOUVEL_ONGLET = '<span class="sr-only"> (s\'ouvre dans un nouvel onglet)</span>'
 
@@ -82,7 +83,7 @@ def deco(texte: str) -> str:
 
 def hebreu(texte: str) -> str:
     """Texte en hébreu, marqué comme tel (langue + sens de lecture)."""
-    return f'<span lang="he" dir="rtl">{html.escape(texte)}</span>'
+    return bidi.hebreu(texte)
 
 
 def entete(titre: str, sous_titre: str = "") -> None:

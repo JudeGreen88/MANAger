@@ -19,6 +19,8 @@ PREFS_DEFAUT = {
     "allergenes": [],  # allergènes déclarés (règle stricte, jamais d'exception)
     "temps_max": 60,  # minutes de cuisine maximum en semaine
     "onboarding_fait": False,
+    "afficher_hebreu": True,  # noms hébreux des produits (liste de courses, etc.)
+    "prenom": "",
     "magasins": {},  # {chaine: id du magasin préféré}
 }
 

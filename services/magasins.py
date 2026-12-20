@@ -5,6 +5,7 @@ from functools import lru_cache
 from urllib.parse import quote
 
 from core.config import CHAINES, DOSSIER_DATA
+from services import bidi
 
 
 @lru_cache
@@ -37,4 +38,4 @@ def lien_itineraire(m: dict) -> str:
 
 
 def libelle(m: dict) -> str:
-    return f'{m["nom"]} — {m["adresse"]}'
+    return f"{bidi.isoler_texte(m['nom'])} — {bidi.isoler_texte(m['adresse'])}"
