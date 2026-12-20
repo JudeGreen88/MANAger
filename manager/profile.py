@@ -1,0 +1,98 @@
+"""The onboarding answers (US2-US4, US6) and what code derives from them.
+
+Calorie and protein targets are in manager/targets.py.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import List, Optional, Tuple
+
+from manager.catalogue import ALLERGENS
+from manager.filters import Restrictions
+
+SEXES = ("female", "male")
+TRAINING_TYPES = ("strength", "cardio")
+GOALS = ("lose", "maintain", "gain")
+STYLES = ("healthy", "relaxed")
+MEALS = ("breakfast", "lunch", "dinner")
+DIETS = ("none", "vegetarian", "vegan")
+FLEXIBILITY_PERCENT = (0, 10)  # strict / up to 10% over
+
+# field -> (label, lowest, highest)
+NUMBERS = {
+    "age": ("Age", 18, 99),
+    "height_cm": ("Height (cm)", 120, 230),
+    "weight_kg": ("Weight (kg)", 35, 250),
+    "training_per_week": ("Training sessions per week", 0, 14),
+    "current_weekly_spend": ("What you spend on food per week today (₪)", 0, 5000),
+    "target_weekly_budget": ("What you want to spend per week (₪)", 30, 5000),
+    "people": ("How many people you cook for", 1, 10),
+}
+
+
+@dataclass(frozen=True)
+class Profile:
+    age: Optional[int] = None
+    height_cm: Optional[int] = None
+    weight_kg: Optional[float] = None
+    sex: Optional[str] = None
+    training_per_week: Optional[int] = None
+    training_types: Tuple[str, ...] = ()
+    goal: Optional[str] = None
+    liked: Tuple[str, ...] = ()  # catalogue ids
+    disliked: Tuple[str, ...] = ()
+    meals: Tuple[str, ...] = ()
+    style: Optional[str] = None
+    allergens: Tuple[str, ...] = ()
+    diet: str = "none"
+    kosher: bool = False
+    current_weekly_spend: Optional[float] = None
+    target_weekly_budget: Optional[float] = None
+    flexibility_percent: int = 0
+    people: Optional[int] = None
+
+    def errors(self) -> List[str]:
+        """Problems as sentences that say what to fix; empty when valid."""
+        found = []
+        for name, (label, low, high) in NUMBERS.items():
+            value = getattr(self, name)
+            if value is None or not low <= value <= high:
+                found.append(f"{label}: enter a number from {low} to {high}.")
+        for value, allowed, label in (
+            (self.sex, SEXES, "Sex"),
+            (self.goal, GOALS, "Training goal"),
+            (self.style, STYLES, "Eating style"),
+            (self.diet, DIETS, "Diet"),
+            (self.flexibility_percent, FLEXIBILITY_PERCENT, "Budget flexibility"),
+        ):
+            if value not in allowed:
+                found.append(f"{label}: choose one of the options.")
+        if not self.meals or set(self.meals) - set(MEALS):
+            found.append("Meals: choose at least one meal to plan.")
+        if set(self.training_types) - set(TRAINING_TYPES):
+            found.append("Type of training: choose from the options.")
+        if set(self.allergens) - ALLERGENS:
+            found.append("Sensitivities: choose from the options.")
+        if set(self.liked) & set(self.disliked):
+            found.append("Foods: the same food is both liked and disliked. Remove it from one list.")
+        return found
+
+    def budget_ceiling(self) -> float:
+        """Target plus the chosen flexibility (rule 7), in shekels."""
+        return round(self.target_weekly_budget * (100 + self.flexibility_percent) / 100, 2)
+
+    def restrictions(self) -> Restrictions:
+        return Restrictions(
+            allergens=frozenset(self.allergens),
+            vegetarian=self.diet == "vegetarian",
+            vegan=self.diet == "vegan",
+            kosher=self.kosher,
+        )
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Profile":
+        known = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        return cls(**{k: tuple(v) if isinstance(v, list) else v for k, v in known.items()})
