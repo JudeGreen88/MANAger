@@ -7,6 +7,24 @@ Tout est calculé par le CODE à partir du catalogue, jamais par l'IA.
 # Quantité maximale PAR PERSONNE pour un ingrédient, selon son unité.
 QUANTITE_MAX = {"g": 400, "ml": 300, "piece": 4}
 
+# Allergènes déclarables par l'utilisateur (liste officielle israélienne des allergènes à déclarer).
+ALLERGENES = {
+    "gluten": "Gluten",
+    "lait": "Lait",
+    "oeufs": "Œufs",
+    "arachides": "Arachides",
+    "fruits_a_coque": "Fruits à coque",
+    "sesame": "Sésame",
+    "soja": "Soja",
+    "poisson": "Poisson",
+    "crustaces": "Crustacés",
+    "mollusques": "Mollusques",
+    "moutarde": "Moutarde",
+    "celeri": "Céleri",
+    "lupin": "Lupin",
+    "sulfites": "Sulfites",
+}
+
 NOMS_CACHEROUT = {"bassari": "Bassari (viande)", "halavi": "Halavi (lait)", "parve": "Parvé"}
 
 
@@ -26,7 +44,23 @@ def proprietes(recette: dict, catalogue: dict) -> dict:
         "cacherout": cacherout,
         "vegetarien": all(ing["vegetarien"] for ing in ings),
         "sans_gluten": not any(ing["gluten"] for ing in ings),
+        "allergenes": allergenes(recette, catalogue),
     }
+
+
+def allergenes(recette: dict, catalogue: dict) -> list[str]:
+    """Allergènes présents dans la recette (union de ceux de ses ingrédients), triés."""
+    trouves: set[str] = set()
+    for ing in recette["ingredients"]:
+        fiche = catalogue.get(ing["id"])
+        if fiche is not None:
+            trouves.update(fiche.get("allergenes", []))
+    return sorted(trouves)
+
+
+def allergene_inconnu(recette: dict, catalogue: dict) -> bool:
+    """Vrai si un ingrédient n'a pas de liste d'allergènes : on ne peut alors rien garantir."""
+    return any("allergenes" not in catalogue.get(i["id"], {"allergenes": []}) for i in recette["ingredients"])
 
 
 def erreurs_recette(recette, catalogue: dict) -> list[str]:
@@ -76,7 +110,12 @@ def erreurs_recette(recette, catalogue: dict) -> list[str]:
 
 
 def compatible(recette: dict, prefs: dict, catalogue: dict) -> bool:
-    """La recette respecte-t-elle les préférences de l'utilisateur ?"""
+    """La recette respecte-t-elle les règles STRICTES de l'utilisateur ?
+
+    Cacherout, régime, allergènes déclarés, ingrédients détestés et temps de cuisine maximum.
+    Sécurité : si un ingrédient n'a pas d'information d'allergènes, la recette est refusée dès
+    qu'un allergène est déclaré (on ne devine jamais).
+    """
     p = proprietes(recette, catalogue)
     if p["cacherout"] not in prefs["cacherout"]:
         return False
@@ -84,5 +123,13 @@ def compatible(recette: dict, prefs: dict, catalogue: dict) -> bool:
         return False
     if prefs["sans_gluten"] and not p["sans_gluten"]:
         return False
+    declares = set(prefs.get("allergenes", []))
+    if declares:
+        if allergene_inconnu(recette, catalogue) or declares & set(p["allergenes"]):
+            return False
     a_eviter = set(prefs["a_eviter"])
-    return not any(i["id"] in a_eviter for i in recette["ingredients"])
+    if any(i["id"] in a_eviter for i in recette["ingredients"]):
+        return False
+    temps_max = prefs.get("temps_max")
+    minutes = recette.get("minutes")
+    return not (temps_max and minutes and minutes > temps_max)

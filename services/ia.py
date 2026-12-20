@@ -18,6 +18,7 @@ ESSAIS_MAX = 3
 
 SYSTEME = """Tu crées des recettes de dîner simples et économiques pour des étudiants à Jérusalem.
 Règles strictes :
+- Respecte les allergènes interdits : chaque ingrédient du catalogue est vérifié par le code.
 - Utilise UNIQUEMENT les ids d'ingrédients de la liste fournie. Aucun autre ingrédient (pas même sel, eau ou poivre).
 - Les quantités sont PAR PERSONNE, dans l'unité indiquée (g, ml ou piece), nombres positifs.
 - Donne un temps de préparation et un temps de cuisson réalistes, en minutes entières.
@@ -42,6 +43,10 @@ def _demande(nb: int, prefs: dict, catalogue: dict) -> str:
         contraintes.append("végétarien (pas de viande ni de poisson)")
     if prefs["sans_gluten"]:
         contraintes.append("sans gluten (pas de pâtes, boulgour, pita)")
+    if prefs.get("allergenes"):
+        contraintes.append(f"allergènes interdits (aucune trace) : {', '.join(prefs['allergenes'])}")
+    if prefs.get("temps_max"):
+        contraintes.append(f"temps total (préparation + cuisson) d'au maximum {prefs['temps_max']} minutes")
     if prefs["a_eviter"]:
         contraintes.append(f"ingrédients interdits : {', '.join(prefs['a_eviter'])}")
     return (
@@ -81,7 +86,7 @@ def valider_reponse(texte: str, prefs: dict, catalogue: dict) -> tuple[list[dict
     for n, rec in enumerate(donnees["recettes"], 1):
         errs = regles.erreurs_recette(rec, catalogue)
         if not errs and not regles.compatible(rec, prefs, catalogue):
-            errs = ["ne respecte pas les préférences (cacherout, végétarien, gluten ou ingrédient à éviter)"]
+            errs = ["ne respecte pas les préférences (cacherout, régime, allergène, temps ou ingrédient à éviter)"]
         if errs:
             erreurs.append(
                 f"recette {n} ({rec.get('nom', '?') if isinstance(rec, dict) else '?'}) : " + "; ".join(errs)
@@ -99,6 +104,8 @@ def valider_reponse(texte: str, prefs: dict, catalogue: dict) -> tuple[list[dict
                 "minutes": rec["preparation"] + rec["cuisson"],
                 "astuce": str(rec.get("astuce", "")).strip(),
                 "source": "ia",
+                "type_plat": "autre",
+                "cuisine": "autre",
                 # Illustration choisie par le code : l'emoji du 1er ingrédient.
                 "emoji": catalogue[rec["ingredients"][0]["id"]].get("emoji", "🍽️"),
             }

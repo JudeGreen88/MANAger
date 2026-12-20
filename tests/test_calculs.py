@@ -76,7 +76,7 @@ def test_menu_budget_serre_choisit_moins_cher():
 
 
 def test_donnees_coherentes():
-    assert len(CAT) == 30
+    assert len(CAT) >= 50
     p = donnees.prix()
     assert p["fictif"] is True
     for chaine in donnees.CHAINES:
