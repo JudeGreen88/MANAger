@@ -1,6 +1,7 @@
 """Magasins de Jérusalem (adresses publiées par les chaînes) et liens Google Maps."""
 
 import json
+import re
 from functools import lru_cache
 from urllib.parse import quote
 
@@ -24,8 +25,19 @@ def trouver(chaine: str, id_magasin: str | None) -> dict | None:
     return next((m for m in liste if m["id"] == id_magasin), liste[0] if liste else None)
 
 
+def rue(m: dict) -> str:
+    """Rue et numéro « à l'hébraïque » : la source donne « האומן,15 », on affiche « האומן 15 »."""
+    return re.sub(r"\s*,\s*(\d+\w?)$", r" \1", m["adresse"].strip())
+
+
+def adresse_complete(m: dict) -> str:
+    """« האומן 15, תלפיות » : rue + numéro, puis le quartier / le nom du magasin (sans doublon)."""
+    r, nom = rue(m), m["nom"].strip()
+    return r if nom in r else f"{r}, {nom}"
+
+
 def _requete(m: dict) -> str:
-    return f'{CHAINES[m["chaine"]]} {m["adresse"]}, ירושלים'
+    return f'{CHAINES[m["chaine"]]} {rue(m)}, ירושלים'
 
 
 def lien_carte(m: dict) -> str:
@@ -38,4 +50,4 @@ def lien_itineraire(m: dict) -> str:
 
 
 def libelle(m: dict) -> str:
-    return f"{bidi.isoler_texte(m['nom'])} — {bidi.isoler_texte(m['adresse'])}"
+    return bidi.isoler_texte(adresse_complete(m))

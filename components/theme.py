@@ -50,7 +50,13 @@ def appliquer() -> None:
 
 def etroite() -> None:
     """Page de formulaire : colonne étroite, plus confortable à lire qu'une grille large."""
-    st.html("<style>.block-container {max-width: 760px !important;}</style>")
+    # Seul le contenu est étroit : l'en-tête et le bandeau gardent la largeur du site.
+    st.html(
+        '<style>[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > '
+        "*:not(.st-key-entete_app, .st-key-bandeau_prix, .st-key-nav_bas, style):"
+        "not(:has(.st-key-entete_app, .st-key-bandeau_prix, .st-key-nav_bas)) "
+        "{max-width: 760px; margin-inline: auto; width: 100%;}</style>"
+    )
 
 
 def etat_vide(emoji: str, titre: str, texte: str) -> None:

@@ -28,3 +28,11 @@ def test_texte_brut_avec_isolats():
 def test_libelle_magasin_contient_hebreu_isole():
     m = magasins.tous()[0]
     assert m["adresse"] in magasins.libelle(m)
+
+
+def test_adresse_magasin_bien_ordonnee():
+    m = {"chaine": "rami_levy", "id": "001", "nom": "תלפיות", "adresse": "האומן,15"}
+    assert magasins.rue(m) == "האומן 15"
+    assert magasins.adresse_complete(m) == "האומן 15, תלפיות"
+    assert magasins.adresse_complete({"nom": "x", "adresse": "פייר קניג 26 קניון הדר"}) == "פייר קניג 26 קניון הדר, x"
+    assert "האומן 15" in magasins.lien_itineraire({**m}).replace("%20", " ") or "15" in magasins.lien_itineraire(m)

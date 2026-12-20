@@ -102,14 +102,30 @@ pages_cachees = [
 page_acc = st.Page("pages/accessibilite.py", title="Accessibilité", icon=":material/accessibility:")
 page = st.navigation(pages + pages_cachees + [page_acc], position="hidden")
 
-# Barre de navigation maison : toujours visible, même sur téléphone.
-with st.container(horizontal=True, key="nav", gap="small"):
-    for i, p in enumerate(pages + [page_acc]):
-        actif = p.url_path == page.url_path
-        with st.container(key="navactif" if actif else f"nav{i}", width="content"):
+# En-tête fixe (bureau) : logo, onglets, menu du compte. Barre du bas (téléphone) : 5 icônes, rien ne passe à la ligne.
+ONGLETS = pages[:4]
+initiale = (utilisateur.get("nom") or utilisateur["email"])[:1].upper()
+with st.container(horizontal=True, vertical_alignment="center", key="entete_app", gap="small"):
+    st.markdown(
+        '<div class="logo-app"><span aria-hidden="true">🥙</span> Panier de la semaine</div>', unsafe_allow_html=True
+    )
+    with st.container(horizontal=True, key="onglets", gap="small", width="stretch"):
+        for p in ONGLETS:
+            with st.container(
+                key="onglet_actif" if p.url_path == page.url_path else f"onglet_{p.url_path}", width="content"
+            ):
+                st.page_link(p, label=p.title, icon=p.icon)
+    with st.popover(initiale, help=f"Mon compte ({utilisateur['email']})", key="compte"):
+        st.caption(utilisateur["email"])
+        st.page_link(pages[4], label="Profil", icon=":material/tune:")
+        st.page_link(page_acc, label="Accessibilité", icon=":material/accessibility:")
+        if st.button("Se déconnecter", icon=":material/logout:", type="tertiary", key="quitter"):
+            auth.deconnexion()
+
+with st.container(horizontal=True, key="nav_bas", gap="small"):
+    for p in pages:
+        with st.container(key="bas_actif" if p.url_path == page.url_path else f"bas_{p.url_path}"):
             st.page_link(p, label=p.title, icon=p.icon)
-    if st.button("Quitter", icon=":material/logout:", help=f"Se déconnecter ({utilisateur['email']})", type="tertiary"):
-        auth.deconnexion()
 
 cx.bandeau_prix_fictifs()
 page.run()

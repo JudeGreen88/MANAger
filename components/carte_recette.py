@@ -2,7 +2,7 @@
 
 import html
 
-from services import bidi, images
+from services import bidi, images, magasins
 
 from .badges import chips
 from .theme import NOUVEL_ONGLET, deco
@@ -55,7 +55,7 @@ def bloc_magasin(m: dict | None, lien_itineraire: str = "") -> str:
     )
     return (
         f'<div class="magasin"><span style="flex:1"><span class="sr-only">Adresse : </span>'
-        f'<span class="adresse">{bidi.adresse(m["nom"], m["adresse"])}</span></span>{lien}</div>'
+        f'<span class="adresse">{bidi.isoler(magasins.adresse_complete(m))}</span></span>{lien}</div>'
     )
 
 
