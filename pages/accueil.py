@@ -42,9 +42,10 @@ for i, p in enumerate(plats):
     else:
         etat, texte = "prevu", "prévu"
     auj = " auj" if i == aujourdhui else ""
+    suite = ", aujourd'hui" if i == aujourdhui else ""
     pastilles.append(
         f'<li class="jour-pastille {etat}{auj}"><span aria-hidden="true">{menu.JOURS[i][:3]}</span>'
-        f'<span class="sr-only">{menu.JOURS[i]} : {texte}{", aujourd\'hui" if i == aujourdhui else ""}</span>'
+        f'<span class="sr-only">{menu.JOURS[i]} : {texte}{suite}</span>'
         f'<b aria-hidden="true">{"✔" if etat == "fait" else ("·" if etat == "vide" else "")}</b></li>'
     )
 nb_plats = sum(p["recette_id"] is not None for p in plats)
