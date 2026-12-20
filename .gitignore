@@ -4,3 +4,6 @@ __pycache__/
 .DS_Store
 ~$*
 data/prices_cache/
+.neon
+node_modules/
+.env.local
