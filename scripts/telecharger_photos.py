@@ -19,6 +19,7 @@ l'application. Si une photo ne correspond pas au plat, lancez --refaire <id>.
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -35,22 +36,47 @@ TYPES_OK = ("image/jpeg", "image/png", "image/webp")
 
 # Mots de recherche (en anglais : bien plus de résultats sur Commons).
 RECHERCHES = {
-    "shakshuka": "shakshuka",
-    "pates_tomate_fromage": "pasta tomato sauce cheese",
-    "mujadara": "mujaddara",
+    "shakshuka": "shakshuka eggs tomato pan",
+    "pates_tomate_fromage": "baked pasta tomato cheese",
+    "mujadara": "mujaddara lentils rice onions",
     "poulet_pommes_de_terre": "roast chicken potatoes",
-    "taboule_pois_chiches": "tabbouleh",
-    "houmous_pita": "hummus pita",
-    "boulettes_boeuf": "meatballs tomato sauce",
+    "taboule_pois_chiches": "tabbouleh salad",
+    "houmous_pita": "hummus pita bread",
+    "boulettes_boeuf": "beef meatballs tomato sauce",
     "omelette_courgettes": "zucchini omelette",
     "aubergine_tahini_boulgour": "roasted eggplant tahini",
-    "gratin_pommes_de_terre": "gratin dauphinois",
+    "gratin_pommes_de_terre": "potato gratin",
     "pates_thon": "pasta tuna",
-    "salade_feta_pita": "greek salad feta",
-    "soupe_lentilles": "lentil soup",
+    "salade_feta_pita": "feta salad cucumber tomato",
+    "soupe_lentilles": "lentil soup carrots",
     "poulet_riz_poivrons": "chicken stir fry peppers",
-    "pita_fromage_blanc": "pita sandwich vegetables",
+    "pita_fromage_blanc": "pita sandwich cream cheese vegetables",
     "riz_saute_legumes": "fried rice vegetables egg",
+    "soupe_patate_douce": "sweet potato soup",
+    "curry_pois_chiches": "chickpea coconut curry",
+    "couscous_legumes": "vegetable couscous chickpeas",
+    "nouilles_tofu": "stir fried noodles tofu",
+    "wrap_poulet_houmous": "chicken hummus wrap",
+    "pates_champignons_creme": "creamy mushroom pasta",
+    "omelette_epinards_feta": "spinach feta omelette",
+    "riz_haricots_rouges": "rice kidney beans corn",
+    "quesadilla_fromage": "cheese quesadilla",
+    "poulet_coco_riz": "coconut chicken rice",
+    "cuisses_patate_douce": "roasted chicken thighs sweet potato",
+    "chili_boeuf": "chili con carne",
+    "salade_thon_mais": "tuna corn tomato salad",
+    "saumon_riz_brocoli": "pan seared salmon rice broccoli",
+    "pizza_pita": "pita pizza",
+    "gratin_brocoli": "broccoli pasta gratin",
+    "bowl_houmous": "hummus bowl chickpeas vegetables",
+    "boulgour_feta": "bulgur vegetables feta",
+    "tofu_epinards_coco": "tofu spinach coconut curry",
+    "pates_epinards_feta": "pasta spinach feta",
+    "soupe_pois_chiches_epinards": "chickpea spinach soup",
+    "sandwich_thon_oeuf": "tuna egg sandwich pita",
+    "bol_poulet_teriyaki": "chicken teriyaki rice bowl",
+    "nouilles_cacahuete": "peanut noodles",
+    "salade_patate_douce_noix": "sweet potato salad walnuts feta",
 }
 
 
@@ -104,6 +130,14 @@ def chercher(mots: str) -> list[dict]:
         return candidats(json.load(r))
 
 
+def enregistrer_en_base(id_recette: str, choix: dict, nom_fichier: str) -> None:
+    """Crédit aussi dans la table `photos` (en plus de credits.json, qui reste la copie versionnée)."""
+    sys.path.insert(0, str(RACINE))
+    from core import db
+
+    db.ecrire_photo(id_recette, nom_fichier, choix["auteur"], choix["licence"], choix["page"], "wikimedia")
+
+
 def main():
     PHOTOS.mkdir(parents=True, exist_ok=True)
     credits = json.loads(CREDITS.read_text(encoding="utf-8")) if CREDITS.exists() else {}
@@ -121,8 +155,9 @@ def main():
         refuses = credits.get(id_recette, {}).get("refuses", [])
         if a_refaire and id_recette in credits:
             refuses.append(credits[id_recette]["fichier"])
+        pris = {c["fichier"] for k, c in credits.items() if k != id_recette}  # une photo = un seul plat
         try:
-            choix = next((c for c in chercher(mots) if c["fichier"] not in refuses), None)
+            choix = next((c for c in chercher(mots) if c["fichier"] not in refuses and c["fichier"] not in pris), None)
         except Exception as e:
             print(f"✗ {id_recette} : ÉCHEC de la recherche ({type(e).__name__}: {e})")
             continue
@@ -130,13 +165,19 @@ def main():
             print(f"✗ {id_recette} : aucune photo libre trouvée")
             continue
         req = urllib.request.Request(choix["url_image"], headers=ENTETES)
-        with urllib.request.urlopen(req, timeout=60) as r:
-            donnees = r.read()
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                donnees = r.read()
+        except Exception as e:
+            print(f"✗ {id_recette} : téléchargement impossible ({type(e).__name__}) ; relancez le script")
+            continue
         for f in deja:
             f.unlink()
         ext = ".png" if choix["url_image"].lower().endswith(".png") else ".jpg"
         (PHOTOS / f"{id_recette}{ext}").write_bytes(donnees)
         credits[id_recette] = {**choix, "refuses": refuses}
+        enregistrer_en_base(id_recette, choix, f"{id_recette}{ext}")
+        time.sleep(1.5)  # Wikimedia limite le rythme des requêtes
         print(f"✓ {id_recette} : {choix['fichier']} — {choix['auteur']} ({choix['licence']})")
 
     CREDITS.write_text(json.dumps(credits, ensure_ascii=False, indent=1), encoding="utf-8")
