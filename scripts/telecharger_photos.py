@@ -15,6 +15,7 @@ Pour chaque plat, le script :
 ⚠️ Le choix est AUTOMATIQUE (premier résultat valable) : regardez chaque photo dans
 l'application. Si une photo ne correspond pas au plat, lancez --refaire <id>.
 """
+
 import json
 import re
 import sys
@@ -60,7 +61,7 @@ def texte_simple(html_ou_texte: str) -> str:
 
 def licence_libre(nom_licence: str) -> bool:
     n = nom_licence.lower()
-    return any(n.startswith(l) for l in LICENCES_OK) and "nc" not in n and "nd" not in n
+    return any(n.startswith(pref) for pref in LICENCES_OK) and "nc" not in n and "nd" not in n
 
 
 def candidats(reponse_api: dict) -> list[dict]:
@@ -73,21 +74,31 @@ def candidats(reponse_api: dict) -> list[dict]:
         licence = meta.get("LicenseShortName", {}).get("value", "")
         if info.get("mime") not in TYPES_OK or not licence_libre(licence) or not info.get("thumburl"):
             continue
-        out.append({
-            "fichier": p.get("title", ""),
-            "url_image": info["thumburl"],
-            "page": info.get("descriptionurl", ""),
-            "auteur": texte_simple(meta.get("Artist", {}).get("value", "")) or "auteur inconnu",
-            "licence": licence,
-            "url_licence": meta.get("LicenseUrl", {}).get("value", ""),
-        })
+        out.append(
+            {
+                "fichier": p.get("title", ""),
+                "url_image": info["thumburl"],
+                "page": info.get("descriptionurl", ""),
+                "auteur": texte_simple(meta.get("Artist", {}).get("value", "")) or "auteur inconnu",
+                "licence": licence,
+                "url_licence": meta.get("LicenseUrl", {}).get("value", ""),
+            }
+        )
     return out
 
 
 def chercher(mots: str) -> list[dict]:
-    params = {"action": "query", "format": "json", "generator": "search",
-              "gsrsearch": f"{mots} filetype:bitmap", "gsrnamespace": "6", "gsrlimit": "15",
-              "prop": "imageinfo", "iiprop": "url|mime|extmetadata", "iiurlwidth": "800"}
+    params = {
+        "action": "query",
+        "format": "json",
+        "generator": "search",
+        "gsrsearch": f"{mots} filetype:bitmap",
+        "gsrnamespace": "6",
+        "gsrlimit": "15",
+        "prop": "imageinfo",
+        "iiprop": "url|mime|extmetadata",
+        "iiurlwidth": "800",
+    }
     req = urllib.request.Request(API + "?" + urllib.parse.urlencode(params), headers=ENTETES)
     with urllib.request.urlopen(req, timeout=30) as r:
         return candidats(json.load(r))

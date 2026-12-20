@@ -1,7 +1,10 @@
 """Fonctions partagées par toutes les pages Streamlit."""
+
 import streamlit as st
 
-from . import db, donnees, menu
+from services import menu
+
+from . import db, donnees
 
 
 def utilisateur() -> dict:
@@ -32,11 +35,16 @@ def sauver_menu(semaine: str, plats: list[dict]) -> None:
 def bandeau_prix_fictifs() -> None:
     p = donnees.prix()
     if p["fictif"]:
-        st.warning("⚠️ **PRIX FICTIFS** — données d'essai inventées pour tester l'application. "
-                   "Ce ne sont pas les vrais prix des magasins.", icon=None)
+        st.warning(
+            "⚠️ **PRIX FICTIFS** — données d'essai inventées pour tester l'application. "
+            "Ce ne sont pas les vrais prix des magasins.",
+            icon=None,
+        )
     else:
-        st.caption(f"Prix publiés par les chaînes, mis à jour le {p['date']}. "
-                   "Promotions réservées aux membres de club non appliquées.")
+        st.caption(
+            f"Prix publiés par les chaînes, mis à jour le {p['date']}. "
+            "Promotions réservées aux membres de club non appliquées."
+        )
 
 
 def shekels(x: float) -> str:

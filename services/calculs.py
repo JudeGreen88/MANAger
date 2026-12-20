@@ -5,6 +5,7 @@ Unités :
 - en magasin, il est vendu soit « au poids » (prix au kg), soit « en paquet »
   (prix d'un paquet de `contenu` unités ; on achète des paquets entiers).
 """
+
 import math
 from collections import defaultdict
 
@@ -112,5 +113,10 @@ def cout_part_recette(recette: dict, catalogue: dict, prix_chaine: dict, nb_pers
 def etat_budget(cout: float, budget: float) -> dict:
     """Compare un coût au budget."""
     reste = round(budget - cout, 2)
-    return {"cout": cout, "budget": budget, "reste": reste, "depasse": reste < 0,
-            "ratio": 0.0 if budget <= 0 else min(cout / budget, 1.0)}
+    return {
+        "cout": cout,
+        "budget": budget,
+        "reste": reste,
+        "depasse": reste < 0,
+        "ratio": 0.0 if budget <= 0 else min(cout / budget, 1.0),
+    }

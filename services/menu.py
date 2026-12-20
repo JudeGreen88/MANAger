@@ -1,4 +1,5 @@
 """Création et modification du menu de la semaine (7 dîners)."""
+
 import random
 
 from . import calculs, regles
@@ -17,8 +18,11 @@ def candidats(recettes: dict, prefs: dict, catalogue: dict) -> list[str]:
 
 def cout_plat(recette: dict, catalogue: dict, prix_chaines: dict, nb_personnes: int) -> float | None:
     """Coût d'une part de plat dans la chaîne la moins chère pour ce plat."""
-    couts = [c for p in prix_chaines.values()
-             if (c := calculs.cout_part_recette(recette, catalogue, p, nb_personnes)) is not None]
+    couts = [
+        c
+        for p in prix_chaines.values()
+        if (c := calculs.cout_part_recette(recette, catalogue, p, nb_personnes)) is not None
+    ]
     return min(couts) if couts else None
 
 
@@ -31,8 +35,9 @@ def cout_semaine(plats, recettes, prefs, catalogue, prix_chaines) -> float:
     return comp["paniers"][comp["moins_chere"]]["total"]
 
 
-def generer(recettes: dict, prefs: dict, catalogue: dict, prix_chaines: dict,
-            graine: int | None = None) -> tuple[list[dict], list[str]]:
+def generer(
+    recettes: dict, prefs: dict, catalogue: dict, prix_chaines: dict, graine: int | None = None
+) -> tuple[list[dict], list[str]]:
     """Propose 7 dîners qui respectent les préférences et, si possible, le budget.
 
     Renvoie (plats, messages). Le budget est vérifié par le code.
@@ -42,11 +47,14 @@ def generer(recettes: dict, prefs: dict, catalogue: dict, prix_chaines: dict,
     ids = candidats(recettes, prefs, catalogue)
     if not ids:
         return [nouveau_plat(None) for _ in JOURS], [
-            "Aucune recette ne correspond à vos préférences. Assouplissez-les ou créez des recettes avec l'IA."]
+            "Aucune recette ne correspond à vos préférences. Assouplissez-les ou créez des recettes avec l'IA."
+        ]
     rng.shuffle(ids)
     if len(ids) < 7:
-        messages.append(f"Seulement {len(ids)} recettes compatibles : certains plats reviennent plusieurs fois. "
-                        "Créez de nouvelles recettes avec l'IA pour plus de variété.")
+        messages.append(
+            f"Seulement {len(ids)} recettes compatibles : certains plats reviennent plusieurs fois. "
+            "Créez de nouvelles recettes avec l'IA pour plus de variété."
+        )
     choix = [ids[i % len(ids)] for i in range(7)]
 
     cout = {rid: cout_plat(recettes[rid], catalogue, prix_chaines, prefs["nb_personnes"]) or 0.0 for rid in ids}
@@ -59,15 +67,17 @@ def generer(recettes: dict, prefs: dict, catalogue: dict, prix_chaines: dict,
         libres = sorted((r for r in ids if r not in choix), key=cout.get)
         i_cher = max(range(7), key=lambda i: cout[choix[i]])
         if not libres or cout[libres[0]] >= cout[choix[i_cher]]:
-            messages.append("Impossible de tenir le budget avec les recettes disponibles : "
-                            "voici le menu le moins cher trouvé.")
+            messages.append(
+                "Impossible de tenir le budget avec les recettes disponibles : " "voici le menu le moins cher trouvé."
+            )
             break
         choix[i_cher] = libres[0]
     return [nouveau_plat(r) for r in choix], messages
 
 
-def remplacer(plats: list[dict], index: int, recettes: dict, prefs: dict, catalogue: dict,
-              graine: int | None = None) -> bool:
+def remplacer(
+    plats: list[dict], index: int, recettes: dict, prefs: dict, catalogue: dict, graine: int | None = None
+) -> bool:
     """Remplace le plat `index` par une autre recette compatible. Renvoie False si impossible."""
     deja = {p["recette_id"] for p in plats}
     possibles = [r for r in candidats(recettes, prefs, catalogue) if r not in deja]

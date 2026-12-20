@@ -1,9 +1,10 @@
 """Magasins de Jérusalem (adresses publiées par les chaînes) et liens Google Maps."""
+
 import json
 from functools import lru_cache
 from urllib.parse import quote
 
-from .donnees import CHAINES, DOSSIER_DATA
+from core.config import CHAINES, DOSSIER_DATA
 
 
 @lru_cache

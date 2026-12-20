@@ -1,11 +1,13 @@
 """Déclaration d'accessibilité (הצהרת נגישות), exigée par la réglementation israélienne
 (תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013)."""
+
 import html
 import json
 
 import streamlit as st
 
-from core import donnees, style
+from components import theme
+from core import donnees
 
 with open(donnees.DOSSIER_DATA / "accessibilite.json", encoding="utf-8") as f:
     infos = json.load(f)
@@ -15,13 +17,16 @@ def champ(cle: str) -> str:
     return html.escape(infos.get(cle) or "") or "<i>à compléter / יש להשלים</i>"
 
 
-style.entete("Accessibilité", "Déclaration d'accessibilité · הצהרת נגישות")
+theme.entete("Accessibilité", "Déclaration d'accessibilité · הצהרת נגישות")
 
 if not (infos.get("coordinateur_nom") and infos.get("coordinateur_email")):
-    st.warning("Les coordonnées du responsable accessibilité ne sont pas encore renseignées "
-               "(fichier data/accessibilite.json).")
+    st.warning(
+        "Les coordonnées du responsable accessibilité ne sont pas encore renseignées "
+        "(fichier data/accessibilite.json)."
+    )
 
-st.markdown(f"""
+st.markdown(
+    f"""
 <div lang="he" dir="rtl">
 <h2>הצהרת נגישות</h2>
 <p>אנחנו רוצים שכל אחד, כולל אנשים עם מוגבלות, יוכל להשתמש באפליקציה „סל השבוע".
@@ -60,10 +65,13 @@ st.markdown(f"""
 טלפון: {champ("coordinateur_telephone")}</p>
 <p>תאריך עדכון ההצהרה: {champ("date_mise_a_jour")}</p>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 st.divider()
-st.markdown(f"""
+st.markdown(
+    f"""
 <div lang="fr">
 <h2>Résumé en français</h2>
 <p>Nous visons la norme israélienne <b>IS 5568, niveau AA</b> (fondée sur les règles WCAG).
@@ -80,4 +88,6 @@ e-mail). La liste de courses peut aussi être téléchargée en fichier texte de
 <p><b>Contact accessibilité :</b> {champ("coordinateur_nom")} · {champ("coordinateur_email")}
 · {champ("coordinateur_telephone")}<br>Mise à jour : {champ("date_mise_a_jour")}</p>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)

@@ -2,18 +2,11 @@
 
 Les prix actuels sont FICTIFS (voir data/prix_fictifs.json).
 """
+
 import json
 from functools import lru_cache
-from pathlib import Path
 
-DOSSIER_DATA = Path(__file__).resolve().parent.parent / "data"
-
-# Les 3 chaînes comparées. Clé interne -> nom affiché.
-CHAINES = {
-    "shufersal": "Shufersal",
-    "rami_levy": "Rami Levy",
-    "osher_ad": "Osher Ad",
-}
+from .config import CHAINES, DOSSIER_DATA  # noqa: F401  (réexportés : utilisés par les pages)
 
 
 def _lire_json(nom: str) -> dict:
@@ -40,5 +33,4 @@ def prix() -> dict:
     Plus tard, cette fonction lira le cache des vrais prix (voir scripts/).
     """
     donnees = _lire_json("prix_fictifs.json")
-    return {"fictif": donnees.get("fictif", True), "date": donnees.get("date", "?"),
-            "chaines": donnees["chaines"]}
+    return {"fictif": donnees.get("fictif", True), "date": donnees.get("date", "?"), "chaines": donnees["chaines"]}

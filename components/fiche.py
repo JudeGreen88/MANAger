@@ -1,9 +1,12 @@
 """Fiche recette détaillée (affichée dans une fenêtre)."""
+
 import html
 
 import streamlit as st
 
-from . import regles, style
+from services import regles
+
+from . import badges, carte_recette, theme
 
 
 def quantite_lisible(q: float, unite: str) -> str:
@@ -21,14 +24,19 @@ def quantite_lisible(q: float, unite: str) -> str:
 
 def afficher(recette: dict, nb: int, catalogue: dict, prix_txt: str) -> None:
     props = regles.proprietes(recette, catalogue)
-    st.markdown(f'<div class="hero t-{props["cacherout"]}">{style.visuel_grand(recette, catalogue)}</div>',
-                unsafe_allow_html=True)
-    credit = style.credit_photo(recette["id"])
+    st.markdown(
+        f'<div class="hero t-{props["cacherout"]}">{carte_recette.visuel_grand(recette, catalogue)}</div>',
+        unsafe_allow_html=True,
+    )
+    credit = carte_recette.credit_photo(recette["id"])
     if credit:
         st.markdown(credit, unsafe_allow_html=True)
-    st.markdown(f'<h2 class="fiche-titre">{html.escape(recette["nom"])}</h2>'
-                f'<p class="carte-sous">{html.escape(recette.get("description", ""))}</p>'
-                + style.chips(props, ia=recette.get("source") == "ia"), unsafe_allow_html=True)
+    st.markdown(
+        f'<h2 class="fiche-titre">{html.escape(recette["nom"])}</h2>'
+        f'<p class="carte-sous">{html.escape(recette.get("description", ""))}</p>'
+        + badges.chips(props, ia=recette.get("source") == "ia"),
+        unsafe_allow_html=True,
+    )
 
     prep, cuis = recette.get("preparation"), recette.get("cuisson")
     tuiles = []
@@ -40,16 +48,19 @@ def afficher(recette: dict, nb: int, catalogue: dict, prix_txt: str) -> None:
         tuiles.append(("⏱", "Total", f"{recette['minutes']} min"))
     tuiles.append(("👥", "Pour", f"{nb} pers."))
     tuiles.append(("💰", "Coût estimé", prix_txt))
-    st.markdown('<div class="tuiles">' + "".join(
-        f'<div><span aria-hidden="true">{e}</span><small>{t}</small><b>{v}</b></div>' for e, t, v in tuiles) + "</div>",
-        unsafe_allow_html=True)
+    st.markdown(
+        '<div class="tuiles">'
+        + "".join(f'<div><span aria-hidden="true">{e}</span><small>{t}</small><b>{v}</b></div>' for e, t, v in tuiles)
+        + "</div>",
+        unsafe_allow_html=True,
+    )
 
     st.markdown(f"### Ingrédients · {nb} personne{'s' if nb > 1 else ''}")
     lignes = []
     for ing in recette["ingredients"]:
         f = catalogue[ing["id"]]
         q = quantite_lisible(ing["quantite"] * nb, f["unite"])
-        lignes.append(f'<li><span>{style.deco(f["emoji"] + " ")}{html.escape(f["nom_fr"])}</span><b>{q}</b></li>')
+        lignes.append(f'<li><span>{theme.deco(f["emoji"] + " ")}{html.escape(f["nom_fr"])}</span><b>{q}</b></li>')
     st.markdown(f'<ul class="ingredients">{"".join(lignes)}</ul>', unsafe_allow_html=True)
     st.caption("Sel, poivre et eau : supposés déjà à la maison.")
 
@@ -59,8 +70,10 @@ def afficher(recette: dict, nb: int, catalogue: dict, prix_txt: str) -> None:
         st.checkbox(f"**{n}.** {etape}", key=f"etape_{recette['id']}_{n}")
 
     if recette.get("astuce"):
-        st.markdown(f'<div class="astuce">{style.deco("💡 ")}<b>Astuce</b> · {html.escape(recette["astuce"])}</div>',
-                    unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="astuce">{theme.deco("💡 ")}<b>Astuce</b> · {html.escape(recette["astuce"])}</div>',
+            unsafe_allow_html=True,
+        )
 
 
 @st.dialog("Recette", width="large")
