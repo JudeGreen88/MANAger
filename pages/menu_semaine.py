@@ -42,8 +42,8 @@ def modifier(action: str, i: int):
 
 
 def cout_txt(recette) -> str:
-    c = menu.cout_plat(recette, catalogue, prix_chaines, nb)
-    return "?" if c is None else cx.shekels(c)
+    """Coût d'UNE portion : « ≈ 6,18 ₪ »."""
+    return cx.cout_portion_txt(recette, catalogue, prix_chaines)
 
 
 FILTRES = {"moins_cher": "💰 Moins cher d'abord", "rapide": "⏱ 20 min max", "vege": "🌱 Végé"}
@@ -90,7 +90,7 @@ def choisir_plat(i: int):
         with st.container(border=True):
             st.markdown(
                 carte_recette.carte_plat(
-                    "", r, regles.proprietes(r, catalogue), catalogue, prix=cout_txt(r), sous_prix="estimé"
+                    "", r, regles.proprietes(r, catalogue), catalogue, prix=cout_txt(r), sous_prix="par portion"
                 ),
                 unsafe_allow_html=True,
             )
@@ -115,14 +115,19 @@ if plats is None:
 for m in st.session_state.pop("messages_menu", []):
     st.info(m)
 
-# --- Résumé : coût, budget restant, plats végé (calculés par le code) ---
+# --- Résumé : courses, valeur des repas, plats végé (calculés par le code) ---
 besoins = calculs.besoins_semaine(plats, recettes, nb)
 comp = calculs.comparer_chaines(besoins, catalogue, prix_chaines)
 total = comp["paniers"][comp["moins_chere"]]["total"] if comp["moins_chere"] else 0.0
+valeur = (
+    calculs.valeur_repas(plats, recettes, catalogue, prix_chaines[comp["moins_chere"]], nb)
+    if comp["moins_chere"]
+    else 0.0
+)
 presents = [recettes[p["recette_id"]] for p in plats if p["recette_id"] in recettes]
 nb_vege = sum(regles.proprietes(r, catalogue)["vegetarien"] for r in presents)
 nb_cuisines = sum(p["cuisine"] and p["recette_id"] is not None for p in plats)
-theme.resume_semaine(total, prefs["budget"], nb_vege, len(presents), nb_cuisines, cx.shekels)
+theme.resume_semaine(total, valeur, prefs["budget"], nb_vege, len(presents), nb_cuisines, cx.shekels, formats.approx)
 if total > prefs["budget"]:
     st.error("Le menu dépasse votre budget : remplacez un plat cher (triez par « moins cher d'abord »).")
 
@@ -177,11 +182,6 @@ with st.container(key="grille"):
                         args=("retirer", i),
                         width="stretch",
                     )
-
-st.caption(
-    "Le coût du menu compte les paquets entiers à acheter ; le prix « estimé » d'un plat ne compte "
-    "que la part utilisée (les restes servent pour d'autres repas)."
-)
 
 with st.popover("Refaire tout le menu", icon=":material/casino:", width="stretch"):
     st.write("Remplacer les 7 dîners par une nouvelle proposition ?")

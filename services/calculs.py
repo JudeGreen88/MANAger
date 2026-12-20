@@ -124,6 +124,23 @@ def cout_part_recette(recette: dict, catalogue: dict, prix_chaine: dict, nb_pers
     return round(total, 2)
 
 
+def valeur_repas(plats: list[dict], recettes: dict, catalogue: dict, prix_chaine: dict, nb_personnes: int) -> float:
+    """Valeur des repas : somme de la part consommée de chaque plat (au prorata, sans arrondir aux paquets).
+
+    C'est toujours <= au prix des courses (« panier »), qui compte des paquets entiers : la différence est
+    ce qui reste dans les placards pour d'autres repas. Les plats sans prix connu sont ignorés.
+    """
+    total = 0.0
+    for plat in plats:
+        recette = recettes.get(plat.get("recette_id"))
+        if recette is None:
+            continue
+        cout = cout_part_recette(recette, catalogue, prix_chaine, nb_personnes)
+        if cout is not None:
+            total += cout
+    return round(total, 2)
+
+
 def etat_budget(cout: float, budget: float) -> dict:
     """Compare un coût au budget."""
     reste = round(budget - cout, 2)

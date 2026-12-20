@@ -66,9 +66,7 @@ with gauche:
                 recette,
                 regles.proprietes(recette, catalogue) if recette else None,
                 catalogue,
-                cout=(lambda c: "" if c is None else cx.shekels(c))(
-                    menu.cout_plat(recette, catalogue, prix_chaines, prefs["nb_personnes"]) if recette else None
-                ),
+                cout=cx.cout_portion_txt(recette, catalogue, prix_chaines) if recette else "",
                 cuisine=plat["cuisine"],
                 aujourdhui=True,
             ),
@@ -79,9 +77,13 @@ with gauche:
                 if st.button(
                     "Voir la recette de ce soir", icon=":material/menu_book:", type="primary", width="stretch"
                 ):
-                    c = menu.cout_plat(recette, catalogue, prix_chaines, prefs["nb_personnes"])
                     fiche.ouvrir(
-                        recette, prefs["nb_personnes"], catalogue, "?" if c is None else cx.shekels(c), semaine, True
+                        recette,
+                        prefs["nb_personnes"],
+                        catalogue,
+                        cx.cout_portion_txt(recette, catalogue, prix_chaines),
+                        semaine,
+                        True,
                     )
 
 with droite:

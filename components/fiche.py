@@ -51,7 +51,7 @@ def afficher(recette: dict, nb_defaut: int, catalogue: dict, prix_txt: str, sema
         tuiles.append(("🔥", "Cuisson", "aucune" if cuis == 0 else f"{cuis} min"))
     if recette.get("minutes"):
         tuiles.append(("⏱", "Total", f"{recette['minutes']} min"))
-    tuiles.append(("💰", "Coût estimé", prix_txt))
+    tuiles.append(("💰", "Par portion", prix_txt))
     st.markdown(
         '<div class="tuiles">'
         + "".join(f'<div><span aria-hidden="true">{e}</span><small>{t}</small><b>{v}</b></div>' for e, t, v in tuiles)

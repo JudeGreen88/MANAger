@@ -116,26 +116,45 @@ def jauge_budget(cout: float, budget: float, texte_cout: str, texte_reste: str) 
     )
 
 
-def resume_semaine(cout: float, budget: float, nb_vege: int, nb_plats: int, nb_cuisines: int, fmt) -> None:
-    """3 tuiles en haut du menu : coût total, budget restant (avec barre), plats végétariens."""
-    ratio = 0 if budget <= 0 else cout / budget
+EXPLICATION_DEUX_PRIX = (
+    "En magasin on achète des paquets entiers (un sac de riz d'1 kg, une boîte de 12 œufs…). "
+    "« Courses à acheter » est ce que vous payez à la caisse. « Valeur des repas » ne compte que la part "
+    "mangée cette semaine : le reste des paquets vous sert pour d'autres repas."
+)
+
+
+def info(libelle: str, texte: str) -> str:
+    """Petit dépliant ⓘ (clavier et lecteur d'écran compris) : `libelle` est le titre, `texte` l'explication."""
+    return (
+        f'<details class="info"><summary><span aria-hidden="true">ⓘ</span> {html.escape(libelle)}</summary>'
+        f"<p>{html.escape(texte)}</p></details>"
+    )
+
+
+def resume_semaine(
+    courses: float, valeur: float, budget: float, nb_vege: int, nb_plats: int, nb_cuisines: int, fmt, fmt_approx
+) -> None:
+    """3 tuiles en haut du menu : courses à acheter (avec le budget), valeur des repas, plats végétariens."""
+    ratio = 0 if budget <= 0 else courses / budget
     classe = "ok" if ratio <= 0.85 else ("alerte" if ratio <= 1 else "depasse")
-    reste = budget - cout
+    reste = budget - courses
     pct = min(ratio, 1) * 100
     phrase = (
-        f'<span class="vert">Il reste {fmt(reste)}</span>'
+        f'<span class="vert">Il reste {fmt(reste)} sur votre budget de {fmt(budget)}</span>'
         if reste >= 0
-        else f'<span class="rouge">Dépassement de {fmt(-reste)}</span>'
+        else f'<span class="rouge">Dépassement de {fmt(-reste)} sur votre budget de {fmt(budget)}</span>'
     )
     st.markdown(
         '<div class="resume">'
-        f'<div class="carte"><div class="carte-titre">Coût du menu</div><div class="carte-valeur">{fmt(cout)}</div>'
-        f'<div class="carte-sous">sur un budget de {fmt(budget)}</div></div>'
-        f'<div class="carte"><div class="carte-titre">Budget restant</div>'
-        f'<div class="carte-valeur {"vert" if reste >= 0 else "rouge"}">{fmt(reste)}</div>'
+        f'<div class="carte"><div class="carte-titre">Courses à acheter</div><div class="carte-valeur">{fmt(courses)}</div>'
         f'<div class="jauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct:.0f}" '
         f'aria-label="Part du budget utilisée"><div class="{classe}" style="width:{pct:.0f}%"></div></div>'
         f'<div class="carte-sous">{phrase}</div></div>'
+        f'<div class="carte"><div class="carte-titre">Valeur des {nb_plats} repas</div>'
+        f'<div class="carte-valeur">{fmt_approx(valeur)}</div>'
+        '<div class="carte-sous">Le reste des paquets vous sert pour d\'autres repas.</div>'
+        + info("Pourquoi deux prix ?", EXPLICATION_DEUX_PRIX)
+        + "</div>"
         f'<div class="carte"><div class="carte-titre">Plats végétariens</div>'
         f'<div class="carte-valeur">{nb_vege} / {nb_plats}</div>'
         f'<div class="carte-sous">{nb_cuisines} dîner{"s" if nb_cuisines > 1 else ""} déjà cuisiné'

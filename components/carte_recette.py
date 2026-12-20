@@ -129,7 +129,9 @@ def carte_jour(
         if minutes
         else '<div class="meta">'
     )
-    meta += (f'<span class="cout"><span class="sr-only">Coût estimé : </span>{cout}</span>' if cout else "") + "</div>"
+    meta += (
+        f'<span class="cout"><span class="sr-only">Coût par portion : </span>{cout}</span>' if cout else ""
+    ) + "</div>"
     return (
         f'<div class="photo-carte{classe}">{fond}{badge}{fait}</div>'
         f'<div class="corps-carte"><h3{" class=fait" if cuisine else ""}>{nom}</h3>'

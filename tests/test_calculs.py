@@ -96,3 +96,17 @@ def test_magasins_et_liens_maps():
     assert m["chaine"] == "rami_levy"
     assert magasins.lien_carte(m).startswith("https://www.google.com/maps/search/?api=1&query=")
     assert " " not in magasins.lien_itineraire(m)
+
+
+def test_deux_couts_courses_et_valeur_des_repas():
+    """Les courses comptent des paquets entiers ; la valeur des repas, seulement la part mangée."""
+    recettes = {"a": {"ingredients": [{"id": "riz", "quantite": 100}]}}
+    plats = [{"recette_id": "a"}] * 3 + [{"recette_id": None}]
+    prix = {"riz": 10.0}  # un sac de 1 kg coûte 10 ₪
+    besoins = calculs.besoins_semaine(plats, recettes, 1)  # 300 g
+    courses = calculs.panier(besoins, CAT, prix)["total"]
+    valeur = calculs.valeur_repas(plats, recettes, CAT, prix, 1)
+    assert courses == 10.0  # 1 sac entier
+    assert valeur == 3.0  # 3 × 100 g
+    assert valeur <= courses
+    assert calculs.valeur_repas(plats, recettes, CAT, {}, 1) == 0.0  # prix inconnu : ignoré

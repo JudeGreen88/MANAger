@@ -217,3 +217,8 @@ h2.titre-section {font-size: 1.15rem !important; font-weight: 700 !important; ma
    en couleur claire, sinon la couleur principale foncée n'atteint pas 4,5:1. */
 :root[data-mode="dark"] [data-selected="true"] p,
 :root[data-mode="dark"] [data-testid="stSliderThumbValue"] {color: var(--accent-texte) !important;}
+
+/* Petit dépliant ⓘ */
+details.info {margin-top: .4rem; font-size: .9rem;}
+details.info summary {cursor: pointer; color: var(--accent-texte); font-weight: 600; min-height: 44px; display: flex; align-items: center;}
+details.info p {margin: .2rem 0 .4rem; color: var(--gris);}

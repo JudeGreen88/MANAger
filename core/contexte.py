@@ -56,6 +56,12 @@ def lien_jour(i: int) -> str:
     return menu.JOURS[i]
 
 
+def cout_portion_txt(recette: dict, catalogue: dict, prix_chaines: dict) -> str:
+    """Coût d'UNE portion dans la chaîne la moins chère : « ≈ 6,18 ₪ »."""
+    c = menu.cout_plat(recette, catalogue, prix_chaines, 1)
+    return "?" if c is None else f"≈{formats.NBSP}{formats.prix(c)}"
+
+
 def noter(recette_id: str | None, action: str) -> None:
     """Enregistre une interaction (like, retire, cuisine…) : elle alimente le profil de goûts."""
     if recette_id:
