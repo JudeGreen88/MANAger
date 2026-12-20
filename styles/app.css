@@ -1,8 +1,30 @@
+/* =====================================================================================
+   Panier de la semaine : design system.
+   Palette « terre cuite » + neutres chauds, police Rubik, coins arrondis, ombres douces.
+   Tous les couples texte/fond ont un contraste >= 4,5:1 (WCAG AA / ת"י 5568), en clair ET en sombre.
+   ===================================================================================== */
 :root {
-  /* Couleurs vérifiées : contraste >= 4,5:1 sur tous les fonds utilisés (WCAG AA / ת"י 5568) */
-  --terre: #A9441E; --terre-clair: #F6E3D8; --olive: #4A6129; --olive-clair: #E7EEDB;
-  --ciel: #2F5A75; --ciel-clair: #DDE9F1; --pierre: #FBF7F0; --sable: #F1E9DC;
-  --encre: #2B2622; --gris: #655C54; --ombre: 0 2px 10px rgba(60, 40, 20, .07);
+  --fond: #FBF7F0; --carte: #FFFFFF; --sable: #F1E9DC; --bord: #EADFD0; --bord-doux: #EFE6DA;
+  --encre: #2B2622; --gris: #655C54;
+  --terre: #A9441E; --accent-texte: #A9441E; --olive: #4A6129; --rouge: #B3261E; --ambre: #D98E04;
+  --parve-bg: #E7EEDB; --parve-fg: #3F5522; --halavi-bg: #DDE9F1; --halavi-fg: #234A63;
+  --bassari-bg: #FBE1DD; --bassari-fg: #9B231B; --ok-bg: #DFF1E3; --ok-fg: #2E6B3B;
+  --degrade-parve: linear-gradient(135deg, #E7EEDB, #C9DBAE); --degrade-halavi: linear-gradient(135deg, #DDE9F1, #B5CFE1);
+  --degrade-bassari: linear-gradient(135deg, #FBE1DD, #F0B0A8);
+  --astuce-bg: #FFF6DB; --focus: #1A5FB4;
+  --ombre: 0 2px 10px rgba(60, 40, 20, .07); --ombre-forte: 0 10px 28px rgba(60, 40, 20, .16);
+  --rayon: 18px; --espace: .6rem;
+}
+:root[data-mode="dark"] {
+  --fond: #1C1815; --carte: #27211D; --sable: #332B25; --bord: #3A322C; --bord-doux: #342C27;
+  --encre: #F3EBE0; --gris: #BDB1A5;
+  --terre: #BE4E24; --accent-texte: #EE9A74; --olive: #A9C77B; --rouge: #F2958C; --ambre: #E8B04A;
+  --parve-bg: #2F3A22; --parve-fg: #CFE3A8; --halavi-bg: #1F3646; --halavi-fg: #A9CDE8;
+  --bassari-bg: #4A2421; --bassari-fg: #F4B3AB; --ok-bg: #1F3A28; --ok-fg: #A8DDB5;
+  --degrade-parve: linear-gradient(135deg, #2F3A22, #46562F); --degrade-halavi: linear-gradient(135deg, #1F3646, #2E4F68);
+  --degrade-bassari: linear-gradient(135deg, #4A2421, #6B3530);
+  --astuce-bg: #3A3220; --focus: #7FB4F5;
+  --ombre: 0 2px 10px rgba(0, 0, 0, .35); --ombre-forte: 0 10px 28px rgba(0, 0, 0, .5);
 }
 
 /* ---------- Accessibilité ---------- */
@@ -13,7 +35,7 @@
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
 [role="radio"]:focus-visible, [role="checkbox"]:focus-visible, [role="option"]:focus-visible,
 [tabindex]:focus-visible, summary:focus-visible {
-  outline: 3px solid #1A5FB4 !important; outline-offset: 2px !important;
+  outline: 3px solid var(--focus) !important; outline-offset: 2px !important;
 }
 /* Streamlit fournit déjà un lien « Skip to main content » en tête de page.
    On masque ses petits liens d'ancre sur chaque titre : ils ajoutaient des arrêts
@@ -25,63 +47,99 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {animation: none !important; transition: none !important; scroll-behavior: auto !important;}
 }
-.block-container {padding-top: 1.2rem; padding-bottom: 4rem; max-width: 760px;}
+
+/* Largeur de page : large par défaut (grille de plats), étroite pour les formulaires */
+.block-container {padding-top: 1.2rem; padding-bottom: 4rem; max-width: 1100px;}
+.st-key-page-etroite {max-width: 760px; margin: 0 auto;}
+@media (max-width: 640px) {.block-container {padding-left: 1rem; padding-right: 1rem;}}
 header[data-testid="stHeader"] {background: transparent;}
+a {color: var(--accent-texte);}
 
 /* Barre de navigation (liens en « pastilles ») */
 .st-key-nav {gap: .5rem !important; row-gap: .55rem !important; margin-bottom: .2rem;}
 .st-key-nav [data-testid="stPageLink"] a {
-  background: white; border: 1px solid #EADFD0; border-radius: 999px;
+  background: var(--carte); border: 1px solid var(--bord); border-radius: 999px;
   padding: .15rem .65rem; box-shadow: var(--ombre);
 }
+.st-key-nav [data-testid="stPageLink"] a:hover {border-color: var(--terre);}
 .st-key-nav [data-testid="stPageLink"] p {font-size: .9rem;}
 .st-key-nav .st-key-navactif [data-testid="stPageLink"] a {background: var(--terre); border-color: var(--terre);}
-.st-key-navactif [data-testid="stPageLink"] a span, .st-key-navactif [data-testid="stPageLink"] a p {color: white !important;}
+.st-key-navactif [data-testid="stPageLink"] a span, .st-key-navactif [data-testid="stPageLink"] a p {color: #FFFFFF !important;}
 
 /* En-tête de page */
 .entete {margin: .4rem 0 1rem;}
 .entete h1 {font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; margin: 0; padding: 0; line-height: 1.15;}
 .entete p {color: var(--gris); margin: .25rem 0 0;}
 .marque {font-weight: 800; letter-spacing: -.02em;}
-.marque b {color: var(--terre);}
+.marque b {color: var(--accent-texte);}
 
 /* Cartes */
-.carte {background: white; border: 1px solid #EFE6DA; border-radius: 18px; padding: 1rem 1.1rem;
+.carte {background: var(--carte); border: 1px solid var(--bord-doux); border-radius: var(--rayon); padding: 1rem 1.1rem;
         box-shadow: var(--ombre); margin-bottom: .6rem;}
 .carte-titre {font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); font-weight: 600;}
 .carte-valeur {font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2;}
 .carte-sous {color: var(--gris); font-size: .9rem;}
 .jauge {height: 10px; background: var(--sable); border-radius: 999px; overflow: hidden; margin: .6rem 0 .3rem;}
 .jauge > div {height: 100%; border-radius: 999px;}
-.jauge .ok {background: var(--olive);} .jauge .alerte {background: #D98E04;} .jauge .depasse {background: #B3261E;}
-.vert {color: var(--olive);} .rouge {color: #B3261E;}
+.jauge .ok {background: var(--olive);} .jauge .alerte {background: var(--ambre);} .jauge .depasse {background: var(--rouge);}
+.vert {color: var(--olive);} .rouge {color: var(--rouge);}
 
-/* Carte d'un plat */
+/* Résumé de la semaine (3 tuiles) */
+.resume {display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin-bottom: 1rem;}
+.resume .carte {margin: 0;}
+.resume .carte-valeur {font-size: 1.6rem;}
+
+/* Carte d'un plat (liste) */
 .plat {display: flex; gap: .9rem; align-items: center;}
 .plat-visuel {flex: 0 0 76px; height: 76px; border-radius: 16px; display: flex; align-items: center;
               justify-content: center; position: relative; overflow: hidden;}
 .plat-visuel .e {font-size: 2.4rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15));}
 .plat-visuel .mini {position: absolute; bottom: 3px; right: 5px; font-size: .8rem; letter-spacing: -2px;}
 .plat-visuel img {width: 100%; height: 100%; object-fit: cover;}
-.t-parve {background: linear-gradient(135deg, #E7EEDB, #C9DBAE);}
-.t-halavi {background: linear-gradient(135deg, #DDE9F1, #B5CFE1);}
-.t-bassari {background: linear-gradient(135deg, #F6E3D8, #EDB99D);}
-.t-vide {background: repeating-linear-gradient(45deg, #F1E9DC, #F1E9DC 8px, #F8F2E8 8px, #F8F2E8 16px);}
+.t-parve {background: var(--degrade-parve);} .t-halavi {background: var(--degrade-halavi);}
+.t-bassari {background: var(--degrade-bassari);}
+.t-vide {background: repeating-linear-gradient(45deg, var(--sable), var(--sable) 8px, var(--fond) 8px, var(--fond) 16px);}
 .plat-info {flex: 1; min-width: 0;}
-.plat-jour {font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--terre); font-weight: 700;}
+.plat-jour {font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--accent-texte); font-weight: 700;}
 .plat-info .plat-nom {font-size: 1.08rem; font-weight: 700; line-height: 1.25; margin: .1rem 0 .3rem; padding: 0;
                       letter-spacing: normal; font-family: inherit;}
 .plat-nom.fait {text-decoration: line-through; color: var(--gris);}
 .plat-prix {font-weight: 800; white-space: nowrap; font-size: 1rem;}
 .plat-prix small {display: block; font-weight: 400; color: var(--gris); font-size: .7rem; text-align: right;}
 
+/* Grille des 7 jours : chaque jour est un conteneur Streamlit (clé « jour_N ») stylé en carte */
+[class*="st-key-jour_"] {background: var(--carte); border: 1px solid var(--bord-doux); border-radius: 20px;
+  box-shadow: var(--ombre); overflow: hidden; gap: 0 !important; transition: transform .15s ease, box-shadow .15s ease;}
+[class*="st-key-jour_"]:hover {transform: translateY(-3px); box-shadow: var(--ombre-forte);}
+[class*="st-key-jour_"]:focus-within {box-shadow: var(--ombre-forte);}
+[class*="st-key-jour_auj_"] {border: 2px solid var(--terre);}
+.st-key-grille {display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem !important; align-items: start;}
+.st-key-grille > * {min-width: 0;}
+[class*="st-key-actions_"] {padding: .7rem .9rem .9rem;}
+.photo-carte {position: relative; aspect-ratio: 16 / 10; overflow: hidden;}
+.photo-carte img {width: 100%; height: 100%; object-fit: cover; display: block;}
+.photo-carte .e {font-size: 4rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,.2));}
+.photo-carte .mini {position: absolute; bottom: 8px; right: 12px; font-size: 1.2rem; letter-spacing: 2px;}
+.photo-carte.vide, .photo-carte.t-parve, .photo-carte.t-halavi, .photo-carte.t-bassari {display: flex; align-items: center; justify-content: center;}
+.jour-badge {position: absolute; top: 10px; left: 10px; background: var(--carte); color: var(--encre); font-weight: 700;
+             font-size: .78rem; padding: .2rem .65rem; border-radius: 999px; box-shadow: var(--ombre);}
+.jour-badge.auj {background: var(--terre); color: #FFFFFF;}
+.fait-badge {position: absolute; top: 10px; right: 10px; background: var(--ok-bg); color: var(--ok-fg); font-weight: 700;
+             font-size: .78rem; padding: .2rem .65rem; border-radius: 999px;}
+.corps-carte {padding: .8rem .9rem .4rem;}
+.corps-carte h3 {font-size: 1.08rem; font-weight: 700; line-height: 1.25; margin: 0 0 .45rem; padding: 0; letter-spacing: normal;}
+.corps-carte h3.fait {text-decoration: line-through; color: var(--gris);}
+.meta {display: flex; gap: .9rem; margin-top: .55rem; font-weight: 600; font-size: .92rem;}
+.meta .cout {margin-left: auto; font-weight: 800;}
+.raison {margin-top: .5rem; font-size: .8rem; color: var(--gris);}
+
 /* Étiquettes */
 .chips {display: flex; flex-wrap: wrap; gap: .3rem;}
 .chip {font-size: .72rem; padding: .1rem .5rem; border-radius: 999px; background: var(--sable); color: var(--encre);}
-.chip.parve {background: var(--olive-clair); color: var(--olive);}
-.chip.halavi {background: var(--ciel-clair); color: var(--ciel);}
-.chip.bassari {background: var(--terre-clair); color: var(--terre);}
-.chip.ok {background: #DFF1E3; color: #2E6B3B;}
+.chip.parve {background: var(--parve-bg); color: var(--parve-fg);}
+.chip.halavi {background: var(--halavi-bg); color: var(--halavi-fg);}
+.chip.bassari {background: var(--bassari-bg); color: var(--bassari-fg);}
+.chip.ok {background: var(--ok-bg); color: var(--ok-fg);}
 
 /* Classement des magasins */
 .rang {display: flex; align-items: center; gap: .8rem;}
@@ -89,42 +147,73 @@ header[data-testid="stHeader"] {background: transparent;}
 .rang .nom {flex: 1; font-weight: 700; font-size: 1.05rem;}
 .rang .prix {font-weight: 800; font-size: 1.15rem; text-align: right;}
 .rang .ecart {display: block; font-size: .75rem; color: var(--gris); font-weight: 400;}
-.carte.gagnant {border: 2px solid var(--olive); background: #FAFCF6;}
+.carte.gagnant {border: 2px solid var(--olive);}
+
+/* Écrans vides et squelettes de chargement */
+.vide-etat {text-align: center; padding: 2rem 1rem; background: var(--carte); border: 2px dashed var(--bord);
+            border-radius: var(--rayon); margin-bottom: 1rem;}
+.vide-etat .grand {font-size: 3rem;} .vide-etat h2 {font-size: 1.3rem; margin: .4rem 0 .2rem; padding: 0;}
+.vide-etat p {color: var(--gris); margin: 0 auto; max-width: 34ch;}
+.squelette {border-radius: var(--rayon); height: 230px; background: linear-gradient(90deg, var(--sable) 25%, var(--bord) 50%, var(--sable) 75%);
+            background-size: 200% 100%; animation: brille 1.3s linear infinite;}
+@keyframes brille {to {background-position: -200% 0;}}
 
 /* Écran de connexion */
 .mosaique {display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0 1.2rem;}
 .mosaique div {aspect-ratio: 1; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem;}
 .etapes {display: flex; flex-direction: column; gap: .5rem; margin: .5rem 0 1.2rem;}
 .etape {display: flex; gap: .7rem; align-items: center;}
-.etape b {flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--terre); color: white;
+.etape b {flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--terre); color: #FFFFFF;
           display: flex; align-items: center; justify-content: center; font-size: .85rem;}
 
 .stButton button, .stDownloadButton button, .stFormSubmitButton button {border-radius: 12px; font-weight: 600;}
-div[data-testid="stExpander"] details {border-radius: 14px; background: white;}
+div[data-testid="stExpander"] details {border-radius: 14px; background: var(--carte);}
 
 /* Fiche recette */
-.hero {height: 170px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+.hero {height: 220px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
        overflow: hidden; position: relative; margin-bottom: .8rem;}
 .hero .e {font-size: 5rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,.18));}
 .hero .mini {position: absolute; bottom: 10px; right: 14px; font-size: 1.4rem; letter-spacing: 2px;}
 .hero img {width: 100%; height: 100%; object-fit: cover;}
 .fiche-titre {font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin: 0 0 .2rem; padding: 0;}
 .tuiles {display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .5rem; margin: 1rem 0;}
-.tuiles div {background: white; border: 1px solid #EFE6DA; border-radius: 14px; padding: .55rem .6rem;
+.tuiles div {background: var(--carte); border: 1px solid var(--bord-doux); border-radius: 14px; padding: .55rem .6rem;
              display: flex; flex-direction: column; align-items: flex-start;}
 .tuiles span {font-size: 1.1rem;} .tuiles small {color: var(--gris); font-size: .72rem;}
 .tuiles b {font-size: .98rem;}
 ul.ingredients {list-style: none; padding: 0; margin: 0;}
-ul.ingredients li {display: flex; justify-content: space-between; padding: .45rem 0;
-                   border-bottom: 1px dashed #E6DCCD;}
+ul.ingredients li {display: flex; justify-content: space-between; padding: .45rem 0; border-bottom: 1px dashed var(--bord);}
 ul.ingredients li b {white-space: nowrap; margin-left: 1rem;}
 .credit {font-size: .72rem; color: var(--gris); margin: -.5rem 0 .6rem; text-align: right;}
 .credit a {color: var(--gris); text-decoration: underline;}
-.astuce {background: #FFF6DB; border-radius: 14px; padding: .8rem 1rem; margin-top: .8rem;}
+.astuce {background: var(--astuce-bg); border-radius: 14px; padding: .8rem 1rem; margin-top: .8rem;}
+
+/* Rayons de la liste de courses */
+.rayon {display: flex; justify-content: space-between; align-items: baseline; margin: .2rem 0 .3rem;}
+.rayon b {font-size: 1.05rem;} .rayon span {color: var(--gris); font-size: .85rem; font-weight: 600;}
 
 /* Magasin */
 .magasin {display: flex; gap: .8rem; align-items: flex-start; margin-top: .55rem; padding-top: .55rem;
-          border-top: 1px solid #F1E9DC; font-size: .88rem; color: var(--gris);}
-.magasin a {color: var(--terre); font-weight: 600; text-decoration: underline; white-space: nowrap;}
+          border-top: 1px solid var(--sable); font-size: .88rem; color: var(--gris);}
+.magasin a {color: var(--accent-texte); font-weight: 600; text-decoration: underline; white-space: nowrap;}
 .adresse {direction: rtl; unicode-bidi: plaintext;}
-.nom-he {margin: -0.9rem 0 0.5rem 1.9rem; color: #5A5148; font-size: 0.9rem;}
+.nom-he {margin: -0.9rem 0 0.5rem 1.9rem; color: var(--gris); font-size: 0.9rem;}
+
+/* Accueil : semaine en pastilles et titres de section */
+.titre-section {font-size: 1.15rem; font-weight: 700; margin: .6rem 0 .5rem; padding: 0;}
+ol.semaine {list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; padding: 0; margin: 0 0 .6rem;}
+.jour-pastille {display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .45rem 0; border-radius: 14px;
+                background: var(--carte); border: 1px solid var(--bord-doux); font-size: .78rem; font-weight: 600; color: var(--gris);}
+.jour-pastille b {height: 1.2rem; font-size: .9rem; line-height: 1.2rem;}
+.jour-pastille.fait {background: var(--ok-bg); color: var(--ok-fg); border-color: transparent;}
+.jour-pastille.auj {border: 2px solid var(--terre); color: var(--encre);}
+[class*="st-key-jour_auj_accueil"] {margin-bottom: 1rem;}
+.st-key-raccourcis {gap: .5rem !important;}
+.st-key-raccourcis [data-testid="stPageLink"] a {background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: .55rem .8rem;}
+@media (max-width: 380px) {.jour-pastille {font-size: .68rem;}}
+h2.titre-section {font-size: 1.15rem !important; font-weight: 700 !important; margin: .6rem 0 .5rem !important; padding: 0 !important;}
+[class*="st-key-jour_auj_accueil"] .photo-carte {aspect-ratio: 21 / 9;}
+/* Mode sombre : texte des éléments sélectionnés (boutons segmentés, pastilles, valeur du curseur)
+   en couleur claire, sinon la couleur principale foncée n'atteint pas 4,5:1. */
+:root[data-mode="dark"] [data-selected="true"] p,
+:root[data-mode="dark"] [data-testid="stSliderThumbValue"] {color: var(--accent-texte) !important;}

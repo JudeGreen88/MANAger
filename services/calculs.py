@@ -26,6 +26,20 @@ def besoins_semaine(plats: list[dict], recettes: dict, nb_personnes: int) -> dic
     return dict(total)
 
 
+def fusionner(*listes_de_besoins: dict[str, float]) -> dict[str, float]:
+    """Additionne plusieurs dictionnaires de besoins {id_ingredient: quantité}."""
+    total: dict[str, float] = defaultdict(float)
+    for besoins in listes_de_besoins:
+        for id_, q in besoins.items():
+            total[id_] += q
+    return dict(total)
+
+
+def besoins_recette(recette: dict, portions: int) -> dict[str, float]:
+    """Quantités nécessaires pour UNE recette, pour `portions` personnes."""
+    return {i["id"]: i["quantite"] * portions for i in recette["ingredients"]}
+
+
 def en_grammes(ingredient: dict, quantite: float) -> float:
     """Convertit une quantité en grammes, pour les produits vendus au poids."""
     if ingredient["unite"] == "piece":

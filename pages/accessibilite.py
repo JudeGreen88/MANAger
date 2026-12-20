@@ -9,6 +9,8 @@ import streamlit as st
 from components import theme
 from core import donnees
 
+theme.etroite()
+
 with open(donnees.DOSSIER_DATA / "accessibilite.json", encoding="utf-8") as f:
     infos = json.load(f)
 

@@ -81,6 +81,18 @@ CREATE TABLE IF NOT EXISTS photos (
 );
 """,
     ),
+    (
+        4,
+        """
+CREATE TABLE IF NOT EXISTS supplements_courses (
+    utilisateur_id INTEGER NOT NULL REFERENCES utilisateurs(id),
+    semaine TEXT NOT NULL,
+    recette_id TEXT NOT NULL,
+    portions INTEGER NOT NULL,
+    PRIMARY KEY (utilisateur_id, semaine, recette_id)
+);
+""",
+    ),
 ]
 
 _migrees: set[str] = set()
@@ -255,4 +267,32 @@ def ecrire_photo(recette_id: str, fichier: str, auteur: str, licence: str, page:
             "auteur=excluded.auteur, licence=excluded.licence, page=excluded.page, source=excluded.source, "
             "mis_a_jour_le=excluded.mis_a_jour_le",
             (recette_id, fichier, auteur, licence, page, source, _maintenant()),
+        )
+
+
+# --- Recettes ajoutées à la liste de courses sans être dans le menu ----------------------
+def ajouter_supplement(uid: int, semaine: str, recette_id: str, portions: int) -> None:
+    with connexion() as con:
+        con.execute(
+            "INSERT INTO supplements_courses (utilisateur_id, semaine, recette_id, portions) "
+            "VALUES (?, ?, ?, ?) ON CONFLICT(utilisateur_id, semaine, recette_id) "
+            "DO UPDATE SET portions = excluded.portions",
+            (uid, semaine, recette_id, portions),
+        )
+
+
+def supplements(uid: int, semaine: str) -> list[dict]:
+    with connexion() as con:
+        lignes = con.execute(
+            "SELECT recette_id, portions FROM supplements_courses " "WHERE utilisateur_id = ? AND semaine = ?",
+            (uid, semaine),
+        ).fetchall()
+    return [dict(ligne) for ligne in lignes]
+
+
+def retirer_supplement(uid: int, semaine: str, recette_id: str) -> None:
+    with connexion() as con:
+        con.execute(
+            "DELETE FROM supplements_courses WHERE utilisateur_id = ? AND semaine = ? AND recette_id = ?",
+            (uid, semaine, recette_id),
         )

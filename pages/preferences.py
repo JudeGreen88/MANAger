@@ -5,6 +5,8 @@ from core import contexte as cx
 from core import db, donnees
 from services import magasins
 
+theme.etroite()
+
 u = cx.utilisateur()
 premiere_fois = db.lire_preferences(u["id"]) is None
 theme.entete("Mon profil", "Ces réglages servent à choisir vos dîners et à vérifier votre budget.")

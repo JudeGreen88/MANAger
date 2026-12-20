@@ -2,27 +2,53 @@ import streamlit as st
 
 from components import carte_recette, theme
 from core import contexte as cx
-from core import donnees
+from core import db, donnees
 from services import calculs, magasins
 
+theme.etroite()
 prefs = cx.preferences()
 semaine, plats = cx.menu_courant()
 theme.entete("Liste de courses", "Quantités additionnées sur toute la semaine, rangées par rayon.")
 cx.bandeau_prix_fictifs()
 
-if not plats:
-    st.info("Créez d'abord votre menu.")
+supplements = db.supplements(cx.utilisateur()["id"], semaine) if plats is not None else []
+if not plats and not supplements:
+    theme.etat_vide(
+        "🛒", "Rien à acheter pour l'instant", "Créez d'abord votre menu : la liste se remplit toute seule."
+    )
+    st.page_link("pages/menu_semaine.py", label="Créer mon menu", icon=":material/arrow_forward:")
     st.stop()
 
 catalogue = donnees.catalogue()
 recettes = cx.recettes()
 
 sans_cuisines = st.toggle("Ne pas compter les plats déjà cuisinés", value=True)
-a_acheter = [p for p in plats if not (sans_cuisines and p["cuisine"])]
-besoins = calculs.besoins_semaine(a_acheter, recettes, prefs["nb_personnes"])
+a_acheter = [p for p in (plats or []) if not (sans_cuisines and p["cuisine"])]
+besoins = calculs.fusionner(
+    calculs.besoins_semaine(a_acheter, recettes, prefs["nb_personnes"]),
+    *[
+        calculs.besoins_recette(recettes[s["recette_id"]], s["portions"])
+        for s in supplements
+        if s["recette_id"] in recettes
+    ],
+)
 if not besoins:
     st.success("Rien à acheter 🎉")
     st.stop()
+
+if supplements:
+    with st.expander(f"Recettes ajoutées à la main ({len(supplements)})"):
+        for s in supplements:
+            r = recettes.get(s["recette_id"])
+            if r is None:
+                continue
+            st.button(
+                f"Retirer « {r['nom']} » ({s['portions']} portions)",
+                key=f"sup_{s['recette_id']}",
+                icon=":material/delete:",
+                on_click=db.retirer_supplement,
+                args=(cx.utilisateur()["id"], semaine, s["recette_id"]),
+            )
 
 comp = calculs.comparer_chaines(besoins, catalogue, donnees.prix()["chaines"])
 noms = list(donnees.CHAINES)
@@ -38,36 +64,58 @@ chaine = (
 )
 pa = comp["paniers"][chaine]
 
-coches = sum(st.session_state.get(f"achat_{semaine}_{lg['id']}", False) for lg in pa["lignes"])
+coches = sum(st.session_state.get(f"achat_{semaine}_{ligne['id']}", False) for ligne in pa["lignes"])
 theme.carte(
     f'<div class="carte-titre">Total chez {donnees.CHAINES[chaine]}</div>'
     f'<div class="carte-valeur">{cx.shekels(pa["total"])}</div>'
     f'<div class="carte-sous">{coches} / {len(pa["lignes"])} produits dans le panier</div>'
-    + carte_recette.bloc_magasin(mag := magasins.trouver(chaine, prefs["magasins"].get(chaine)))
+    + carte_recette.bloc_magasin(
+        mag := magasins.trouver(chaine, prefs["magasins"].get(chaine)),
+        magasins.lien_itineraire(mag) if mag else "",
+    )
 )
 if mag:
     with st.container(horizontal=True, gap="small"):
         st.link_button("Itinéraire", magasins.lien_itineraire(mag), icon=":material/directions:", type="primary")
         st.link_button("Voir sur la carte", magasins.lien_carte(mag), icon=":material/map:")
 
-rayons = {}
+# Rayons dans l'ordre du parcours du magasin, avec des noms de rayons.
+RAYONS = [
+    ("Légumes", "Fruits et légumes"),
+    ("Viande & poisson", "Boucherie et poissonnerie"),
+    ("Œufs & laitages", "Crèmerie"),
+    ("Féculents", "Épicerie sèche"),
+    ("Épicerie", "Épicerie"),
+]
+par_categorie: dict[str, list] = {}
 for ligne in pa["lignes"]:
-    rayons.setdefault(catalogue[ligne["id"]]["categorie"], []).append(ligne)
-for rayon in sorted(rayons):
+    par_categorie.setdefault(catalogue[ligne["id"]]["categorie"], []).append(ligne)
+inconnues = [c for c in par_categorie if c not in dict(RAYONS)]
+for categorie, nom_rayon in RAYONS + [(c, c) for c in sorted(inconnues)]:
+    lignes = par_categorie.get(categorie)
+    if not lignes:
+        continue
+    sous_total = sum(ligne["cout"] or 0 for ligne in lignes)
     with st.container(border=True):
-        st.markdown(f"**{rayon}**")
-        for lg in rayons[rayon]:
-            prix = "prix inconnu" if lg["cout"] is None else cx.shekels(lg["cout"])
+        st.markdown(
+            f'<div class="rayon"><b>{nom_rayon}</b><span>{cx.shekels(sous_total)}</span></div>', unsafe_allow_html=True
+        )
+        for ligne in lignes:
+            prix = "prix inconnu" if ligne["cout"] is None else cx.shekels(ligne["cout"])
             st.checkbox(
-                f"{catalogue[lg['id']]['emoji']} **{lg['nom']}** · {lg['a_acheter']} · {prix}",
-                key=f"achat_{semaine}_{lg['id']}",
+                f"{catalogue[ligne['id']]['emoji']} **{ligne['nom']}** · {ligne['a_acheter']} · {prix}",
+                key=f"achat_{semaine}_{ligne['id']}",
             )
             # Nom hébreu hors du libellé : une case à cocher ne peut pas porter lang="he".
-            st.markdown(f'<div class="nom-he">{theme.hebreu(lg["nom_he"])}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="nom-he">{theme.hebreu(ligne["nom_he"])}</div>', unsafe_allow_html=True)
 
 texte = f"Courses — {donnees.CHAINES[chaine]}\n" + "\n".join(
-    f"[ ] {lg['nom']} / {lg['nom_he']} : {lg['a_acheter']}" for lg in pa["lignes"]
+    f"[ ] {ligne['nom']} / {ligne['nom_he']} : {ligne['a_acheter']}" for ligne in pa["lignes"]
 )
 st.download_button(
-    "Télécharger la liste", texte, file_name=f"courses_{semaine}.txt", icon=":material/download:", width="stretch"
+    "Télécharger la liste",
+    texte,
+    file_name=f"courses_{semaine}.txt",
+    icon=":material/download:",
+    width="stretch",
 )

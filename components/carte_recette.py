@@ -91,3 +91,49 @@ def carte_plat(
         )
         + "</div>"
     )
+
+
+def carte_jour(
+    jour: str,
+    recette: dict | None,
+    props: dict | None,
+    catalogue: dict,
+    cout: str = "",
+    cuisine: bool = False,
+    aujourdhui: bool = False,
+    raison: str = "",
+) -> str:
+    """Carte d'un jour du menu : grande photo, badge du jour, titre, étiquettes, durée et coût."""
+    suite = " · aujourd'hui" if aujourdhui else ""
+    badge = f'<span class="jour-badge{" auj" if aujourdhui else ""}">{jour}{suite}</span>'
+    if recette is None:
+        return (
+            f'<div class="photo-carte vide t-vide" aria-hidden="true"><span class="e">🍽️</span>{badge}</div>'
+            f'<div class="corps-carte"><h3 class="fait">Pas de dîner prévu</h3></div>'
+        )
+    nom = html.escape(recette["nom"])  # le nom peut venir de l'IA : on l'échappe
+    photo = images.data_uri(recette["id"], images.LARGEUR_CARTE)
+    if photo:
+        fond = f'<img alt="Photo du plat : {nom}" loading="lazy" src="{photo}">'
+        classe = ""
+    else:
+        fond = (
+            f'<span class="e" aria-hidden="true">{recette.get("emoji", "🍽️")}</span>'
+            f'<span class="mini" aria-hidden="true">{_mini_emojis(recette, catalogue, 3)}</span>'
+        )
+        classe = f" t-{props['cacherout']}"
+    fait = '<span class="fait-badge">✔ Cuisiné</span>' if cuisine else ""
+    minutes = recette.get("minutes")
+    meta = (
+        f'<div class="meta"><span>{deco("⏱ ")}<span class="sr-only">Durée : </span>{minutes} min</span>'
+        if minutes
+        else '<div class="meta">'
+    )
+    meta += (f'<span class="cout"><span class="sr-only">Coût estimé : </span>{cout}</span>' if cout else "") + "</div>"
+    return (
+        f'<div class="photo-carte{classe}">{fond}{badge}{fait}</div>'
+        f'<div class="corps-carte"><h3{" class=fait" if cuisine else ""}>{nom}</h3>'
+        f'{chips(props, None, recette.get("source") == "ia")}{meta}'
+        + (f'<div class="raison">{deco("💡 ")}{html.escape(raison)}</div>' if raison else "")
+        + "</div>"
+    )

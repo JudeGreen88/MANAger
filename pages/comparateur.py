@@ -5,6 +5,8 @@ from core import contexte as cx
 from core import donnees
 from services import calculs, magasins
 
+theme.etroite()
+
 prefs = cx.preferences()
 semaine, plats = cx.menu_courant()
 theme.entete("Où faire mes courses ?", "Le même panier, dans les 3 chaînes.")

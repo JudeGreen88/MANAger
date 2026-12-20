@@ -53,3 +53,9 @@ def shekels(x: float) -> str:
 
 def lien_jour(i: int) -> str:
     return menu.JOURS[i]
+
+
+def noter(recette_id: str | None, action: str) -> None:
+    """Enregistre une interaction (like, retire, cuisine…) : elle alimente le profil de goûts."""
+    if recette_id:
+        db.enregistrer_interaction(utilisateur()["id"], recette_id, action)

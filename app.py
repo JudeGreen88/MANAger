@@ -7,7 +7,7 @@ from core import auth
 
 VERSION = "5"
 
-st.set_page_config(page_title="Panier de la semaine", page_icon="🥙", layout="centered")
+st.set_page_config(page_title="Panier de la semaine", page_icon="🥙", layout="wide")
 theme.appliquer()
 
 MOSAIQUE = [
@@ -23,6 +23,7 @@ MOSAIQUE = [
 
 
 def page_connexion():
+    theme.etroite()
     st.markdown(
         '<div class="entete"><h1 class="marque">Panier <b>de la semaine</b></h1>'
         "<p>7 dîners pour votre budget d'étudiant, et le supermarché le moins cher de Jérusalem.</p></div>",
@@ -92,8 +93,13 @@ pages = [
     st.Page("pages/courses.py", title="Courses", icon=":material/shopping_cart:"),
     st.Page("pages/preferences.py", title="Profil", icon=":material/tune:"),
 ]
+# Pages sans entrée dans la barre de navigation (on y arrive par un lien ou un bouton).
+pages_cachees = [
+    st.Page("pages/onboarding.py", title="Bienvenue", icon=":material/waving_hand:"),
+    st.Page("pages/decouvrir.py", title="Découvrir", icon=":material/favorite:"),
+]
 page_acc = st.Page("pages/accessibilite.py", title="Accessibilité", icon=":material/accessibility:")
-page = st.navigation(pages + [page_acc], position="hidden")
+page = st.navigation(pages + pages_cachees + [page_acc], position="hidden")
 
 # Barre de navigation maison : toujours visible, même sur téléphone.
 with st.container(horizontal=True, key="nav", gap="small"):

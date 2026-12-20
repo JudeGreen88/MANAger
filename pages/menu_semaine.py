@@ -1,11 +1,11 @@
-import os
 import random
+from datetime import date
 
 import streamlit as st
 
 from components import carte_recette, fiche, theme
+from core import config, db, donnees
 from core import contexte as cx
-from core import db, donnees
 from services import calculs, ia, menu, regles
 
 u = cx.utilisateur()
@@ -24,13 +24,20 @@ def generer():
     nouveaux, msgs = menu.generer(recettes, prefs, catalogue, prix_chaines, graine=random.randrange(10**9))
     cx.sauver_menu(db.debut_semaine(), nouveaux)
     st.session_state["messages_menu"] = msgs
+    st.toast("Nouveau menu prêt !", icon="🍽️")
 
 
 def modifier(action: str, i: int):
+    recette_id = plats[i]["recette_id"]
     if action == "retirer":
+        cx.noter(recette_id, "retire")
         plats[i] = menu.nouveau_plat(None)
+        st.toast("Plat retiré du menu", icon="🗑️")
     elif action == "cuisine":
         plats[i]["cuisine"] = not plats[i]["cuisine"]
+        if plats[i]["cuisine"]:
+            cx.noter(recette_id, "cuisine")
+            st.toast("Bon appétit ! Dîner marqué comme cuisiné", icon="✅")
     cx.sauver_menu(semaine, plats)
 
 
@@ -46,7 +53,7 @@ FILTRES = {"moins_cher": "💰 Moins cher d'abord", "rapide": "⏱ 20 min max", 
 def choisir_plat(i: int):
     st.caption(f"Pour {menu.JOURS[i].lower()} · seulement les plats compatibles avec votre profil")
     recherche = st.text_input(
-        "Rechercher",
+        "Rechercher un plat ou un ingrédient",
         placeholder="ex. pâtes, poulet, lentilles…",
         label_visibility="collapsed",
         icon=":material/search:",
@@ -88,16 +95,19 @@ def choisir_plat(i: int):
                 unsafe_allow_html=True,
             )
             if st.button("Choisir ce plat", key=f"choix_{r['id']}", icon=":material/check:", width="stretch"):
+                if plats[i]["recette_id"]:
+                    cx.noter(plats[i]["recette_id"], "change")
                 plats[i] = menu.nouveau_plat(r["id"])
                 cx.sauver_menu(semaine, plats)
+                st.toast(f"« {r['nom']} » ajouté au menu", icon="✅")
                 st.rerun()
 
 
 if plats is None:
-    theme.carte(
-        '<div class="plat-nom">Pas encore de menu</div>'
-        '<div class="carte-sous">On choisit 7 dîners selon votre profil et votre budget. '
-        "Vous pourrez ensuite changer chaque plat.</div>"
+    theme.etat_vide(
+        "🍽️",
+        "Pas encore de menu",
+        "On choisit 7 dîners selon votre profil et votre budget. Vous pourrez ensuite changer chaque plat.",
     )
     st.button("Proposer mon menu", type="primary", on_click=generer, icon=":material/auto_awesome:", width="stretch")
     st.stop()
@@ -105,59 +115,68 @@ if plats is None:
 for m in st.session_state.pop("messages_menu", []):
     st.info(m)
 
-# --- Budget (calculé par le code) ---
+# --- Résumé : coût, budget restant, plats végé (calculés par le code) ---
 besoins = calculs.besoins_semaine(plats, recettes, nb)
 comp = calculs.comparer_chaines(besoins, catalogue, prix_chaines)
-if comp["moins_chere"]:
-    total = comp["paniers"][comp["moins_chere"]]["total"]
-    theme.jauge_budget(total, prefs["budget"], cx.shekels(total), cx.shekels(abs(prefs["budget"] - total)))
-    if total > prefs["budget"]:
-        st.error("Le menu dépasse votre budget : remplacez un plat cher (triez par « moins cher d'abord »).")
+total = comp["paniers"][comp["moins_chere"]]["total"] if comp["moins_chere"] else 0.0
+presents = [recettes[p["recette_id"]] for p in plats if p["recette_id"] in recettes]
+nb_vege = sum(regles.proprietes(r, catalogue)["vegetarien"] for r in presents)
+nb_cuisines = sum(p["cuisine"] and p["recette_id"] is not None for p in plats)
+theme.resume_semaine(total, prefs["budget"], nb_vege, len(presents), nb_cuisines, cx.shekels)
+if total > prefs["budget"]:
+    st.error("Le menu dépasse votre budget : remplacez un plat cher (triez par « moins cher d'abord »).")
 
-# --- Les 7 jours ---
-for i, plat in enumerate(plats):
-    recette = recettes.get(plat["recette_id"])
-    with st.container(border=True):
-        if recette is None:
-            st.markdown(carte_recette.carte_plat(menu.JOURS[i], None, None, catalogue), unsafe_allow_html=True)
-            if st.button("Ajouter un plat", key=f"aj{i}", icon=":material/add:", width="stretch"):
-                choisir_plat(i)
-            continue
-        props = regles.proprietes(recette, catalogue)
-        st.markdown(
-            carte_recette.carte_plat(
-                menu.JOURS[i],
-                recette,
-                props,
-                catalogue,
-                prix=cout_txt(recette),
-                cuisine=plat["cuisine"],
-                sous_prix="estimé",
-            ),
-            unsafe_allow_html=True,
-        )
-        if not regles.compatible(recette, prefs, catalogue):
-            st.warning("Ce plat ne correspond plus à votre profil : changez-le.")
-        with st.container(horizontal=True, gap="small"):
-            if st.button("Recette", key=f"vr{i}", icon=":material/menu_book:", type="primary"):
-                fiche.ouvrir(recette, nb, catalogue, cout_txt(recette))
-            if st.button("Changer", key=f"re{i}", icon=":material/swap_horiz:"):
-                choisir_plat(i)
-            st.button(
-                "Cuisiné" if not plat["cuisine"] else "Annuler",
-                key=f"cu{i}",
-                icon=":material/check_circle:" if not plat["cuisine"] else ":material/undo:",
-                on_click=modifier,
-                args=("cuisine", i),
+# --- Les 7 jours : grille responsive (CSS grid sur le conteneur « grille ») ---
+aujourdhui = (date.today().weekday() + 1) % 7  # dimanche = 0, comme en Israël
+with st.container(key="grille"):
+    for i, plat in enumerate(plats):
+        recette = recettes.get(plat["recette_id"])
+        cle = f"jour_auj_{i}" if i == aujourdhui else f"jour_{i}"
+        with st.container(key=cle):
+            if recette is None:
+                st.markdown(carte_recette.carte_jour(menu.JOURS[i], None, None, catalogue), unsafe_allow_html=True)
+                with st.container(key=f"actions_{i}"):
+                    if st.button("Ajouter un plat", key=f"aj{i}", icon=":material/add:", width="stretch"):
+                        choisir_plat(i)
+                continue
+            props = regles.proprietes(recette, catalogue)
+            st.markdown(
+                carte_recette.carte_jour(
+                    menu.JOURS[i],
+                    recette,
+                    props,
+                    catalogue,
+                    cout=cout_txt(recette),
+                    cuisine=plat["cuisine"],
+                    aujourdhui=i == aujourdhui,
+                ),
+                unsafe_allow_html=True,
             )
-            st.button(
-                "Retirer",
-                key=f"rt{i}",
-                icon=":material/delete:",
-                help="Retirer ce plat du menu",
-                on_click=modifier,
-                args=("retirer", i),
-            )
+            if not regles.compatible(recette, prefs, catalogue):
+                st.warning("Ce plat ne correspond plus à votre profil : changez-le.")
+            with st.container(key=f"actions_{i}", horizontal=True, gap="small", vertical_alignment="center"):
+                if st.button("Recette", key=f"vr{i}", icon=":material/menu_book:", type="primary"):
+                    fiche.ouvrir(recette, nb, catalogue, cout_txt(recette), semaine, True)
+                with st.popover("Plus", icon=":material/more_horiz:", help="Changer, marquer cuisiné ou retirer"):
+                    if st.button("Changer de plat", key=f"re{i}", icon=":material/swap_horiz:", width="stretch"):
+                        choisir_plat(i)
+                    st.button(
+                        "Marquer cuisiné" if not plat["cuisine"] else "Annuler « cuisiné »",
+                        key=f"cu{i}",
+                        icon=":material/check_circle:" if not plat["cuisine"] else ":material/undo:",
+                        on_click=modifier,
+                        args=("cuisine", i),
+                        width="stretch",
+                    )
+                    st.markdown("**Retirer ce plat du menu ?**")
+                    st.button(
+                        "Oui, retirer",
+                        key=f"rt{i}",
+                        icon=":material/delete:",
+                        on_click=modifier,
+                        args=("retirer", i),
+                        width="stretch",
+                    )
 
 st.caption(
     "Le coût du menu compte les paquets entiers à acheter ; le prix « estimé » d'un plat ne compte "
@@ -172,36 +191,35 @@ with st.popover("Refaire tout le menu", icon=":material/casino:", width="stretch
 with st.expander("🤖 Inventer de nouvelles recettes avec l'IA"):
     st.write(
         "L'IA invente des recettes **uniquement** avec les ingrédients du catalogue. "
-        "Chaque recette est vérifiée par le code avant d'être acceptée ; les prix sont calculés par le code."
+        "Chaque recette est vérifiée par le code avant d'être acceptée (allergènes compris) ; "
+        "les prix sont calculés par le code."
     )
-    try:
-        cle = st.secrets.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
-    except Exception:
-        cle = os.environ.get("ANTHROPIC_API_KEY")
-    if not cle:
-        st.info("Ajoutez `ANTHROPIC_API_KEY` dans `.streamlit/secrets.toml` pour activer cette fonction.")
+    cle_api = config.secret("ANTHROPIC_API_KEY")
+    if not cle_api:
+        st.info("Ajoutez `ANTHROPIC_API_KEY` dans `.env` (ou `.streamlit/secrets.toml`) pour activer cette fonction.")
     else:
         combien = st.slider("Nombre de recettes", 1, 5, 3)
         if st.button("Inventer", type="primary", icon=":material/auto_awesome:"):
             import anthropic
 
             nouvelles, journal = [], []
-            with st.spinner("L'IA cuisine…"):
-                try:
-                    nouvelles, journal = ia.creer_recettes(anthropic.Anthropic(api_key=cle), combien, prefs, catalogue)
-                except ia.ErreurIA as e:
-                    st.error(str(e))
-                except anthropic.APIStatusError as e:
-                    st.error(f"Erreur de l'API Claude ({e.status_code}).")
-                except anthropic.APIConnectionError:
-                    st.error("Impossible de joindre l'API Claude (connexion).")
+            attente = theme.squelettes(min(combien, 3))
+            try:
+                nouvelles, journal = ia.creer_recettes(anthropic.Anthropic(api_key=cle_api), combien, prefs, catalogue)
+            except ia.ErreurIA as e:
+                st.error(str(e))
+            except anthropic.APIStatusError as e:
+                st.error(f"Erreur de l'API Claude ({e.status_code}).")
+            except anthropic.APIConnectionError:
+                st.error("Impossible de joindre l'API Claude (connexion).")
+            attente.empty()
             for r in nouvelles:
                 db.ajouter_recette_ia(u["id"], r)
             if nouvelles:
                 st.success(
                     "Recettes ajoutées : "
                     + ", ".join(r["nom"] for r in nouvelles)
-                    + ". Retrouvez-les avec le bouton « Changer » d'un plat."
+                    + ". Retrouvez-les avec « Changer de plat »."
                 )
             if journal:
                 st.code("\n".join(journal), language=None)
