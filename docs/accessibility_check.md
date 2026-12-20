@@ -6,9 +6,9 @@ Last updated: 2026-11-29. Requirements: spec, "Accessibility (V1 core)".
 ## In code now (automated: `tests/test_accessibility.py`)
 | Requirement | Code | What the test covers |
 |---|---|---|
-| Text contrast (1.4.3) | `manager/accessibility.py` `TEXT_PAIRS`; `.streamlit/config.toml` | The listed colour pairs and that the theme uses them. Not the rendered screens |
+| Text contrast (1.4.3) | `frontend/ui/accessibility.py` `TEXT_PAIRS`; `frontend/.streamlit/config.toml` | The listed colour pairs and that the theme uses them. Not the rendered screens |
 | Hebrew marked as Hebrew (3.1.2) | `hebrew_html` | Markup and escaping |
-| Rejections stated in text (1.4.1, 3.3.1) | `manager/filters.py` `describe_violation` | Every code the filters produce for the test-data catalogue |
+| Rejections stated in text (1.4.1, 3.3.1) | `backend/manager/filters.py` `describe_violation` | Every code the filters produce for the test-data catalogue |
 | Accessibility statement content | `AccessibilityStatement`, `render_statement` | An incomplete statement cannot be rendered |
 
 ## To do when the UI is built

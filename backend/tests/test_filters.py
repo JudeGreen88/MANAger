@@ -6,6 +6,7 @@ from manager.filters import (
     allowed_ingredients,
     filter_recipes,
     recipe_violations,
+    describe_violation,
 )
 
 CAT = load_catalogue()  # test data (labelled is_test_data)
@@ -77,3 +78,29 @@ def test_filter_recipes_has_no_conflicts_over_combinations():
         "hummus_bread",
     }
     assert "chicken_milk" not in filter_recipes(recipes, CAT, Restrictions(kosher=True))
+
+_CAT = load_catalogue()
+
+
+def test_every_filter_violation_has_a_text_description():
+    everything = Restrictions(
+        allergens=frozenset({"gluten", "dairy", "nuts", "eggs", "soy"}),
+        vegan=True,
+        kosher=True,
+    )
+    codes = recipe_violations(list(_CAT) + ["unicorn"], _CAT, everything)
+    assert codes
+    for code in codes:
+        assert describe_violation(code, _CAT).endswith(".")
+
+
+def test_violation_descriptions_name_the_problem():
+    assert (
+        describe_violation("milk:allergen:dairy", _CAT)
+        == f"{_CAT['milk'].name_en} contains an allergen you marked: dairy."
+    )
+    assert "vegan diet" in describe_violation("diet:vegan", _CAT)
+    assert "non-kosher" in describe_violation("kashrut:non_kosher", _CAT)
+    assert "meat and dairy" in describe_violation("kashrut:meat_and_dairy", _CAT)
+    with pytest.raises(ValueError):
+        describe_violation("colour:red", _CAT)
