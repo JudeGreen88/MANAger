@@ -1,0 +1,243 @@
+{
+ "is_test_data": true,
+ "recipes": [
+  {
+   "id": "oat_porridge",
+   "name": "Milk porridge with peanut butter",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "oats": 60,
+    "milk": 250,
+    "peanut_butter": 20
+   },
+   "steps": "Simmer the oats in the milk, then stir in the peanut butter."
+  },
+  {
+   "id": "eggs_toast",
+   "name": "Scrambled eggs on toast",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 12,
+   "ingredients": {
+    "eggs": 2,
+    "bread": 80,
+    "tomato": 120,
+    "olive_oil": 5,
+    "salt": 1
+   },
+   "steps": "Scramble the eggs in the oil. Serve on toast with sliced tomato."
+  },
+  {
+   "id": "cottage_toast",
+   "name": "Cottage cheese toast with vegetables",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 7,
+   "ingredients": {
+    "bread": 90,
+    "cottage": 125,
+    "cucumber": 120,
+    "tomato": 120
+   },
+   "steps": "Spread the cottage cheese on toast and top with the vegetables."
+  },
+  {
+   "id": "tahini_toast",
+   "name": "Tahini toast with vegetables",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 7,
+   "ingredients": {
+    "bread": 90,
+    "tahini": 30,
+    "cucumber": 100,
+    "tomato": 100
+   },
+   "steps": "Spread tahini on toast and add the vegetables."
+  },
+  {
+   "id": "chickpea_scramble",
+   "name": "Chickpea and tomato pan",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "chickpeas_can": 200,
+    "tomato": 200,
+    "onion": 60,
+    "olive_oil": 8,
+    "salt": 2
+   },
+   "steps": "Fry the onion, add tomato and chickpeas and cook until thick."
+  },
+  {
+   "id": "tofu_scramble",
+   "name": "Tofu scramble",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "tofu": 150,
+    "onion": 50,
+    "tomato": 120,
+    "olive_oil": 8,
+    "salt": 2
+   },
+   "steps": "Fry the onion, crumble in the tofu, add tomato."
+  },
+  {
+   "id": "chickpea_rice",
+   "name": "Rice with chickpeas and tahini",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 80,
+    "chickpeas_can": 150,
+    "tahini": 25,
+    "onion": 60,
+    "olive_oil": 5,
+    "salt": 2
+   },
+   "steps": "Cook the rice. Fry the onion with the chickpeas. Serve with tahini."
+  },
+  {
+   "id": "tofu_rice",
+   "name": "Tofu and vegetable rice",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 80,
+    "tofu": 150,
+    "onion": 60,
+    "tomato": 120,
+    "olive_oil": 8,
+    "salt": 2
+   },
+   "steps": "Cook the rice. Fry the tofu with the vegetables and serve on top."
+  },
+  {
+   "id": "chicken_rice",
+   "name": "Chicken with rice and salad",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "chicken_breast": 150,
+    "rice": 80,
+    "cucumber": 100,
+    "tomato": 100,
+    "olive_oil": 8,
+    "salt": 2
+   },
+   "steps": "Cook the rice, fry the chicken until cooked through, add a chopped salad."
+  },
+  {
+   "id": "chicken_pasta",
+   "name": "Chicken and tomato pasta",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "pasta": 90,
+    "chicken_breast": 120,
+    "tomato": 200,
+    "onion": 50,
+    "olive_oil": 8,
+    "salt": 2
+   },
+   "steps": "Boil the pasta. Cook the chicken through with onion and tomato."
+  },
+  {
+   "id": "tuna_pasta",
+   "name": "Tuna tomato pasta",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pasta": 90,
+    "tuna_can": 100,
+    "tomato": 200,
+    "onion": 50,
+    "olive_oil": 8,
+    "salt": 2
+   },
+   "steps": "Boil the pasta and toss with the tuna and tomato sauce."
+  },
+  {
+   "id": "tuna_salad",
+   "name": "Tuna salad sandwich",
+   "meals": [
+    "lunch"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "tuna_can": 100,
+    "bread": 100,
+    "cucumber": 100,
+    "onion": 30,
+    "olive_oil": 5
+   },
+   "steps": "Mix the tuna with the chopped vegetables and fill the bread."
+  },
+  {
+   "id": "chickpea_salad",
+   "name": "Chickpea salad",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "chickpeas_can": 240,
+    "cucumber": 150,
+    "tomato": 150,
+    "onion": 30,
+    "olive_oil": 10,
+    "salt": 2
+   },
+   "steps": "Drain the chickpeas and toss with the chopped vegetables."
+  },
+  {
+   "id": "cottage_pasta",
+   "name": "Pasta with tomato and cottage cheese",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pasta": 90,
+    "cottage": 125,
+    "tomato": 200,
+    "olive_oil": 5,
+    "salt": 2
+   },
+   "steps": "Boil the pasta, add cooked tomato and top with cottage cheese."
+  }
+ ]
+}
