@@ -7,3 +7,4 @@ data/prices_cache/
 .neon
 node_modules/
 .env.local
+.streamlit/secrets.toml
