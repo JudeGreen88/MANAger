@@ -158,25 +158,36 @@ with st.container(key="grille"):
             )
             if not regles.compatible(recette, prefs, catalogue):
                 st.warning("Ce plat ne correspond plus à votre profil : changez-le.")
+            # Toute la carte ouvre la recette : bouton transparent posé sur la carte (nom accessible explicite).
+            if st.button(f"Ouvrir la recette : {recette['nom']}", key=f"ouvrir_{i}"):
+                fiche.ouvrir(recette, nb, catalogue, cout_txt(recette), semaine, True)
             with st.container(key=f"actions_{i}", horizontal=True, gap="small", vertical_alignment="center"):
-                if st.button("Recette", key=f"vr{i}", icon=":material/menu_book:", type="primary"):
-                    fiche.ouvrir(recette, nb, catalogue, cout_txt(recette), semaine, True)
-                with st.popover("Plus", icon=":material/more_horiz:", help="Changer, marquer cuisiné ou retirer"):
-                    if st.button("Changer de plat", key=f"re{i}", icon=":material/swap_horiz:", width="stretch"):
-                        choisir_plat(i)
-                    st.button(
-                        "Marquer cuisiné" if not plat["cuisine"] else "Annuler « cuisiné »",
-                        key=f"cu{i}",
-                        icon=":material/check_circle:" if not plat["cuisine"] else ":material/undo:",
-                        on_click=modifier,
-                        args=("cuisine", i),
+                fait = plat["cuisine"]
+                st.button(
+                    "Cuisiné" if not fait else "Cuisiné ✓",
+                    key=f"cu{i}",
+                    icon=":material/check:" if not fait else ":material/undo:",
+                    type="secondary" if not fait else "primary",
+                    help="Marquer ce dîner comme cuisiné" if not fait else "Annuler « cuisiné »",
+                    on_click=modifier,
+                    args=("cuisine", i),
+                    width="stretch",
+                )
+                with st.popover("Plus d'actions", icon=":material/more_horiz:", key=f"plus_{i}", help="Plus d'actions"):
+                    if st.button(
+                        "Changer de plat",
+                        key=f"re{i}",
+                        icon=":material/swap_horiz:",
+                        help="Choisir un autre plat pour ce jour",
                         width="stretch",
-                    )
+                    ):
+                        choisir_plat(i)
                     st.markdown("**Retirer ce plat du menu ?**")
                     st.button(
                         "Oui, retirer",
                         key=f"rt{i}",
                         icon=":material/delete:",
+                        help="Le jour restera vide : vous pourrez ajouter un autre plat",
                         on_click=modifier,
                         args=("retirer", i),
                         width="stretch",

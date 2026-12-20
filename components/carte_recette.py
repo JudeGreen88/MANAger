@@ -103,7 +103,7 @@ def carte_jour(
     raison: str = "",
 ) -> str:
     """Carte d'un jour du menu : grande photo, badge du jour, titre, étiquettes, durée et coût."""
-    suite = " · aujourd'hui" if aujourdhui else ""
+    suite = " · ce soir" if aujourdhui else ""
     badge = f'<span class="jour-badge{" auj" if aujourdhui else ""}">{jour}{suite}</span>'
     if recette is None:
         return (
