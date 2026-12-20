@@ -87,6 +87,9 @@ def test_fill_save_edit_and_delete(monkeypatch):
     assert db["test-id"] == COMPLETE
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)
     assert any("about 1980 kcal" in t.value for t in app.text)
+    assert not app.exception and [h.value for h in app.header] == ["Your week", "Shopping and prices"]
+    assert "Test data" in app.warning[0].value
+    assert {"Sunday", "Saturday"} <= {s.value for s in app.subheader}
     click(app, "Change my answers")
     assert app.number_input(key="q_age").value == 23
     click(app, "Save my profile")

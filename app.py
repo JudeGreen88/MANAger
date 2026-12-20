@@ -4,7 +4,7 @@
 """
 import streamlit as st
 
-from manager import profile_store, profile_ui
+from manager import plan_ui, profile_store, profile_ui
 from manager.auth import MIN_PASSWORD, AuthClient, AuthError
 from manager.neon_services import load_env
 
@@ -62,6 +62,7 @@ def signed_in_screen() -> None:
         profile_ui.questionnaire(user.id, profile)
     else:
         profile_ui.summary(user.id, profile)
+        plan_ui.weekly_plan_screen(profile)
 
 
 st.set_page_config(page_title="MANAger")
