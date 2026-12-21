@@ -1,6 +1,6 @@
 id,name_en,name_he,category,allergens,kashrut,non_kosher,is_meat_or_fish,is_animal_product,kcal_100g,protein_100g,carbs_100g,fat_100g,package_size,package_unit,pantry_staple,code_shufersal,code_rami_levy,code_osher_ad,is_test_data
 pasta,Pasta,פסטה,grains,gluten,pareve,false,false,false,350,12,71,1.5,500,g,false,,,,true
-rice,White rice,אורז לבן,grains,,pareve,false,false,false,130,2.7,28,0.3,1000,g,false,,,,true
+rice,White rice,אורז לבן,grains,,pareve,false,false,false,360,7,79,0.6,1000,g,false,,,,true
 oats,Oats,שיבולת שועל,grains,gluten,pareve,false,false,false,380,13,67,7,500,g,false,,,,true
 bread,Sliced bread,לחם פרוס,grains,gluten,pareve,false,false,false,250,9,49,3,750,g,false,,,,true
 chicken_breast,Chicken breast,חזה עוף,meat,,meat,false,true,true,165,31,0,3.6,1000,g,false,,,,true

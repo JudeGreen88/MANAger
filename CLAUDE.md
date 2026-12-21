@@ -6,11 +6,11 @@ Source of truth for scope: `MANAger_Product_Specification.md`. If this file and 
 Mobile-first web app for Jerusalem students (19-30, dorms/shared flats, tight budget). It builds a weekly meal plan from a short profile, produces one shopping list, and ranks Shufersal, Rami Levy and Osher Ad from cheapest to most expensive for that basket. The user shops in person at the nearest branch. No delivery, no ordering. Main promise: save money.
 
 ## Stack
-Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate FastAPI backend until Streamlit hits a real limit. UI language: English in V1 core (Hebrew RTL in V1.1).
+Python, Streamlit (`frontend/`), FastAPI (`backend/`), Claude API, Neon Auth login, shared GitHub repo. UI language: English in V1 core (Hebrew RTL in V1.1).
 
 ## Scope
 **V1 core** (build this semester):
-- Auth0 sign-in; saved profile (US1)
+- Neon Auth sign-in (email and password); saved profile (US1)
 - Onboarding: body, training, taste, sensitivities, eating habits, budget (US2-US4)
 - Location by GPS or address/neighbourhood (US5)
 - Weekly plan for chosen meals (breakfast/lunch/dinner), simple recipes (<=30 min, <=8 ingredients), reusing base ingredients across recipes (US6)
@@ -23,7 +23,7 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
 
 **V1.1** (only after all completion criteria pass): list download, meal history, "now" suggestion, private-label vs. brands, over-budget options (keep / cheaper brands / replace 1-2 dishes), Hebrew RTL, promotions/seasons/holidays, roommates household.
 
-**Later / out of scope**: pantry items at home; other plan durations; other cities or chains; families/non-students; splitting a basket across chains; separate backend; delivery or pick-up; medical advice.
+**Later / out of scope**: pantry items at home; other plan durations; other cities or chains; families/non-students; splitting a basket across chains; delivery or pick-up; medical advice.
 
 ## Non-negotiable rules
 1. Test data is always labelled as test data.
@@ -54,9 +54,9 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
    2a. Risk-first spike before step 3: price a 15-20 item sample basket from real branch files of the three chains; report coverage, file date and the spread between chains in `docs/price_spike.md`.
 3. Profile and calculation engine (calorie/protein targets, budget ceiling, filters) with tests.
 4. AI plan generation restricted to the catalogue, plus single-meal swap.
-5. Streamlit UI: Auth0, questionnaire, location, plan, ranking, shopping list, check-off, accessibility statement. Test accessibility of the first screens early.
+5. Streamlit UI: sign-in, questionnaire, location, plan, ranking, shopping list, check-off, accessibility statement. Test accessibility of the first screens early.
 6. Hardening and deploy: criteria tests, accessibility check (`docs/accessibility_check.md`), public URL, phone check.
-7. (V1.1, only after steps 1-6 and all eight criteria pass) Roommates household, see `docs/roommates_household.md`. Depends on step 3 (profile and filters) and step 5 (Auth0, UI), and on a chosen shared database.
+7. (V1.1, only after steps 1-6 and all eight criteria pass) Roommates household, see `docs/roommates_household.md`. Depends on step 3 (profile and filters) and step 5 (sign-in, UI), and on a chosen shared database.
 
 ## V1.1 completion criteria: roommates household
 H1. A shared meal passes the strictest common filter: an automated test over allergen, vegetarian/vegan and kashrut combinations (extends criterion 6).
@@ -79,10 +79,17 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Kashrut | Recipe-level rule |
 | Savings baseline | Average of the three chains |
 | UI design | Stitch prototype in `design/` (reference only, mock data labelled "Test data"); app stays Streamlit |
+| Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own accounts; V1 core "people" only multiplies quantities |
 | Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own Auth0 accounts; V1 core "people" only multiplies quantities |
+| Database | Neon (serverless Postgres) for saved profiles (US1): table `profiles` keyed by Auth0 `sub`, profile as JSONB; `DATABASE_URL` only in `.streamlit/secrets.toml` or env, never committed; setup in `docs/neon_setup.md` |
 | Accessibility | V1 core: build to IS 5568 level AA (WCAG 2.0 A and AA checklist) with an accessibility statement and completion criterion 8, even though the turnover exemption (up to ILS 100,000) probably applies today |
+| Neon | Services provisioned (`docs/neon.md`); choosing Neon as the shared database for app data is still to be confirmed |
+| Sign-in | Neon Auth, email and password, replaces Auth0 (2026-12-20); users are stored in Neon. The product specification still says Auth0 and needs updating |
+| Daily targets | Mifflin-St Jeor times a training-frequency factor, lose -15% / gain +10% (no deficit under BMI 18.5); protein 0.8-1.8 g/kg by goal and training (`backend/manager/targets.py`). Estimates; factors still to be verified |
+| Railway and code layout | Railway project `MANAger`: environments `production` (branch `main`) and `dev` (branch `dev`), each with services `frontend` and `backend`, root directories `/frontend` and `/backend`; app code is developed in two separate folders, `frontend/` and `backend/` (decided 2026-12-20). Replaces the earlier "no separate backend" scope: `backend/` is a FastAPI service that does all calculation, sign-in checks and data access; `frontend/` is Streamlit and reaches it only over HTTP (`docs/railway.md`) |
+| Open: two profile stores | The Database row (`profiles`, Auth0 `sub`, `backend/manager/db.py`) predates the Neon Auth sign-in; the app uses `user_profiles` (`backend/manager/profile_store.py`). Team to keep one |
 
-**Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and Auth0 limits).
+**Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and sign-in screen limits).
 
 ## Team and conventions
 Roles: price data; catalogue and AI prompt; interface and integration. Keep commits small, add a decision-log line whenever a decision changes. Test command: `python -m pytest -q` (activate `.venv` first).
