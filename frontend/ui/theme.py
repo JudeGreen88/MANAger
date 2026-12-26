@@ -1,0 +1,49 @@
+"""Shared presentation for the live Streamlit screens."""
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+
+from ui.i18n import LANGUAGES, language, tr
+
+STYLES = Path(__file__).with_name("theme.css").read_text(encoding="utf-8")
+
+
+def apply() -> None:
+    lang = language()
+    direction = "rtl" if lang == "he" else "ltr"
+    st.html(
+        f"<style>{STYLES}</style><script>"
+        f'document.documentElement.lang = "{lang}";'
+        f'document.documentElement.dir = "{direction}";'
+        "</script>",
+        unsafe_allow_javascript=True,
+    )
+
+
+def _set_language() -> None:
+    st.query_params["lang"] = st.session_state.ui_language
+
+
+def masthead() -> None:
+    with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
+        st.html(
+            '<div class="mana-brand"><span class="mana-mark" aria-hidden="true"></span>'
+            '<span>MANAger</span></div>',
+            width="stretch",
+        )
+        st.selectbox(
+            tr("Language", "שפה"), list(LANGUAGES), index=list(LANGUAGES).index(language()),
+            format_func=LANGUAGES.__getitem__, key="ui_language", on_change=_set_language,
+            label_visibility="collapsed", width=130,
+        )
+
+
+def hero(kicker: str, heading: str, description: str) -> None:
+    st.html(
+        '<section class="mana-hero">'
+        f'<p class="mana-kicker">{escape(kicker)}</p><h1>{escape(heading)}</h1>'
+        f'<p class="mana-hero-description">{escape(description)}</p>'
+        '<div class="mana-hero-art" aria-hidden="true"><span></span><span></span><span></span></div>'
+        '</section>'
+    )

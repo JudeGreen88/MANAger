@@ -138,7 +138,7 @@ def options() -> dict:
         "flexibility_percent": p.FLEXIBILITY_PERCENT,
         "allergens": ALLERGEN_ORDER,
         "foods": [
-            {"id": i.id, "name": i.name_en, "pantry_staple": i.pantry_staple}
+            {"id": i.id, "name": i.name_en, "name_he": i.name_he, "pantry_staple": i.pantry_staple}
             for i in load_catalogue().values()
         ],
         "min_password": MIN_PASSWORD,
@@ -221,10 +221,17 @@ def get_plan(session: tuple = Depends(signed_in)) -> dict:
             kcal, protein = kcal + n.kcal, protein + n.protein
             meals.append({"meal": meal, "recipe": {
                 "name": recipe.name,
+                "name_he": recipe.name_he,
                 "minutes": recipe.minutes,
                 "steps": recipe.steps,
+                "steps_he": recipe.steps_he,
                 "ingredients": [
-                    {"name": catalogue[i].name_en, "quantity": q, "unit": catalogue[i].package_unit}
+                    {
+                        "name": catalogue[i].name_en,
+                        "name_he": catalogue[i].name_he,
+                        "quantity": q,
+                        "unit": catalogue[i].package_unit,
+                    }
                     for i, q in quantities.items()
                 ],
                 **n._asdict(),
@@ -248,6 +255,7 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
         "price_date": prices.price_date.isoformat(),
         "stale": shopping.is_stale(prices, date.today()),
         "unknown": [catalogue[i].name_en for i in result.unknown],
+        "unknown_he": [catalogue[i].name_he for i in result.unknown],
         "chains": [
             {"id": c, "name": CHAIN_NAMES[c], "total": total} for c, total in result.totals.items()
         ],
@@ -259,6 +267,8 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
             {
                 "id": item.ingredient_id,
                 "name": catalogue[item.ingredient_id].name_en,
+                "name_he": catalogue[item.ingredient_id].name_he,
+                "category": catalogue[item.ingredient_id].category,
                 "packages": item.packages,
                 "package_size": catalogue[item.ingredient_id].package_size,
                 "unit": catalogue[item.ingredient_id].package_unit,
