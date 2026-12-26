@@ -13,7 +13,9 @@
     "milk": 250,
     "peanut_butter": 20
    },
-   "steps": "Simmer the oats in the milk, then stir in the peanut butter."
+   "steps": "Simmer the oats in the milk, then stir in the peanut butter.",
+   "name_he": "דייסת שיבולת שועל עם חלב וחמאת בוטנים",
+   "steps_he": "מבשלים את שיבולת השועל בחלב על אש נמוכה, ואז מערבבים פנימה את חמאת הבוטנים."
   },
   {
    "id": "eggs_toast",
@@ -30,7 +32,9 @@
     "olive_oil": 5,
     "salt": 1
    },
-   "steps": "Scramble the eggs in the oil. Serve on toast with sliced tomato."
+   "steps": "Scramble the eggs in the oil. Serve on toast with sliced tomato.",
+   "name_he": "ביצים מקושקשות על טוסט",
+   "steps_he": "מטגנים את הביצים בשמן תוך כדי ערבוב. מגישים על טוסט עם פרוסות עגבנייה."
   },
   {
    "id": "cottage_toast",
@@ -46,7 +50,9 @@
     "cucumber": 120,
     "tomato": 120
    },
-   "steps": "Spread the cottage cheese on toast and top with the vegetables."
+   "steps": "Spread the cottage cheese on toast and top with the vegetables.",
+   "name_he": "טוסט עם גבינת קוטג׳ וירקות",
+   "steps_he": "מורחים גבינת קוטג׳ על הטוסט ומוסיפים ירקות מעל."
   },
   {
    "id": "tahini_toast",
@@ -61,7 +67,9 @@
     "cucumber": 100,
     "tomato": 100
    },
-   "steps": "Spread tahini on toast and add the vegetables."
+   "steps": "Spread tahini on toast and add the vegetables.",
+   "name_he": "טוסט עם טחינה וירקות",
+   "steps_he": "מורחים טחינה על הטוסט ומוסיפים את הירקות."
   },
   {
    "id": "chickpea_scramble",
@@ -79,7 +87,9 @@
     "olive_oil": 8,
     "salt": 2
    },
-   "steps": "Fry the onion, add tomato and chickpeas and cook until thick."
+   "steps": "Fry the onion, add tomato and chickpeas and cook until thick.",
+   "name_he": "גרגירי חומוס ועגבניות במחבת",
+   "steps_he": "מטגנים את הבצל, מוסיפים את העגבנייה וגרגירי החומוס ומבשלים עד שהתערובת מסמיכה."
   },
   {
    "id": "tofu_scramble",
@@ -96,7 +106,9 @@
     "olive_oil": 8,
     "salt": 2
    },
-   "steps": "Fry the onion, crumble in the tofu, add tomato."
+   "steps": "Fry the onion, crumble in the tofu, add tomato.",
+   "name_he": "טופו מקושקש",
+   "steps_he": "מטגנים את הבצל, מפוררים את הטופו למחבת ומוסיפים את העגבנייה."
   },
   {
    "id": "chickpea_rice",
@@ -114,7 +126,9 @@
     "olive_oil": 5,
     "salt": 2
    },
-   "steps": "Cook the rice. Fry the onion with the chickpeas. Serve with tahini."
+   "steps": "Cook the rice. Fry the onion with the chickpeas. Serve with tahini.",
+   "name_he": "אורז עם גרגירי חומוס וטחינה",
+   "steps_he": "מבשלים את האורז. מטגנים את הבצל עם גרגירי החומוס ומגישים עם טחינה."
   },
   {
    "id": "tofu_rice",
@@ -132,7 +146,9 @@
     "olive_oil": 8,
     "salt": 2
    },
-   "steps": "Cook the rice. Fry the tofu with the vegetables and serve on top."
+   "steps": "Cook the rice. Fry the tofu with the vegetables and serve on top.",
+   "name_he": "אורז עם טופו וירקות",
+   "steps_he": "מבשלים את האורז. מטגנים את הטופו עם הירקות ומגישים מעל האורז."
   },
   {
    "id": "chicken_rice",
@@ -150,7 +166,9 @@
     "olive_oil": 8,
     "salt": 2
    },
-   "steps": "Cook the rice, fry the chicken until cooked through, add a chopped salad."
+   "steps": "Cook the rice, fry the chicken until cooked through, add a chopped salad.",
+   "name_he": "עוף עם אורז וסלט",
+   "steps_he": "מבשלים את האורז, מטגנים את העוף עד שהוא עשוי לחלוטין ומגישים עם סלט קצוץ."
   },
   {
    "id": "chicken_pasta",
@@ -168,7 +186,9 @@
     "olive_oil": 8,
     "salt": 2
    },
-   "steps": "Boil the pasta. Cook the chicken through with onion and tomato."
+   "steps": "Boil the pasta. Cook the chicken through with onion and tomato.",
+   "name_he": "פסטה עם עוף ועגבניות",
+   "steps_he": "מבשלים את הפסטה. מבשלים את העוף עם הבצל והעגבנייה עד שהעוף עשוי לחלוטין."
   },
   {
    "id": "tuna_pasta",
@@ -186,7 +206,9 @@
     "olive_oil": 8,
     "salt": 2
    },
-   "steps": "Boil the pasta and toss with the tuna and tomato sauce."
+   "steps": "Boil the pasta and toss with the tuna and tomato sauce.",
+   "name_he": "פסטה עם טונה ועגבניות",
+   "steps_he": "מבשלים את הפסטה ומערבבים עם הטונה ורוטב העגבניות."
   },
   {
    "id": "tuna_salad",
@@ -202,7 +224,9 @@
     "onion": 30,
     "olive_oil": 5
    },
-   "steps": "Mix the tuna with the chopped vegetables and fill the bread."
+   "steps": "Mix the tuna with the chopped vegetables and fill the bread.",
+   "name_he": "כריך סלט טונה",
+   "steps_he": "מערבבים את הטונה עם הירקות הקצוצים וממלאים את הכריך."
   },
   {
    "id": "chickpea_salad",
@@ -220,7 +244,9 @@
     "olive_oil": 10,
     "salt": 2
    },
-   "steps": "Drain the chickpeas and toss with the chopped vegetables."
+   "steps": "Drain the chickpeas and toss with the chopped vegetables.",
+   "name_he": "סלט גרגירי חומוס",
+   "steps_he": "מסננים את גרגירי החומוס ומערבבים עם הירקות הקצוצים."
   },
   {
    "id": "cottage_pasta",
@@ -237,7 +263,9 @@
     "olive_oil": 5,
     "salt": 2
    },
-   "steps": "Boil the pasta, add cooked tomato and top with cottage cheese."
+   "steps": "Boil the pasta, add cooked tomato and top with cottage cheese.",
+   "name_he": "פסטה עם עגבנייה וגבינת קוטג׳",
+   "steps_he": "מבשלים את הפסטה, מוסיפים עגבנייה מבושלת ומפזרים גבינת קוטג׳ מעל."
   }
  ]
 }
