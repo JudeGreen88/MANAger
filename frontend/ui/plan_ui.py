@@ -47,22 +47,47 @@ def weekly_plan_screen(plan: dict) -> None:
                 _meal(entry)
 
 
+def sample_week_screen(plan: dict) -> None:
+    st.subheader(tr("Seven dinners for one", "שבע ארוחות ערב לאדם אחד"))
+    st.caption(tr(
+        "Open any day for the ingredients and cooking steps.",
+        "פתחו יום כדי לראות את המרכיבים ואת שלבי ההכנה.",
+    ))
+    for day in plan["days"]:
+        weekday = tr(day["day"], DAYS_HE.get(day["day"], day["day"]))
+        entry = next((meal for meal in day["meals"] if meal["meal"] == "dinner"), None)
+        recipe = entry["recipe"] if entry else None
+        if recipe is None:
+            st.write(f"{weekday} · {tr('No matching recipe', 'לא נמצא מתכון מתאים')}")
+            continue
+        with st.expander(f"{weekday} · {localized(recipe)} · {_duration(recipe)}"):
+            _recipe_details(recipe)
+
+
 def _meal(entry: dict) -> None:
     meal, recipe = option(entry["meal"]), entry["recipe"]
     if recipe is None:
         st.write(f"{meal} · {tr('No matching recipe', 'לא נמצא מתכון מתאים')}")
         return
-    minutes = tr(f"{recipe['minutes']} min", f"{recipe['minutes']} דק׳")
     with st.expander(f"{meal} · {localized(recipe)}"):
-        st.caption(tr(
-            f"{minutes} · about {recipe['kcal']:.0f} kcal and {recipe['protein']:.0f} g protein",
-            f"{minutes} · כ־{recipe['kcal']:.0f} קק״ל ו־{recipe['protein']:.0f} גרם חלבון",
-        ))
-        st.markdown("\n".join(
-            f"- {localized(item)}: {item['quantity']:g} {unit_label(item['unit'])}" for item in recipe["ingredients"]
-        ))
-        st.markdown(localized(recipe, "steps"))
-        st.caption(tr(
-            f"Carbs: about {recipe['carbs']:.0f} g · Fat: about {recipe['fat']:.0f} g",
-            f"פחמימות: כ־{recipe['carbs']:.0f} גרם · שומן: כ־{recipe['fat']:.0f} גרם",
-        ))
+        _recipe_details(recipe)
+
+
+def _duration(recipe: dict) -> str:
+    return tr(f"{recipe['minutes']} min", f"{recipe['minutes']} דק׳")
+
+
+def _recipe_details(recipe: dict) -> None:
+    minutes = _duration(recipe)
+    st.caption(tr(
+        f"{minutes} · about {recipe['kcal']:.0f} kcal and {recipe['protein']:.0f} g protein",
+        f"{minutes} · כ־{recipe['kcal']:.0f} קק״ל ו־{recipe['protein']:.0f} גרם חלבון",
+    ))
+    st.markdown("\n".join(
+        f"- {localized(item)}: {item['quantity']:g} {unit_label(item['unit'])}" for item in recipe["ingredients"]
+    ))
+    st.markdown(localized(recipe, "steps"))
+    st.caption(tr(
+        f"Carbs: about {recipe['carbs']:.0f} g · Fat: about {recipe['fat']:.0f} g",
+        f"פחמימות: כ־{recipe['carbs']:.0f} גרם · שומן: כ־{recipe['fat']:.0f} גרם",
+    ))

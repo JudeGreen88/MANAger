@@ -45,7 +45,9 @@ def click(app, label):
 
 
 def start():
-    return AppTest.from_file(APP, default_timeout=30).run()
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"] = "signin"
+    return app.run()
 
 
 def create_account(app):
@@ -116,6 +118,7 @@ def test_hebrew_plan_uses_translated_recipes_and_shopping(backend):
     backend[1]["test-id"] = COMPLETE
     app = AppTest.from_file(APP, default_timeout=30)
     app.query_params["lang"] = "he"
+    app.query_params["view"] = "signin"
     create_account(app.run())
 
     assert not app.exception
@@ -126,3 +129,39 @@ def test_hebrew_plan_uses_translated_recipes_and_shopping(backend):
 
     app.selectbox(key="ui_language").set_value("en").run()
     assert [tab.label for tab in app.tabs] == ["Weekly plan", "Shopping", "Profile"]
+
+
+def test_sample_week_can_be_explored_without_an_account(backend):
+    client, db = backend
+    app = AppTest.from_file(APP, default_timeout=30).run()
+    click(app, "Explore a sample week")
+
+    assert not app.exception
+    assert "user" not in app.session_state and not db
+    assert [tab.label for tab in app.tabs] == ["Weekly plan", "Compare prices", "Shopping list"]
+    assert len(app.expander) == 7
+    app.checkbox[0].check().run()
+    assert app.checkbox[0].value
+    assert client.get("/plan").status_code == 401
+
+    click(app, "Create my meal plan")
+    assert app.radio(key="account_mode").value == "Create account"
+
+
+def test_home_price_preview_links_to_the_comparison(backend):
+    app = AppTest.from_file(APP, default_timeout=30).run()
+    assert not app.exception
+    click(app, "See the price comparison")
+    assert app.query_params["view"] == "demo"
+    assert app.query_params["step"] == "prices"
+    assert not app.exception
+
+
+def test_public_sample_has_only_fictional_prices(backend):
+    response = backend[0].get("/demo/plan")
+    assert response.status_code == 200
+    sample = response.json()
+    assert len(sample["days"]) == 7
+    assert sample["shopping"]["is_test_data"]
+    assert len(sample["shopping"]["chains"]) == 3
+    assert sample["shopping"]["saving_percent"] >= 0

@@ -130,3 +130,137 @@ html { color-scheme: light; }
   .mana-hero { min-height: 230px; }
   [data-testid="stTabs"] [role="tablist"] { gap: .7rem; }
 }
+
+.mana-public-copy {
+  max-width: 40rem;
+  padding-block: 1.4rem .9rem;
+}
+.mana-public-copy h1 {
+  margin: .65rem 0 1rem;
+  padding: 0;
+  color: var(--mana-deep);
+  font-size: clamp(2.5rem, 5.6vw, 4.7rem);
+  line-height: 1.02;
+  font-weight: 780;
+  letter-spacing: -.062em;
+  text-wrap: balance;
+}
+[dir="rtl"] .mana-public-copy h1 { letter-spacing: -.035em; }
+.mana-public-copy p {
+  color: var(--mana-muted);
+  max-inline-size: 45ch;
+  margin: 0;
+  font-size: 1.07rem;
+  line-height: 1.65;
+}
+.mana-public-copy .mana-location {
+  color: var(--mana-green);
+  font-size: .86rem;
+  font-weight: 750;
+}
+.st-key-public-actions { gap: .65rem; }
+.st-key-public-actions button { font-weight: 650; }
+.mana-food-image { overflow: hidden; border-radius: 1.3rem; background: var(--mana-tint); }
+.mana-food-image img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1.72;
+  object-fit: cover;
+  object-position: center 49%;
+}
+.st-key-home-proof {
+  background: white;
+  border: 1px solid var(--mana-border);
+  border-radius: 1.05rem;
+  padding: .95rem 1.05rem .35rem;
+  gap: .15rem;
+}
+.mana-home-proof {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .4rem .85rem;
+}
+.mana-home-proof h2 { color: var(--mana-deep); font-size: 1.05rem; padding: 0; margin: 0 0 .25rem; }
+.mana-home-proof p { margin: 0; }
+.mana-proof-store { font-size: .92rem; font-weight: 650; color: var(--mana-ink); }
+.mana-proof-scope { font-size: .82rem; color: var(--mana-muted); }
+.mana-proof-value { display: grid; gap: .18rem; justify-items: end; }
+.mana-proof-value bdi {
+  color: var(--mana-green);
+  font-weight: 780;
+  font-size: clamp(1.3rem, 3vw, 2.1rem);
+  letter-spacing: -.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mana-proof-value span { font-size: .76rem; color: var(--mana-muted); }
+.st-key-home-compare button { font-weight: 700; color: var(--mana-green); padding-inline: 0; }
+.st-key-public-steps {
+  margin-block-start: 1rem;
+  padding: 1.3rem clamp(1rem, 3vw, 2rem);
+  background: white;
+  border: 1px solid var(--mana-border);
+  border-radius: 1rem;
+}
+.st-key-public-steps h3 { font-size: 1.1rem; color: var(--mana-deep); }
+.st-key-public-steps p { margin: 0; color: var(--mana-muted); font-size: .95rem; }
+
+.mana-sample-basket {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  border-radius: 1rem;
+  background: var(--mana-deep);
+  color: white;
+}
+.mana-sample-basket h2 {
+  margin: 0;
+  padding: 0;
+  color: #d9efe2;
+  font-size: .93rem;
+  font-weight: 700;
+}
+.mana-sample-basket strong {
+  display: block;
+  margin-block-start: .3rem;
+  font-size: clamp(2.1rem, 4.3vw, 3.4rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mana-sample-basket p { margin: 0; color: #d9efe2; }
+.mana-sample-basket .mana-sample-store { color: white; font-size: 1.2rem; font-weight: 750; }
+.mana-sample-scope:not(:empty) { margin-block-start: .35rem; font-size: .86rem; }
+.mana-rank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--mana-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: white;
+}
+.mana-rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .95rem 1.15rem;
+  border-block-end: 1px solid var(--mana-border);
+  color: var(--mana-ink);
+}
+.mana-rank-row:last-child { border-block-end: 0; }
+.mana-rank-best { background: var(--mana-tint); }
+.mana-rank-label { display: block; color: var(--mana-green); margin-block-start: .15rem; font-size: .84rem; }
+.mana-rank-price { font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
+@media (max-width: 640px) {
+  .st-key-public-hero [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]),
+  .st-key-public-steps [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]) { flex-wrap: wrap; }
+  :is(.st-key-public-hero, .st-key-public-steps) [data-testid="stColumn"] { flex: 1 1 100%; min-width: 0; }
+  .mana-public-copy { padding-block-start: .5rem; }
+  .mana-food-image img { aspect-ratio: 1.55; }
+  .mana-sample-basket { grid-template-columns: 1fr; }
+}
