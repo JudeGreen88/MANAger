@@ -1,4 +1,4 @@
-# MANAger – Product Specification
+# ManaGer – Product Specification
 
 *Revised Nov 29, 2026 (previous version: Nov 15, 2026) · Team 6 les bgs*
 
@@ -18,7 +18,7 @@
 
 7.  **Accessibility added (Nov 29, 2026).** The relevant parts of Israeli web-accessibility law are now part of the product: a new section in MVP scope, user story US23, an eighth completion criterion, two risks and a decision-log line. Items 1–6 describe the Nov 15 revision.
 
-MANAger (מנה + manager) is a mobile-first web app that plans a Jerusalem student's meals for the week, builds the shopping list, and ranks Shufersal, Rami Levy and Osher Ad from cheapest to most expensive for that basket. The app is not delivery-based: it sends the student to shop in person at the nearest branch, with a ready list in hand.
+ManaGer (מנה + manager) is a mobile-first web app that plans a Jerusalem student's meals for the week, builds the shopping list, and ranks Shufersal, Rami Levy and Osher Ad from cheapest to most expensive for that basket. The app is not delivery-based: it sends the student to shop in person at the nearest branch, with a ready list in hand.
 
 # 1. Problem
 
@@ -65,9 +65,9 @@ The first version serves one user: a university student in Jerusalem who lives o
 
 # 3. Value proposition
 
-For Jerusalem students on a tight budget, MANAger turns a two-minute profile into a week of simple meals and one shopping list, priced at the cheapest nearby chain, so they spend less, waste less and eat better. The main promise is saving money.
+For Jerusalem students on a tight budget, ManaGer turns a two-minute profile into a week of simple meals and one shopping list, priced at the cheapest nearby chain, so they spend less, waste less and eat better. The main promise is saving money.
 
-| **Student pain**                               | **What MANAger does**                                                                                                                       | **Why it is different**                                     |
+| **Student pain**                               | **What ManaGer does**                                                                                                                       | **Why it is different**                                     |
 |------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
 | No time to plan                                | Builds a weekly plan for the meals the student chooses (breakfast, lunch and/or dinner) from a one-time profile                             | Personal: body, training, likes and dislikes, eating habits |
 | Budget runs out mid-week                       | Asks what the student spends today, their target and how flexible it is, and builds a plan within it                                        | Savings are shown in shekels                                |
@@ -229,7 +229,7 @@ The questionnaire is the first thing a user completes after signing in. It also 
 
 ## Accessibility (V1 core)
 
-MANAger is built to be usable by people with disabilities (blind and low vision, deaf and hard of hearing, motor and cognitive), following the Israeli rules for internet services. This section is the team's reading of those rules for this product; it is not legal advice.
+ManaGer is built to be usable by people with disabilities (blind and low vision, deaf and hard of hearing, motor and cognitive), following the Israeli rules for internet services. This section is the team's reading of those rules for this product; it is not legal advice.
 
 ### What the law says
 
@@ -237,21 +237,21 @@ MANAger is built to be usable by people with disabilities (blind and low vision,
 
 - **Standard:** websites that serve the public in Israel follow Israeli Standard IS 5568 at level AA (reg. 35A). The standard is based on the W3C Web Content Accessibility Guidelines (WCAG) 2.0.
 
-- **Web app, not a native app:** MANAger runs in the phone browser, so the website rule (35A) is the one we apply. The separate rule for native apps (35C) would matter only if we built one.
+- **Web app, not a native app:** ManaGer runs in the phone browser, so the website rule (35A) is the one we apply. The separate rule for native apps (35C) would matter only if we built one.
 
 - **Fixing problems:** under reg. 35A(d), a gap becomes a violation if it is not fixed within a reasonable time, at most 60 days, after a notice. After a notice, an alternative way to get the service must also be given as soon as possible.
 
 - **Enforcement:** according to Kol Zchut, a violation can lead to a criminal fine of about ₪150,000, civil compensation of up to ₪50,000 per claimant without proof of damage, an accessibility order from the Equal Rights Commission, or a class action.
 
-### Does it bind MANAger today?
+### Does it bind ManaGer today?
 
-Probably not yet. Reg. 35F(g) exempts an exempt dealer (osek patur), or a body whose average annual turnover is up to ₪100,000, from the internet-service rules, and MANAger is a course project with no revenue. We have not established whether a student project counts as an obligated body at all. The exemption for older sites (35F(i)) does not fit a new app, and we do not rely on the exemption for closed services with up to 500 registered users (35F(e)). **The team decision is to build to the standard from the start**, because adding it later is harder and users with disabilities should be able to use the pilot. The legal position must be checked again before any revenue (premium, partnerships, sponsorship), registration as a business, or a partnership with a student union or campus.
+Probably not yet. Reg. 35F(g) exempts an exempt dealer (osek patur), or a body whose average annual turnover is up to ₪100,000, from the internet-service rules, and ManaGer is a course project with no revenue. We have not established whether a student project counts as an obligated body at all. The exemption for older sites (35F(i)) does not fit a new app, and we do not rely on the exemption for closed services with up to 500 registered users (35F(e)). **The team decision is to build to the standard from the start**, because adding it later is harder and users with disabilities should be able to use the pilot. The legal position must be checked again before any revenue (premium, partnerships, sponsorship), registration as a business, or a partnership with a student union or campus.
 
 ### Requirements
 
 The checklist below applies WCAG 2.0 levels A and AA to our screens. Numbers in the last column are WCAG success criteria.
 
-| Area | What MANAger must do | WCAG |
+| Area | What ManaGer must do | WCAG |
 |---|---|---|
 | Text alternatives | Every meaningful image, icon and icon-only button has a text name; decorative images are hidden from screen readers. Text is real text, not pictures of text. The budget gauge, nutrition summary and any chart also give their values as text. | 1.1.1, 1.4.5 |
 | Structure and forms | Real headings, lists and tables in a logical reading order. Every field in sign-up, onboarding, budget and location has a visible label that screen readers announce. | 1.3.1, 1.3.2, 2.4.6, 3.3.2 |
@@ -274,7 +274,7 @@ Team choices for phone use, beyond what WCAG 2.0 requires: touch targets of at l
 
 - **Video and audio:** none is planned. If added, recorded video gets captions. The specific video duty (reg. 35D) applies to public authorities and to bodies with turnover above ₪5 million that produce or edit video.
 
-- **Third parties:** the exemption for third-party content (reg. 35B) covers content others supply that we did not produce, edit or order. Recipes generated for MANAger and our price screens are treated as our content. We check the Auth0 sign-in screens in the same tests and do not assume they are accessible.
+- **Third parties:** the exemption for third-party content (reg. 35B) covers content others supply that we did not produce, edit or order. Recipes generated for ManaGer and our price screens are treated as our content. We check the Auth0 sign-in screens in the same tests and do not assume they are accessible.
 
 - **Advertisements:** reg. 35F(j) excludes ads only if the service information in them is also available accessibly. We apply the same checklist to sponsored placements.
 
@@ -348,7 +348,7 @@ The first two metrics are primary; the other five support them.
 | Time to list                   | Median time from sign-up to priced list                                                                                          | Timestamps                 | \< 5 minutes                        |
 | Plan acceptance                | Share of planned meals kept without a swap                                                                                       | Event log                  | ≥ 70%                               |
 | Data quality                   | Share of list items matched to a real product with a price                                                                       | Automated check            | 100% in the catalogue, ≥ 95% priced |
-| Satisfaction                   | "Would you recommend MANAger to a friend?" (0–10)                                                                                | In-app survey after week 1 | NPS ≥ 30                            |
+| Satisfaction                   | "Would you recommend ManaGer to a friend?" (0–10)                                                                                | In-app survey after week 1 | NPS ≥ 30                            |
 
 For the V1.1 household feature we add two metrics: **household saving** (the same plan bought separately by each member vs the pooled basket, shown separately from the chain saving) and **household week-2 return** (share of households that build a second weekly plan). Targets to be set after the first household tests.
 

@@ -2,7 +2,7 @@
 # ui/accessibility.py (tests/test_accessibility.py checks this).
 [theme]
 base = "light"
-primaryColor = "#116546"
+primaryColor = "#137C3B"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#EAF5EE"
 textColor = "#182F26"

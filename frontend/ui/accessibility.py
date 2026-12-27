@@ -21,7 +21,7 @@ SURFACE = "#F5F9F6"
 SURFACE_ALT = "#EAF5EE"
 TEXT = "#182F26"
 TEXT_MUTED = "#496358"
-PRIMARY = "#116546"
+PRIMARY = "#137C3B"
 WARNING = "#904D00"
 
 # (foreground, background) pairs the UI may use for text of any size.

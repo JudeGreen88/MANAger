@@ -1,4 +1,4 @@
-"""MANAger frontend. Run Streamlit from frontend/, with the API running."""
+"""ManaGer frontend. Run Streamlit from frontend/, with the API running."""
 import streamlit as st
 
 import api_client as api
@@ -112,7 +112,7 @@ def signed_in_screen(options: dict) -> None:
         profile_ui.summary(token, saved, options)
 
 
-st.set_page_config(page_title="MANAger", layout="wide")
+st.set_page_config(page_title="ManaGer", page_icon=str(theme.FAVICON), layout="wide")
 theme.apply()
 theme.masthead()
 try:
