@@ -154,3 +154,32 @@ def test_a_saved_swap_that_is_no_longer_allowed_is_ignored():
     for swap, p in ((meat.id, replace(OPEN, diet="vegan")), (breakfast.id, OPEN), ("gone", OPEN)):
         planned = weekly_plan(RECIPES, CAT, p)
         assert apply_swaps(planned, RECIPES, CAT, replace(p, swaps={"Tuesday:dinner": swap})) == planned
+
+
+def recipe_ids(week):
+    return [r.id for day in week for r in day.values() if r]
+
+
+def test_next_week_avoids_last_weeks_recipes():
+    last = set(recipe_ids(weekly_plan(RECIPES, CAT, OPEN)))
+    following = weekly_plan(RECIPES, CAT, replace(OPEN, last_week=tuple(last)))
+    assert len(recipe_ids(following)) == 21 and not last & set(recipe_ids(following))
+
+
+def test_last_weeks_recipes_return_only_when_the_others_are_used_twice():
+    p = replace(OPEN, diet="vegan", allergens=("gluten",))  # the fewest recipes
+    last = set(recipe_ids(weekly_plan(RECIPES, CAT, p)))
+    week = weekly_plan(RECIPES, CAT, replace(p, last_week=tuple(last)))
+    used = Counter(recipe_ids(week))
+    assert len(recipe_ids(week)) == 21 and last & set(used)
+    for r in allowed_recipes(RECIPES, CAT, p):
+        if r.id not in last and "breakfast" in r.meals:
+            assert used[r.id] >= 2, r.id
+
+
+def test_swap_suggestions_start_with_recipes_that_were_not_in_last_week():
+    last = tuple(r.id for r in RECIPES if "dinner" in r.meals)[:20]
+    p = replace(OPEN, last_week=last)
+    week = weekly_plan(RECIPES, CAT, p)
+    options = swap_options(week, RECIPES, CAT, p, "Tuesday", "dinner")
+    assert options and options[0].id not in last

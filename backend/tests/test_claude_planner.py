@@ -163,3 +163,19 @@ def test_only_allowed_recipes_and_no_personal_data_are_sent(claude):
 
 def test_cost_of_a_plan():
     assert claude_planner.Answer({}, 1_000_000, 1_000_000).usd == pytest.approx(.60)
+
+
+def test_claude_is_not_offered_last_weeks_recipes_when_others_are_enough(claude):
+    last = {i for i in ids(weekly_plan(RECIPES, CAT, OPEN)).values()}
+    claude.result = reply({})
+    api._claude_week(replace(OPEN, last_week=tuple(last)))
+    sent = claude.requests[0]["messages"][0]["content"]
+    assert not last & {r["id"] for r in json.loads(sent)["recipes"]} and "last" not in sent
+
+
+def test_a_meal_with_few_other_recipes_still_offers_last_weeks(claude):
+    breakfasts = tuple(r.id for r in RECIPES if "breakfast" in r.meals)
+    claude.result = reply({})
+    api._claude_week(replace(OPEN, last_week=breakfasts))
+    sent = json.loads(claude.requests[0]["messages"][0]["content"])["recipes"]
+    assert {r["id"] for r in sent if "breakfast" in r["meals"]} == set(breakfasts)

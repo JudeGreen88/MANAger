@@ -8,7 +8,6 @@ import streamlit as st
 import api_client as api
 from ui.i18n import field_label, localized, option, tr, validation_error
 
-SAVE_TIMEOUT = 90  # seconds: the database wakes, and Claude gets two attempts of 20 seconds
 
 def _number(name: str, saved: dict, numbers: dict, step=1):
     label, low, high = numbers[name]
@@ -117,7 +116,7 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
     try:
         with st.spinner(tr("Saving your answers and choosing the meals. This can take up to a minute.",
                            "התשובות נשמרות והארוחות נבחרות. זה יכול לקחת עד דקה.")):
-            st.session_state.saved = api.call("PUT", "/profile", token, answers, timeout=SAVE_TIMEOUT)
+            st.session_state.saved = api.call("PUT", "/profile", token, answers, timeout=api.PLANNING_TIMEOUT)
     except api.SessionExpired:
         raise
     except api.ApiError as error:

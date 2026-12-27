@@ -11,11 +11,20 @@ checks each choice, and chooses by itself whatever is missing.
    often. Code fills the other meals.
 4. Code calculates quantities, nutrition, packages and prices, as before. If Claude's week is over the budget ceiling
    and the code's own week costs less, the code's week is used.
-5. The accepted choices are saved with the profile, so the week stays the same until an answer changes.
+5. The accepted choices are saved with the profile, so the week stays the same until an answer changes
+   or the user asks for the next week.
 
-Claude is asked only when the questionnaire is saved: after a changed answer, or when the last week was chosen by the
-code and no meal was swapped. There are at most two attempts of 20 seconds. With no key, an error, a timeout or an
+Claude is asked only when the user presses "Plan next week" or saves the questionnaire: after a changed answer, or
+when the last week was chosen by the code and no meal was swapped. There are at most two attempts of 20 seconds. With no key, an error, a timeout or an
 unusable reply, the code chooses, and the app works as it did before.
+
+## Next week
+`POST /plan/next` builds a new week from the same answers. The profile keeps the recipe ids of one week back
+(`last_week`), and the planner uses them only when every other recipe that fits was used twice. Claude is not told about
+them: they are left out of its list for a meal that has at least four others. If the new week is over the budget
+ceiling, code brings last week's recipes back one by one (`brought_back`), the one that saves most first, until its
+own week fits. If no week fits, the varied week stays and the app says it is over budget. The screen says how many
+meals came back and why.
 
 Never sent: name, email, neighbourhood, body data, budget, allergies, diet or kashrut answer. The list of recipes that
 fit can hint at a diet, but it is not linked to a person. The questionnaire tells the user about this.
