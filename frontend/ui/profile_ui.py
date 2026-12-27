@@ -86,6 +86,22 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
                                      options["flexibility_percent"], saved),
             people=_number("people", saved, numbers),
         )
+        st.subheader(tr("Where you live", "אזור המגורים"))
+        areas = {area["id"]: localized(area) for area in options["neighbourhoods"]}
+        ids = sorted(areas, key=lambda area: (not area.startswith("dorms_"), areas[area]))
+        home = saved.get("neighbourhood")
+        answers["neighbourhood"] = st.selectbox(
+            tr("Neighbourhood or dorms", "שכונה או מעונות"), ids, format_func=areas.__getitem__,
+            index=ids.index(home) if home in areas else None, key="q_neighbourhood",
+            placeholder=tr("Choose, or type to search", "אפשר לבחור או להקליד לחיפוש"),
+        )
+        st.caption(tr(
+            "Used to find the nearest branch of each chain. Only the neighbourhood is saved, never your exact location.",
+            "משמש למציאת הסניף הקרוב של כל רשת. נשמרת רק השכונה, ולא המיקום המדויק שלך.",
+        ))
+        if any(meal.get("swapped") for day in st.session_state.get("plan", {}).get("days", []) for meal in day["meals"]):
+            st.info(tr("Changing an answer builds a new week, without the meals you swapped.",
+                       "שינוי של תשובה בונה תפריט חדש, בלי הארוחות שהחלפת."))
         submitted = st.form_submit_button(tr("Save my profile", "שמירת הפרופיל"), type="primary")
     if not submitted:
         return
@@ -101,10 +117,15 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
             st.error(tr("Error: could not reach the database. Your answers were not saved. Try again.",
                         "מסד הנתונים אינו זמין. התשובות לא נשמרו. אפשר לנסות שוב."))
         return
-    st.session_state.pop("plan", None)
+    _forget_plan()
     st.session_state.editing = False
     st.session_state.scroll_to_top = True
     st.rerun()
+
+
+def _forget_plan() -> None:
+    for key in ("plan", "swap", "swap_done"):
+        st.session_state.pop(key, None)
 
 
 def _listed(values, label_option=option) -> str:
@@ -125,6 +146,8 @@ def summary(token: str, saved: dict, options: dict) -> None:
         kashrut = option(profile["kashrut"])
         liked = _listed(profile["liked"], food_name)
         disliked = _listed(profile["disliked"], food_name)
+        home = next((localized(area) for area in options["neighbourhoods"] if area["id"] == profile["neighbourhood"]),
+                    tr("Not chosen", "לא נבחרה"))
         st.text("\n".join([
             tr(f"Weekly budget ceiling: ₪{budget:g}", f"תקרת תקציב שבועית: ₪{budget:g}"),
             tr(f"Meals to plan: {meals}", f"ארוחות לתכנון: {meals}"),
@@ -134,6 +157,7 @@ def summary(token: str, saved: dict, options: dict) -> None:
             tr(f"Kashrut: {kashrut}", f"כשרות: {kashrut}"),
             tr(f"Liked: {liked}", f"מזונות שאוהבים: {liked}"),
             tr(f"Disliked: {disliked}", f"מזונות שלא אוהבים: {disliked}"),
+            tr(f"Neighbourhood: {home}", f"שכונה: {home}"),
         ]))
     with st.container(border=True):
         st.subheader(tr("Your daily targets (estimate)", "יעדים יומיים משוערים"))
@@ -164,5 +188,5 @@ def summary(token: str, saved: dict, options: dict) -> None:
             st.error(tr("Error: could not delete the profile. Try again.", "לא ניתן למחוק את הפרופיל. אפשר לנסות שוב."))
             return
         st.session_state.saved = {"profile": None, "summary": None}
-        st.session_state.pop("plan", None)
+        _forget_plan()
         st.rerun()

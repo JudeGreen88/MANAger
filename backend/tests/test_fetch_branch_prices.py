@@ -4,11 +4,11 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from manager.catalogue import CHAINS
-from scripts.fetch_branch_prices import BRANCHES, Branch, fetch
+from manager.locations import Branch
+from scripts.fetch_branch_prices import fetch, newest_files
 
 TODAY = date(2026, 12, 27)
-BRANCH = Branch("osher_ad", "osher-ad", "026", "Test data")
+BRANCH = Branch("osher_ad", "026", "Test data", "Test data", "Test data", 31.7, 35.2)
 NAME = "PriceFull-test-data.gz"
 
 
@@ -19,31 +19,48 @@ def library(published=datetime(2026, 12, 27, 8), chain="1", store="26", prices=(
         downloads.append(ref.name)
         return b"test data"
 
-    def latest(file_type, store_id):
-        assert (file_type, store_id) == ("PriceFull", "026")
-        return NS(name=NAME, published_at=published)
+    ref = NS(name=NAME, published_at=published, store_id="026")
 
     parsed = NS(chain_id=chain, store_id=store, items=[NS(price=p) for p in prices])
-    adapter = NS(info=NS(chain_id="1"), latest=latest, download=download)
+    adapter = NS(info=NS(chain_id="1"), download=download)
     return NS(FileType=NS(PRICE_FULL="PriceFull"), get_adapter=lambda slug: adapter,
-              parse=lambda payload: parsed, downloads=downloads)
+              parse=lambda payload: parsed, downloads=downloads, ref=ref)
 
 
-def test_one_branch_per_chain():
-    assert tuple(b.chain for b in BRANCHES) == CHAINS
+def test_the_newest_file_of_each_wanted_branch_is_found_in_one_listing():
+    def ref(store, day):
+        return NS(name=f"{store}-{day}", store_id=store, published_at=datetime(2026, 12, day))
+
+    listings = []
+
+    def iter_files(file_type):
+        listings.append(file_type)
+        return iter([ref("026", 26), ref("026", 27), ref("026", 25), ref("001", 27), ref("3", 24)])
+
+    lib = NS(FileType=NS(PRICE_FULL="PriceFull"), get_adapter=lambda slug: NS(iter_files=iter_files))
+    found = newest_files([BRANCH, BRANCH._replace(store_id="003")], lib)
+    assert {key: r.name for key, r in found.items()} == {
+        ("osher_ad", "026"): "026-27", ("osher_ad", "003"): "3-24"}
+    assert listings == ["PriceFull"]
+
+
+def test_a_branch_without_a_file_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="no price file"):
+        fetch(BRANCH, library(), TODAY, None, tmp_path)
 
 
 def test_saves_the_file_and_does_not_download_it_twice(tmp_path):
     lib = library()
-    result = fetch(BRANCH, lib, TODAY, tmp_path)
+    result = fetch(BRANCH, lib, TODAY, lib.ref, tmp_path)
     assert result == (tmp_path / "osher_ad" / NAME, TODAY, 2, 1)
     assert result.path.read_bytes() == b"test data"
-    assert fetch(BRANCH, lib, TODAY, tmp_path) == result
+    assert fetch(BRANCH, lib, TODAY, lib.ref, tmp_path) == result
     assert lib.downloads == [NAME]
 
 
 def test_a_seven_day_old_file_is_still_valid(tmp_path):
-    assert fetch(BRANCH, library(datetime(2026, 12, 20)), TODAY, tmp_path).path.exists()
+    lib = library(datetime(2026, 12, 20))
+    assert fetch(BRANCH, lib, TODAY, lib.ref, tmp_path).path.exists()
 
 
 @pytest.mark.parametrize("bad, message", [
@@ -55,6 +72,7 @@ def test_a_seven_day_old_file_is_still_valid(tmp_path):
     (dict(prices=()), "no prices"),
 ])
 def test_a_bad_file_is_refused_and_not_saved(tmp_path, bad, message):
+    lib = library(**bad)
     with pytest.raises(ValueError, match=message):
-        fetch(BRANCH, library(**bad), TODAY, tmp_path)
+        fetch(BRANCH, lib, TODAY, lib.ref, tmp_path)
     assert not list(tmp_path.rglob("*.gz*"))

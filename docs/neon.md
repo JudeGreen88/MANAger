@@ -22,7 +22,7 @@ reads them. Refresh the copies after each change, including each price update, w
 | `ingredients` | `catalogue.csv` | 56 rows, test data |
 | `recipes` | `recipes.json` | 58 rows, test data |
 | `products` | `product_map.csv` | the product of each chain for each ingredient |
-| `branch_prices` | `branch_prices.json` | real shelf prices, with branch and file date |
+| `branch_prices` | `branch_prices.json` | real shelf prices of 16 branches, with branch and file date |
 
 Table `user_profiles` (`backend/manager/profile_store.py`) holds each user's questionnaire answers, including
 health and kashrut choices, so limit who can access the project. Create it on a new branch with

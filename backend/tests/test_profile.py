@@ -11,7 +11,7 @@ COMPLETE = Profile(  # test data
     training_types=("cardio",), goal="maintain", liked=("pasta",), disliked=("tofu",),
     meals=("lunch", "dinner"), style="healthy", allergens=("dairy",), diet="vegetarian",
     kashrut="keep", current_weekly_spend=300, target_weekly_budget=250,
-    flexibility_percent=10, people=1,
+    flexibility_percent=10, people=1, neighbourhood="rehavia",
 )
 
 
@@ -51,9 +51,16 @@ def test_old_kashrut_checkbox_is_read_safely(old, answer):
     ({"kashrut": None}, "Kashrut"),
     ({"disliked": ("pasta",)}, "Foods"),
     ({"flexibility_percent": 50}, "Budget flexibility"),
+    ({"neighbourhood": "31.77,35.21"}, "Neighbourhood"),
 ])
 def test_bad_answers_are_named(change, label):
     assert any(e.startswith(label) for e in replace(COMPLETE, **change).errors())
+
+
+def test_a_profile_saved_before_the_neighbourhood_question_stays_valid():
+    stored = {k: v for k, v in COMPLETE.to_dict().items() if k != "neighbourhood"}
+    old = Profile.from_dict(stored)
+    assert old.neighbourhood is None and old.errors() == []
 
 
 def test_incomplete_profile_is_never_saved():

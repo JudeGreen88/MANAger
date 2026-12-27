@@ -3,6 +3,7 @@
 HTTP calls from the frontend are served in-process by FastAPI's test client;
 Neon Auth and the database are faked.
 """
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -86,8 +87,10 @@ def test_fill_save_edit_and_delete(backend):
         app.radio(key=f"q_{name}").set_value(getattr(COMPLETE, name))
     for name in ("training_types", "liked", "disliked", "meals", "allergens"):
         app.multiselect(key=f"q_{name}").set_value(list(getattr(COMPLETE, name)))
+    app.selectbox(key="q_neighbourhood").set_value(COMPLETE.neighbourhood)
     click(app, "Save my profile")
     assert db["test-id"] == COMPLETE
+    assert any("Neighbourhood: Rehavia" in t.value for t in app.text)
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)
     assert any("about 1980 kcal" in t.value for t in app.text)
     assert not app.exception and [h.value for h in app.header] == ["Your week", "Shopping and prices"]
@@ -103,7 +106,8 @@ def test_fill_save_edit_and_delete(backend):
 @pytest.mark.parametrize("header", ["", "Bearer nonsense", "Bearer e30="])
 def test_api_refuses_requests_without_a_session(backend, header):
     client = backend[0]
-    for method, path in (("GET", "/profile"), ("GET", "/plan"), ("DELETE", "/profile")):
+    for method, path in (("GET", "/profile"), ("GET", "/plan"), ("GET", "/plan/swap?day=Sunday&meal=dinner"),
+                         ("DELETE", "/profile")):
         assert client.request(method, path, headers={"Authorization": header}).status_code == 401
 
 
@@ -139,7 +143,8 @@ def test_every_choice_has_a_hebrew_label(backend):
     for group in ("sexes", "training_types", "goals", "styles", "meals", "diets", "kashrut",
                   "flexibility_percent", "allergens"):
         assert set(options[group]) <= set(OPTION_LABELS), group
-    assert "Kashrut" in FIELD_NAMES_HE
+    assert {"Kashrut", "Neighbourhood"} <= set(FIELD_NAMES_HE)
+    assert all(area["name_he"] for area in options["neighbourhoods"])
 
 
 def test_sample_week_can_be_explored_without_an_account(backend):
@@ -193,6 +198,136 @@ def test_weekly_plan_shows_where_to_buy_and_opens_the_shopping_tab(backend, lang
     click(app, button)
     assert not app.exception
     assert app.session_state[f"main_tabs_{lang}"] == shopping_tab
+
+
+def test_the_neighbourhood_decides_the_branches_and_distances(backend):
+    client, db = backend
+    token = client.post("/auth/sign-up", json={"name": "Test data", "email": "b@example.test",
+                                               "password": PASSWORD}).json()["token"]
+    auth_header = {"Authorization": f"Bearer {token}"}
+
+    def branches(home):
+        db["test-id"] = replace(COMPLETE, neighbourhood=home)
+        chains = client.get("/plan", headers=auth_header).json()["shopping"]["chains"]
+        return {c["id"]: (c["branch"], c["distance_km"]) for c in chains}
+
+    gilo, nowhere = branches("gilo"), branches(None)
+    assert gilo["shufersal"][0].startswith("Shufersal Deal Gilo") and gilo["shufersal"][1] < 1
+    assert all("Talpiot" in name and km is None for name, km in nowhere.values())
+
+
+def test_a_new_profile_needs_a_neighbourhood(backend):
+    client, db = backend
+    token = client.post("/auth/sign-up", json={"name": "Test data", "email": "b@example.test",
+                                               "password": PASSWORD}).json()["token"]
+    answers = replace(COMPLETE, neighbourhood=None).to_dict()
+    response = client.put("/profile", json=answers, headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 422 and not db
+    assert response.json()["detail"]["errors"] == ["Neighbourhood: choose one of the options."]
+
+
+def test_an_older_profile_is_told_how_to_choose_a_neighbourhood(backend):
+    backend[1]["test-id"] = replace(COMPLETE, neighbourhood=None)
+    app = create_account(start())
+    assert not app.exception
+    assert any("You have not chosen a neighbourhood yet" in note.value for note in app.tabs[0].info)
+
+
+def saved_account(backend, **changes):
+    """(request, db) for an account that already has a profile."""
+    client, db = backend
+    token = client.post("/auth/sign-up", json={"name": "Test data", "email": "b@example.test",
+                                               "password": PASSWORD}).json()["token"]
+    db["test-id"] = replace(COMPLETE, **changes)
+    return (lambda method, path, body=None:
+            client.request(method, path, json=body, headers={"Authorization": f"Bearer {token}"})), db
+
+
+def test_swap_suggestions_tell_the_real_price_change(backend):
+    call, db = saved_account(backend)
+    lowest = lambda plan: plan["shopping"]["chains"][0]["total"]
+    before = lowest(call("GET", "/plan").json())
+    first = call("GET", "/plan/swap?day=Monday&meal=dinner").json()
+    second = call("GET", "/plan/swap?day=Monday&meal=dinner&skip=3").json()
+    assert len(first["options"]) == 3 and first["more"]
+    assert not {r["id"] for r in first["options"]} & {r["id"] for r in second["options"]}
+    for recipe in first["options"]:
+        plan = call("PUT", "/plan/swap", {"day": "Monday", "meal": "dinner", "recipe_id": recipe["id"]}).json()
+        assert lowest(plan) - before == pytest.approx(recipe["price_change"], abs=.005)
+        assert plan["shopping"]["over_budget"] == recipe["over_budget"]
+
+
+def test_a_swap_is_kept_until_an_answer_changes_or_it_is_undone(backend):
+    call, db = saved_account(backend)
+    original = call("GET", "/plan").json()
+    choice = call("GET", "/plan/swap?day=Monday&meal=dinner").json()["options"][0]["id"]
+    swap = {"day": "Monday", "meal": "dinner", "recipe_id": choice}
+    call("PUT", "/plan/swap", swap)
+    assert call("GET", "/plan").json() != original
+    answers = replace(COMPLETE).to_dict()
+    call("PUT", "/profile", answers)
+    assert db["test-id"].swaps == {"Monday:dinner": choice}
+    call("PUT", "/plan/swap", {**swap, "recipe_id": None})
+    assert call("GET", "/plan").json() == original
+    call("PUT", "/plan/swap", swap)
+    call("PUT", "/profile", {**answers, "target_weekly_budget": 300})
+    assert db["test-id"].swaps == {}
+
+
+@pytest.mark.parametrize("body", [
+    {"day": "Monday", "meal": "dinner", "recipe_id": "unicorn"},
+    {"day": "Someday", "meal": "dinner", "recipe_id": None},
+    {"day": "Monday", "meal": "brunch", "recipe_id": None},
+])
+def test_a_swap_outside_the_plan_is_refused(backend, body):
+    call, db = saved_account(backend)
+    assert call("PUT", "/plan/swap", body).status_code == 422
+    assert db["test-id"] == COMPLETE
+
+
+@pytest.mark.parametrize("lang,swap,other,restore,saved", [
+    ("en", "Swap Monday dinner", "Show other suggestions", "Bring back the original meal", "Saved: "),
+    ("he", "החלפת ארוחת ערב, יום שני", "הצעות אחרות", "להחזיר את המנה המקורית", "נשמר: "),
+])
+def test_swap_a_meal_on_the_screen_and_bring_it_back(backend, lang, swap, other, restore, saved):
+    db = backend[1]
+    db["test-id"] = COMPLETE
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "signin", lang
+    create_account(app.run())
+    labels = [b.label for b in app.button]
+    assert len(labels) == len(set(labels)) + 1  # only the shopping button appears twice
+
+    def choices():
+        return [b.key for b in app.button if b.key and b.key.startswith("choose_Monday_dinner_")]
+
+    click(app, swap)
+    first = choices()
+    click(app, other)
+    assert len(first) == 3 and not set(first) & set(choices())
+    chosen = choices()[0]
+    app.button(key=chosen).click().run()
+    assert not app.exception
+    assert db["test-id"].swaps == {"Monday:dinner": chosen.removeprefix("choose_Monday_dinner_")}
+    assert any(note.value.startswith(saved) for note in app.success)
+    click(app, swap)
+    click(app, restore)
+    assert db["test-id"].swaps == {} and not choices()
+
+
+def test_a_swap_unchecks_only_the_items_whose_amount_changed(backend):
+    backend[1]["test-id"] = COMPLETE
+    app = create_account(start())
+    for box in app.checkbox:
+        box.check()
+    app.run()
+    before = {i["id"]: i["chains"] for i in app.session_state["plan"]["shopping"]["items"]}
+    click(app, "Swap Monday dinner")
+    next(b for b in app.button if b.key and b.key.startswith("choose_")).click().run()
+    after = {i["id"]: i["chains"] for i in app.session_state["plan"]["shopping"]["items"]}
+    assert before != after
+    for item_id, chains in after.items():
+        assert app.checkbox(key=f"buy_{item_id}").value == (before.get(item_id) == chains), item_id
 
 
 def test_every_recipe_has_a_photo():

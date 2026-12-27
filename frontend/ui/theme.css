@@ -91,6 +91,10 @@ html { color-scheme: light; }
   outline: 3px solid var(--mana-green);
   outline-offset: 2px;
 }
+/* Streamlit aligns every text element to the left, also on a right-to-left page. */
+[dir="rtl"] :is([data-testid="stElementContainer"], [data-testid="stMarkdown"], [data-testid="stHeading"]) {
+  text-align: start;
+}
 [dir="rtl"] .mana-hero h1 { letter-spacing: normal; }
 [dir="rtl"] :is(input[type="email"], input[autocomplete="email"], input[type="password"]) {
   direction: ltr;
@@ -252,3 +256,4 @@ html { color-scheme: light; }
   border-radius: .8rem;
   background: var(--mana-tint);
 }
+.st-key-swap-panel .mana-meal-photo { aspect-ratio: 5 / 2; }

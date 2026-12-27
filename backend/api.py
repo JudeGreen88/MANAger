@@ -12,6 +12,7 @@ import base64
 import binascii
 import json
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import date
 from typing import List, Optional
 
@@ -22,8 +23,9 @@ from manager import profile as p
 from manager import profile_store, shopping
 from manager.auth import MIN_PASSWORD, AuthClient, AuthError, User
 from manager.catalogue import load_catalogue
+from manager.locations import neighbourhoods
 from manager.neon_services import load_env
-from manager.planner import DAYS, weekly_plan
+from manager.planner import DAYS, Week, apply_swaps, slot, swap_options, weekly_plan
 from manager.portions import portion
 from manager.product_map import by_ingredient, load_map
 from manager.recipes import load_recipes, nutrition
@@ -42,6 +44,7 @@ app = FastAPI(title="ManaGer API", lifespan=lifespan)
 CHAIN_NAMES = {"shufersal": "Shufersal", "rami_levy": "Rami Levy", "osher_ad": "Osher Ad"}
 ALLERGEN_ORDER = ("gluten", "dairy", "nuts", "eggs", "soy", "fish", "sesame")
 DATABASE_PROBLEM = "Could not reach the database."
+SWAP_OPTIONS = 3  # suggestions shown at a time
 DEMO_PROFILE = p.Profile(
     age=23, height_cm=170, weight_kg=65.5, sex="female", training_per_week=2,
     goal="maintain", meals=("dinner",), style="healthy", liked=("chickpeas_can",),
@@ -77,6 +80,13 @@ class ProfileIn(BaseModel):
     target_weekly_budget: Optional[float] = None
     flexibility_percent: Optional[int] = 0
     people: Optional[int] = None
+    neighbourhood: Optional[str] = None
+
+
+class SwapIn(BaseModel):
+    day: str
+    meal: str
+    recipe_id: Optional[str] = None  # None brings the planned meal back
 
 
 def _token(client: AuthClient) -> str:
@@ -117,6 +127,20 @@ def _load(user: User) -> Optional[p.Profile]:
         raise HTTPException(503, DATABASE_PROBLEM)
 
 
+def _save(user: User, profile: p.Profile) -> None:
+    try:
+        profile_store.save_profile(user.id, profile)
+    except Exception:
+        raise HTTPException(503, DATABASE_PROBLEM)
+
+
+def _complete_profile(user: User) -> p.Profile:
+    profile = _load(user)
+    if profile is None or profile.errors():
+        raise HTTPException(409, "Complete your profile first.")
+    return profile
+
+
 def _profile_response(profile: Optional[p.Profile]) -> dict:
     if profile is None or profile.errors():
         return {"profile": profile.to_dict() if profile else None, "summary": None}
@@ -147,6 +171,9 @@ def options() -> dict:
         "foods": [
             {"id": i.id, "name": i.name_en, "name_he": i.name_he, "pantry_staple": i.pantry_staple}
             for i in load_catalogue().values()
+        ],
+        "neighbourhoods": [
+            {"id": n.id, "name": n.name, "name_he": n.name_he} for n in neighbourhoods().values()
         ],
         "min_password": MIN_PASSWORD,
     }
@@ -188,12 +215,14 @@ def get_profile(session: tuple = Depends(signed_in)) -> dict:
 def put_profile(body: ProfileIn, session: tuple = Depends(signed_in)) -> dict:
     profile = p.Profile.from_dict(body.model_dump())
     errors = profile.errors()
+    if profile.neighbourhood is None:  # profiles saved before this question stay valid
+        errors.append("Neighbourhood: choose one of the options.")
     if errors:
         raise HTTPException(422, {"errors": errors})
-    try:
-        profile_store.save_profile(session[1].id, profile)
-    except Exception:
-        raise HTTPException(503, DATABASE_PROBLEM)
+    saved = _load(session[1])
+    if saved is not None and replace(saved, swaps={}) == profile:
+        profile = saved  # nothing changed, so the swapped meals stay
+    _save(session[1], profile)
     return _profile_response(profile)
 
 
@@ -209,9 +238,45 @@ def delete_profile(session: tuple = Depends(signed_in)) -> dict:
 @app.get("/plan")
 def get_plan(session: tuple = Depends(signed_in)) -> dict:
     """The week, the shopping list and the chain ranking, all calculated here."""
-    profile = _load(session[1])
-    if profile is None or profile.errors():
-        raise HTTPException(409, "Complete your profile first.")
+    return _build_plan(_complete_profile(session[1]))
+
+
+@app.get("/plan/swap")
+def get_swap_options(day: str, meal: str, skip: int = 0, session: tuple = Depends(signed_in)) -> dict:
+    """Recipes that could replace one meal, with what each does to the basket."""
+    profile = _complete_profile(session[1])
+    catalogue = load_catalogue()
+    _, week, options = _swap_state(profile, catalogue, day, meal)
+    skip = max(skip, 0)
+    kcal = daily_targets(profile).kcal
+    now = _basket(week, profile, catalogue)
+    found = []
+    for recipe in options[skip:skip + SWAP_OPTIONS]:
+        changed = [{**planned, meal: recipe} if name == day else planned for name, planned in zip(DAYS, week)]
+        basket = _basket(changed, profile, catalogue)
+        total = min(basket.totals.values())
+        found.append({
+            **_recipe_card(recipe, portion(recipe, meal, kcal, catalogue), catalogue),
+            "price_change": round(total - min(now.totals.values()), 2),
+            "partial": set(basket.unknown) != set(now.unknown),
+            "over_budget": total > profile.budget_ceiling(),
+        })
+    return {"options": found, "more": len(options) > skip + SWAP_OPTIONS}
+
+
+@app.put("/plan/swap")
+def put_swap(body: SwapIn, session: tuple = Depends(signed_in)) -> dict:
+    """Replace one meal, or bring the planned one back, and return the new plan."""
+    profile = _complete_profile(session[1])
+    planned, _, options = _swap_state(profile, load_catalogue(), body.day, body.meal)
+    swaps = {k: v for k, v in profile.swaps.items() if k != slot(body.day, body.meal)}
+    original = planned[DAYS.index(body.day)][body.meal]
+    if body.recipe_id is not None and body.recipe_id != (original and original.id):
+        if body.recipe_id not in {r.id for r in options}:
+            raise HTTPException(422, "This recipe cannot be used for this meal.")
+        swaps[slot(body.day, body.meal)] = body.recipe_id
+    profile = replace(profile, swaps=swaps)
+    _save(session[1], profile)
     return _build_plan(profile)
 
 
@@ -221,11 +286,58 @@ def demo_plan() -> dict:
     return _build_plan(DEMO_PROFILE)
 
 
+def _weeks(profile: p.Profile, catalogue: dict) -> tuple:
+    """(the week as planned, the week with the user's swaps)"""
+    recipes = load_recipes(catalogue)
+    planned = weekly_plan(recipes, catalogue, profile)
+    return planned, apply_swaps(planned, recipes, catalogue, profile)
+
+
+def _swap_state(profile: p.Profile, catalogue: dict, day: str, meal: str) -> tuple:
+    if day not in DAYS or meal not in profile.meals:
+        raise HTTPException(422, "This meal is not in your plan.")
+    planned, week = _weeks(profile, catalogue)
+    return planned, week, swap_options(week, load_recipes(catalogue), catalogue, profile, day, meal)
+
+
+def _basket(week: Week, profile: p.Profile, catalogue: dict) -> shopping.Comparison:
+    kcal = daily_targets(profile).kcal
+    servings = [portion(r, meal, kcal, catalogue) for day in week for meal, r in day.items() if r]
+    items = shopping.shopping_list(servings, profile.people, catalogue, by_ingredient(load_map()))
+    return shopping.compare(items, _prices(profile))
+
+
+def _prices(profile: p.Profile) -> shopping.Prices:
+    return shopping.load_prices(home=neighbourhoods().get(profile.neighbourhood))
+
+
+def _recipe_card(recipe, quantities: dict, catalogue: dict) -> dict:
+    return {
+        "id": recipe.id,
+        "name": recipe.name,
+        "name_he": recipe.name_he,
+        "minutes": recipe.minutes,
+        "steps": recipe.steps,
+        "steps_he": recipe.steps_he,
+        "ingredients": [
+            {
+                "name": catalogue[i].name_en,
+                "name_he": catalogue[i].name_he,
+                "quantity": q,
+                "unit": catalogue[i].package_unit,
+            }
+            for i, q in quantities.items()
+        ],
+        **nutrition(quantities, catalogue)._asdict(),
+    }
+
+
 def _build_plan(profile: p.Profile) -> dict:
     catalogue = load_catalogue()
     targets = daily_targets(profile)
     servings, days = [], []
-    for day_name, day in zip(DAYS, weekly_plan(load_recipes(catalogue), catalogue, profile)):
+    planned, week = _weeks(profile, catalogue)
+    for day_name, day, original in zip(DAYS, week, planned):
         kcal = protein = 0.0
         meals = []
         for meal, recipe in day.items():
@@ -234,26 +346,9 @@ def _build_plan(profile: p.Profile) -> dict:
                 continue
             quantities = portion(recipe, meal, targets.kcal, catalogue)
             servings.append(quantities)
-            n = nutrition(quantities, catalogue)
-            kcal, protein = kcal + n.kcal, protein + n.protein
-            meals.append({"meal": meal, "recipe": {
-                "id": recipe.id,
-                "name": recipe.name,
-                "name_he": recipe.name_he,
-                "minutes": recipe.minutes,
-                "steps": recipe.steps,
-                "steps_he": recipe.steps_he,
-                "ingredients": [
-                    {
-                        "name": catalogue[i].name_en,
-                        "name_he": catalogue[i].name_he,
-                        "quantity": q,
-                        "unit": catalogue[i].package_unit,
-                    }
-                    for i, q in quantities.items()
-                ],
-                **n._asdict(),
-            }})
+            card = _recipe_card(recipe, quantities, catalogue)
+            kcal, protein = kcal + card["kcal"], protein + card["protein"]
+            meals.append({"meal": meal, "recipe": card, "swapped": recipe != original[meal]})
         days.append({"day": day_name, "meals": meals, "kcal": kcal, "protein": protein})
     return {
         "targets": targets._asdict(),
@@ -263,7 +358,7 @@ def _build_plan(profile: p.Profile) -> dict:
 
 
 def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
-    prices = shopping.load_prices()
+    prices = _prices(profile)
     products = by_ingredient(load_map())
     items = shopping.shopping_list(servings, profile.people, catalogue, products)
     result = shopping.compare(items, prices)
@@ -279,6 +374,8 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
                 "total": total,
                 "branch": prices.branches[c].name,
                 "branch_he": prices.branches[c].name_he,
+                "city_he": prices.branches[c].city_he,
+                "distance_km": prices.branches[c].distance_km,
                 "file_date": prices.branches[c].file_date.isoformat(),
                 "stale": prices.branches[c].is_stale(date.today()),
             }

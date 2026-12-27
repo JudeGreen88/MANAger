@@ -4,11 +4,12 @@ Calorie and protein targets are in manager/targets.py.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from typing import List, Optional, Tuple
+from dataclasses import asdict, dataclass, field
+from typing import Dict, List, Optional, Tuple
 
 from manager.catalogue import ALLERGENS
 from manager.filters import Restrictions
+from manager.locations import neighbourhoods
 
 SEXES = ("female", "male")
 TRAINING_TYPES = ("strength", "cardio")
@@ -51,6 +52,8 @@ class Profile:
     target_weekly_budget: Optional[float] = None
     flexibility_percent: int = 0
     people: Optional[int] = None
+    neighbourhood: Optional[str] = None  # an id from locations.neighbourhoods(); nothing more exact is kept
+    swaps: Dict[str, str] = field(default_factory=dict)  # planner.slot(day, meal) -> recipe id (US8)
 
     def errors(self) -> List[str]:
         """Problems as sentences that say what to fix; empty when valid."""
@@ -75,6 +78,8 @@ class Profile:
             found.append("Type of training: choose from the options.")
         if set(self.allergens) - ALLERGENS:
             found.append("Sensitivities: choose from the options.")
+        if self.neighbourhood is not None and self.neighbourhood not in neighbourhoods():
+            found.append("Neighbourhood: choose one of the options.")
         if set(self.liked) & set(self.disliked):
             found.append("Foods: the same food is both liked and disliked. Remove it from one list.")
         return found

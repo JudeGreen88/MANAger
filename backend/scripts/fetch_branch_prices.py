@@ -1,4 +1,4 @@
-"""Download today's full price file of one Jerusalem branch per chain.
+"""Download today's full price file of every branch in data/branches.csv.
 
 Needs Python 3.10+ and its own environment (run from backend/):
 
@@ -13,31 +13,12 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
-from typing import NamedTuple
+from typing import Dict, List, NamedTuple, Tuple
 
+from manager.locations import Branch, branches
 from manager.shopping import MAX_PRICE_AGE_DAYS
 
 CACHE = Path(__file__).resolve().parent.parent / "data" / "prices_cache"
-
-
-class Branch(NamedTuple):
-    chain: str  # our key, as in manager.catalogue.CHAINS
-    slug: str  # the israeli-prices key
-    store_id: str
-    name: str
-    name_he: str = ""
-
-
-# All three are in Talpiot. Ids and addresses come from the chains' own store
-# files: Shufersal's of 2026-12-27, the other two of 2026-11-01.
-BRANCHES = (
-    Branch("shufersal", "shufersal", "045", "Shufersal Deal Talpiot, Pierre Koenig 35",
-           "שופרסל דיל תלפיות, פייר קניג 35"),
-    Branch("rami_levy", "rami-levy", "001", "Rami Levy Talpiot, HaOman 15",
-           "רמי לוי תלפיות, האומן 15"),
-    Branch("osher_ad", "osher-ad", "026", "Osher Ad Talpiot, Pierre Koenig 26",
-           "אושר עד תלפיות, פייר קניג 26"),
-)
 
 
 class Result(NamedTuple):
@@ -47,10 +28,27 @@ class Result(NamedTuple):
     priced: int
 
 
-def fetch(branch: Branch, library, today: date, cache: Path = CACHE) -> Result:
-    """Save the branch's newest full price file, once it has been checked."""
+def newest_files(wanted: List[Branch], library) -> Dict[Tuple[str, str], object]:
+    """(chain, store id) -> its newest full price file, reading each chain's list only once."""
+    newest = {}
+    for chain, slug in dict.fromkeys((b.chain, b.slug) for b in wanted):
+        stores = {b.store_id for b in wanted if b.chain == chain}
+        try:
+            for ref in library.get_adapter(slug).iter_files(library.FileType.PRICE_FULL):
+                key = (chain, str(ref.store_id).zfill(3))
+                if key[1] in stores and ref.published_at and (
+                        key not in newest or ref.published_at > newest[key].published_at):
+                    newest[key] = ref
+        except Exception as error:  # one chain failing must not stop the others
+            print(f"FAIL {chain}: could not list its files: {type(error).__name__}: {error}")
+    return newest
+
+
+def fetch(branch: Branch, library, today: date, ref, cache: Path = CACHE) -> Result:
+    """Save `ref`, the branch's newest full price file, once it has been checked."""
+    if ref is None:
+        raise ValueError("no price file was found")
     adapter = library.get_adapter(branch.slug)
-    ref = adapter.latest(library.FileType.PRICE_FULL, store_id=branch.store_id)
     if ref.published_at is None:
         raise ValueError(f"no date in the file name {ref.name}")
     file_date = ref.published_at.date()
@@ -81,9 +79,10 @@ def main() -> None:
         raise SystemExit("israeli-prices is not installed; see the top of this script.")
 
     failed = 0
-    for branch in BRANCHES:
+    newest = newest_files(branches(), israeli_prices)
+    for branch in branches():
         try:
-            result = fetch(branch, israeli_prices, date.today())
+            result = fetch(branch, israeli_prices, date.today(), newest.get((branch.chain, branch.store_id)))
         except Exception as error:  # one chain failing must not stop the others
             failed += 1
             print(f"FAIL {branch.name}: {type(error).__name__}: {error}")
@@ -91,7 +90,7 @@ def main() -> None:
             print(f"OK   {branch.name}: file date {result.file_date}, "
                   f"{result.items} items, {result.priced} with a price\n     {result.path}")
     if failed:
-        raise SystemExit(f"{failed} of {len(BRANCHES)} branches failed.")
+        raise SystemExit(f"{failed} of {len(branches())} branches failed.")
 
 
 if __name__ == "__main__":

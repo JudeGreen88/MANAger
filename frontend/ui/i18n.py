@@ -31,6 +31,7 @@ FIELD_NAMES_HE = {
     "Sex": "מין", "Training goal": "מטרת האימון", "Eating style": "סגנון אכילה",
     "Diet": "סוג תזונה", "Kashrut": "כשרות", "Budget flexibility": "גמישות התקציב",
     "Meals": "ארוחות", "Type of training": "סוג האימון", "Sensitivities": "רגישויות", "Foods": "מזונות",
+    "Neighbourhood": "שכונה",
 }
 VALIDATION_HE = {
     "choose one of the options.": "יש לבחור אחת מהאפשרויות.",
@@ -50,6 +51,8 @@ ERRORS_HE = {
     "The service is not available. Try again.": "השירות אינו זמין. אפשר לנסות שוב.",
     "Too many attempts. Wait a minute and try again.": "בוצעו יותר מדי ניסיונות. יש להמתין דקה ולנסות שוב.",
     "Could not reach the database.": "מסד הנתונים אינו זמין כרגע.",
+    "This meal is not in your plan.": "הארוחה הזו אינה בתפריט שלך. יש לרענן את הדף.",
+    "This recipe cannot be used for this meal.": "המתכון הזה לא מתאים לארוחה. יש לבחור אחת מההצעות.",
     "Complete your profile first.": "יש להשלים תחילה את הפרופיל.",
 }
 
