@@ -12,18 +12,20 @@ import base64
 import binascii
 import json
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import date
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from manager import profile as p
 from manager import profile_store, shopping
-from manager.auth import MIN_PASSWORD, AuthClient, AuthError, User
+from manager.auth import MIN_PASSWORD, AuthClient, AuthConfigurationError, AuthError, User
 from manager.catalogue import load_catalogue
 from manager.neon_services import load_env
-from manager.planner import DAYS, weekly_plan
+from manager.planner import DAYS, allowed_recipes, recipe_affinities, weekly_plan
 from manager.portions import portion
 from manager.recipes import load_recipes, nutrition
 from manager.targets import daily_targets
@@ -41,6 +43,13 @@ app = FastAPI(title="MANAger API", lifespan=lifespan)
 CHAIN_NAMES = {"shufersal": "Shufersal", "rami_levy": "Rami Levy", "osher_ad": "Osher Ad"}
 ALLERGEN_ORDER = ("gluten", "dairy", "nuts", "eggs", "soy")
 DATABASE_PROBLEM = "Could not reach the database."
+TASTES_PER_ROUND = 6
+DEMO_PRICE_FILE = Path(__file__).resolve().parent / "data" / "test_prices.json"
+DEMO_PROFILE = p.Profile(
+    age=23, height_cm=170, weight_kg=65.5, sex="female", training_per_week=2,
+    goal="maintain", meals=("dinner",), style="healthy", liked=("chickpeas_can",),
+    kosher=True, current_weekly_spend=220, target_weekly_budget=180, people=1,
+)
 
 
 class SignIn(BaseModel):
@@ -73,6 +82,21 @@ class ProfileIn(BaseModel):
     people: Optional[int] = None
 
 
+class RecipeVoteIn(BaseModel):
+    vote: p.TasteVote
+
+
+class DemoVotesIn(BaseModel):
+    votes: dict[str, p.TasteVote] = Field(max_length=TASTES_PER_ROUND)
+
+
+def _auth_client() -> AuthClient:
+    try:
+        return AuthClient()
+    except AuthConfigurationError as error:
+        raise HTTPException(503, str(error)) from error
+
+
 def _token(client: AuthClient) -> str:
     return base64.urlsafe_b64encode(json.dumps(dict(client.session.cookies)).encode()).decode()
 
@@ -89,7 +113,7 @@ def signed_in(authorization: str = Header("")) -> tuple:
         raise expired
     if not isinstance(cookies, dict) or not all(isinstance(v, str) for v in cookies.values()):
         raise expired
-    client = AuthClient()
+    client = _auth_client()
     client.session.cookies.update(cookies)
     try:
         user = client.current_user()
@@ -109,6 +133,13 @@ def _load(user: User) -> Optional[p.Profile]:
         return profile_store.load_profile(user.id)
     except Exception:  # never show database details to the caller
         raise HTTPException(503, DATABASE_PROBLEM)
+
+
+def _complete_profile(user: User) -> p.Profile:
+    profile = _load(user)
+    if profile is None or profile.errors():
+        raise HTTPException(409, "Complete your profile first.")
+    return profile
 
 
 def _profile_response(profile: Optional[p.Profile]) -> dict:
@@ -148,7 +179,7 @@ def options() -> dict:
 @app.post("/auth/sign-up")
 def sign_up(body: SignUp) -> dict:
     try:
-        client = AuthClient()
+        client = _auth_client()
         return _session(client, client.sign_up(body.name, body.email, body.password))
     except AuthError as error:
         raise HTTPException(400, str(error))
@@ -157,7 +188,7 @@ def sign_up(body: SignUp) -> dict:
 @app.post("/auth/sign-in")
 def sign_in(body: SignIn) -> dict:
     try:
-        client = AuthClient()
+        client = _auth_client()
         return _session(client, client.sign_in(body.email, body.password))
     except AuthError as error:
         raise HTTPException(400, str(error))
@@ -184,7 +215,7 @@ def put_profile(body: ProfileIn, session: tuple = Depends(signed_in)) -> dict:
     if errors:
         raise HTTPException(422, {"errors": errors})
     try:
-        profile_store.save_profile(session[1].id, profile)
+        profile = profile_store.save_profile(session[1].id, profile)
     except Exception:
         raise HTTPException(503, DATABASE_PROBLEM)
     return _profile_response(profile)
@@ -202,9 +233,89 @@ def delete_profile(session: tuple = Depends(signed_in)) -> dict:
 @app.get("/plan")
 def get_plan(session: tuple = Depends(signed_in)) -> dict:
     """The week, the shopping list and the chain ranking, all calculated here."""
-    profile = _load(session[1])
-    if profile is None or profile.errors():
+    return _build_plan(_complete_profile(session[1]), shopping.load_prices())
+
+
+def _taste_candidates(profile: p.Profile, catalogue: dict, recipes: list) -> list:
+    meals = set(profile.meals)
+    return [recipe for recipe in allowed_recipes(recipes, catalogue, profile) if meals.intersection(recipe.meals)]
+
+
+def _taste_deck(profile: p.Profile, *, review: bool = False) -> dict:
+    catalogue = load_catalogue()
+    recipes = load_recipes(catalogue)
+    scores = recipe_affinities(recipes, catalogue, profile)
+    eligible = _taste_candidates(profile, catalogue, recipes)
+    candidates = eligible if review else [recipe for recipe in eligible if recipe.id not in profile.recipe_votes]
+    liked = set(profile.liked)
+    ordered = sorted(candidates, key=lambda recipe: (
+        -scores[recipe.id], -len(liked.intersection(recipe.ingredients)), recipe.id
+    ))
+    return {
+        "eligible": len(eligible),
+        "recipes": [
+            {
+                "id": recipe.id, "name": recipe.name, "name_he": recipe.name_he,
+                "minutes": recipe.minutes, "meals": recipe.meals, "is_test_data": recipe.is_test_data,
+                "vote": profile.recipe_votes.get(recipe.id),
+                "ingredients": [
+                    {"name": catalogue[item].name_en, "name_he": catalogue[item].name_he}
+                    for item in recipe.ingredients if not catalogue[item].pantry_staple
+                ],
+            }
+            for recipe in ordered[:TASTES_PER_ROUND]
+        ],
+    }
+
+
+@app.get("/recipe-tastes")
+def get_recipe_tastes(review: bool = False, session: tuple = Depends(signed_in)) -> dict:
+    return _taste_deck(_complete_profile(session[1]), review=review)
+
+
+@app.put("/recipe-tastes/{recipe_id}")
+def put_recipe_taste(recipe_id: str, body: RecipeVoteIn, session: tuple = Depends(signed_in)) -> dict:
+    user = session[1]
+    profile = _complete_profile(user)
+    catalogue = load_catalogue()
+    if not any(recipe.id == recipe_id for recipe in _taste_candidates(profile, catalogue, load_recipes(catalogue))):
+        raise HTTPException(404, "This recipe is not available for your profile.")
+    try:
+        saved = profile_store.save_recipe_vote(user.id, recipe_id, body.vote)
+    except Exception:
+        raise HTTPException(503, DATABASE_PROBLEM)
+    if not saved:
         raise HTTPException(409, "Complete your profile first.")
+    return {"recipe_id": recipe_id, "vote": body.vote}
+
+
+@app.get("/demo/plan")
+def demo_plan() -> dict:
+    """Return a fixed example. The public route never reads or writes an account."""
+    return _build_plan(DEMO_PROFILE, _demo_prices())
+
+
+@app.get("/demo/tastes")
+def demo_tastes() -> dict:
+    return _taste_deck(DEMO_PROFILE)
+
+
+@app.post("/demo/plan")
+def personalized_demo_plan(body: DemoVotesIn) -> dict:
+    allowed = {recipe["id"] for recipe in _taste_deck(DEMO_PROFILE)["recipes"]}
+    if not body.votes.keys() <= allowed:
+        raise HTTPException(422, "Some choices are not part of the sample recipes.")
+    return _build_plan(replace(DEMO_PROFILE, recipe_votes=body.votes), _demo_prices())
+
+
+def _demo_prices() -> shopping.Prices:
+    prices = shopping.load_prices(DEMO_PRICE_FILE)
+    if not prices.is_test_data:
+        raise HTTPException(503, "The sample week is not available.")
+    return prices
+
+
+def _build_plan(profile: p.Profile, prices: shopping.Prices) -> dict:
     catalogue = load_catalogue()
     targets = daily_targets(profile)
     servings, days = [], []
@@ -220,6 +331,7 @@ def get_plan(session: tuple = Depends(signed_in)) -> dict:
             n = nutrition(quantities, catalogue)
             kcal, protein = kcal + n.kcal, protein + n.protein
             meals.append({"meal": meal, "recipe": {
+                "id": recipe.id,
                 "name": recipe.name,
                 "name_he": recipe.name_he,
                 "minutes": recipe.minutes,
@@ -240,12 +352,11 @@ def get_plan(session: tuple = Depends(signed_in)) -> dict:
     return {
         "targets": targets._asdict(),
         "days": days,
-        "shopping": _shopping(servings, profile, catalogue),
+        "shopping": _shopping(servings, profile, catalogue, prices),
     }
 
 
-def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
-    prices = shopping.load_prices()
+def _shopping(servings: list, profile: p.Profile, catalogue: dict, prices: shopping.Prices) -> dict:
     items = shopping.shopping_list(servings, profile.people, catalogue)
     result = shopping.compare(items, prices)
     cheapest = min(result.totals.values())
@@ -261,6 +372,7 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
         ],
         "baseline": result.baseline,
         "saving": result.saving,
+        "saving_percent": round(100 * result.saving / result.baseline, 1) if result.baseline else None,
         "budget_ceiling": ceiling,
         "over_budget": cheapest > ceiling,
         "items": [

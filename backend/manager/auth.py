@@ -20,6 +20,10 @@ class AuthError(Exception):
     """A message that is safe to show to the user."""
 
 
+class AuthConfigurationError(AuthError):
+    """The sign-in provider is not configured for this instance."""
+
+
 class User(NamedTuple):
     id: str
     name: str
@@ -28,7 +32,10 @@ class User(NamedTuple):
 
 class AuthClient:
     def __init__(self, base_url: Optional[str] = None, session=None):
-        self.base_url = (base_url or require("NEON_AUTH_BASE_URL")).rstrip("/")
+        try:
+            self.base_url = (base_url or require("NEON_AUTH_BASE_URL")).rstrip("/")
+        except RuntimeError as error:
+            raise AuthConfigurationError("Account sign-in is not configured on this instance.") from error
         self.session = session or requests.Session()
         self.session.headers["Origin"] = os.environ.get("AUTH_ORIGIN", DEFAULT_ORIGIN)
 

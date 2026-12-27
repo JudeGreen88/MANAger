@@ -6,7 +6,7 @@ import pytest
 
 from manager.catalogue import ALLERGENS, load_catalogue
 from manager.filters import recipe_violations
-from manager.planner import allowed_recipes, weekly_plan
+from manager.planner import allowed_recipes, recipe_affinities, weekly_plan
 from manager.profile import DIETS, MEALS
 from manager.recipes import Recipe, RecipeError, _check, load_recipes, nutrition
 from tests.test_profile import COMPLETE
@@ -69,3 +69,20 @@ def test_disliked_food_is_left_out():
 def test_gaps_are_marked():
     p = replace(OPEN, disliked=tuple(CAT))
     assert all(v is None for d in weekly_plan(RECIPES, CAT, p) for v in d.values())
+
+
+def test_recipe_votes_promote_likes_and_remove_dislikes():
+    p = replace(OPEN, meals=("dinner",), recipe_votes={"tofu_rice": "like", "chicken_rice": "dislike"})
+    week = weekly_plan(RECIPES, CAT, p)
+    assert week[0]["dinner"].id == "tofu_rice"
+    assert all(day["dinner"].id != "chicken_rice" for day in week)
+    assert all(a["dinner"].id != b["dinner"].id for a, b in zip(week, week[1:]))
+    related = replace(p, recipe_votes={"tofu_rice": "like"})
+    scores = recipe_affinities(RECIPES, CAT, related)
+    assert scores["tofu_scramble"] > scores["oat_porridge"]
+
+
+def test_likes_never_override_profile_restrictions():
+    p = replace(COMPLETE, recipe_votes={"chicken_rice": "like", "cottage_pasta": "like"})
+    week = weekly_plan(RECIPES, CAT, p)
+    assert all(entry.id not in p.recipe_votes for day in week for entry in filter(None, day.values()))
