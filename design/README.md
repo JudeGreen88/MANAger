@@ -1,4 +1,4 @@
-# MANAger UI design (Stitch prototype)
+# ManaGer UI design (Stitch prototype)
 
 Mobile UI screens generated with Google Stitch from `MANAger_Product_Specification.md` (V1 core flow).
 Stitch project: "MANAger" (private, owner's account).

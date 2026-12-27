@@ -29,7 +29,7 @@ def masthead() -> None:
     with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
         st.html(
             '<div class="mana-brand"><span class="mana-mark" aria-hidden="true"></span>'
-            '<span>MANAger</span></div>',
+            '<span>ManaGer</span></div>',
             width="stretch",
         )
         st.selectbox(

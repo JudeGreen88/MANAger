@@ -1,4 +1,4 @@
-"""MANAger backend: the HTTP API the Streamlit frontend talks to.
+"""ManaGer backend: the HTTP API the Streamlit frontend talks to.
 
     uvicorn api:app --port 8000      (from backend/)
 
@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="MANAger API", lifespan=lifespan)
+app = FastAPI(title="ManaGer API", lifespan=lifespan)
 
 CHAIN_NAMES = {"shufersal": "Shufersal", "rami_levy": "Rami Levy", "osher_ad": "Osher Ad"}
 ALLERGEN_ORDER = ("gluten", "dairy", "nuts", "eggs", "soy", "fish", "sesame")

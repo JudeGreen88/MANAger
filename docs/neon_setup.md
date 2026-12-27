@@ -1,6 +1,6 @@
 # Neon database setup
 
-MANAger stores saved profiles (US1) in Neon, a serverless Postgres.
+ManaGer stores saved profiles (US1) in Neon, a serverless Postgres.
 Neon project: `MANA-GER` (region AWS Europe Central 1, Frankfurt), database `neondb`, branch `production`.
 
 ## 1. Get the connection string
