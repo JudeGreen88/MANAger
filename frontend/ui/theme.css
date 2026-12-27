@@ -19,6 +19,9 @@ html { color-scheme: light; }
   padding-block-end: .75rem;
   margin-block-end: .65rem;
 }
+.st-key-masthead { flex-wrap: wrap; }
+.st-key-masthead .st-key-ui_language { flex: 0 0 8.2rem !important; width: 8.2rem !important; }
+.st-key-ui_language :is([data-testid="stSelectbox"], [data-testid="stSelectbox"] > div) { width: 100% !important; }
 .mana-brand {
   display: flex;
   align-items: center;
@@ -87,6 +90,19 @@ html { color-scheme: light; }
 [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
 [data-testid="stAppViewContainer"] :is(button, input, [role="combobox"]) { min-height: 44px; }
 [data-testid="stAppViewContainer"] summary { min-height: 44px; }
+[data-testid="stAppViewContainer"] [data-testid="stLinkButton"] a { min-height: 44px; }
+:is([data-testid="stCheckbox"], [data-testid="stRadio"] [role="radiogroup"]) label { min-height: 44px; align-items: center; }
+/* Enlarged text wraps inside a button instead of being cut off. */
+[data-testid="stAppViewContainer"] :is([data-testid="stButton"], [data-testid="stFormSubmitButton"], [data-testid="stLinkButton"]) :is(button, a, p, span) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* Streamlit fades captions to 60%, which is below the 4.5:1 text contrast minimum. */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: var(--mana-muted); opacity: 1; }
+/* The heading links add a stop for the keyboard before every section and are named in English only. */
+[data-testid="stHeaderActionElements"] { display: none; }
+[dir="rtl"] [data-testid="InputInstructions"] { display: none; } /* English only; Enter still submits */
 [data-testid="stAppViewContainer"] :is(a, button, input, summary, [role="combobox"]):focus-visible {
   outline: 3px solid var(--mana-green);
   outline-offset: 2px;
@@ -105,6 +121,9 @@ html { color-scheme: light; }
   .st-key-signin-layout > [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
   .st-key-signin-layout [data-testid="stColumn"] { flex: 1 1 100%; min-width: 0; }
   .mana-hero { min-height: 230px; }
+  /* With text at 200%, a long word still fits the width of a phone. */
+  [data-testid="stHeading"] h1 { font-size: min(2.75rem, 13vw); }
+  [data-testid="stHeading"] :is(h2, h3) { font-size: min(1.75rem, 11vw); }
   [data-testid="stTabs"] [role="tablist"] { gap: .7rem; }
 }
 

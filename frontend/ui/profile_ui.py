@@ -138,7 +138,7 @@ def summary(token: str, saved: dict, options: dict) -> None:
     def food_name(value):
         return food_names.get(value, value)
     with st.container(border=True):
-        st.subheader(tr("Your profile is saved", "הפרופיל שלך נשמר"))
+        st.header(tr("Your profile is saved", "הפרופיל שלך נשמר"))
         budget = targets["budget_ceiling"]
         meals = _listed(profile["meals"])
         allergens = _listed(profile["allergens"])
