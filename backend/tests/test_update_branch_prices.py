@@ -58,7 +58,7 @@ def test_every_mapped_product_gets_the_price_of_its_own_branch(run):
     assert {(i, c) for i, chains in prices.per_package.items() for c in chains} == {
         (p.ingredient_id, p.chain) for p in MAP}
     for b in BRANCHES:
-        assert prices.branches[b.chain] == (b.name, TODAY)
+        assert prices.branches[b.chain] == (b.name, TODAY, b.name_he)
 
 
 def test_a_chain_that_fails_keeps_its_last_valid_prices_and_date(run):

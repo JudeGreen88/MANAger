@@ -140,7 +140,7 @@ def options() -> dict:
         "flexibility_percent": p.FLEXIBILITY_PERCENT,
         "allergens": ALLERGEN_ORDER,
         "foods": [
-            {"id": i.id, "name": i.name_en, "pantry_staple": i.pantry_staple}
+            {"id": i.id, "name": i.name_en, "name_he": i.name_he, "pantry_staple": i.pantry_staple}
             for i in load_catalogue().values()
         ],
         "min_password": MIN_PASSWORD,
@@ -223,10 +223,17 @@ def get_plan(session: tuple = Depends(signed_in)) -> dict:
             kcal, protein = kcal + n.kcal, protein + n.protein
             meals.append({"meal": meal, "recipe": {
                 "name": recipe.name,
+                "name_he": recipe.name_he,
                 "minutes": recipe.minutes,
                 "steps": recipe.steps,
+                "steps_he": recipe.steps_he,
                 "ingredients": [
-                    {"name": catalogue[i].name_en, "quantity": q, "unit": catalogue[i].package_unit}
+                    {
+                        "name": catalogue[i].name_en,
+                        "name_he": catalogue[i].name_he,
+                        "quantity": q,
+                        "unit": catalogue[i].package_unit,
+                    }
                     for i, q in quantities.items()
                 ],
                 **n._asdict(),
@@ -248,12 +255,14 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
     ceiling = profile.budget_ceiling()
     return {
         "unknown": [catalogue[i].name_en for i in result.unknown],
+        "unknown_he": [catalogue[i].name_he for i in result.unknown],
         "chains": [
             {
                 "id": c,
                 "name": CHAIN_NAMES[c],
                 "total": total,
                 "branch": prices.branches[c].name,
+                "branch_he": prices.branches[c].name_he,
                 "file_date": prices.branches[c].file_date.isoformat(),
                 "stale": prices.branches[c].is_stale(date.today()),
             }
@@ -267,6 +276,8 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
             {
                 "id": item.ingredient_id,
                 "name": catalogue[item.ingredient_id].name_en,
+                "name_he": catalogue[item.ingredient_id].name_he,
+                "category": catalogue[item.ingredient_id].category,
                 "unit": catalogue[item.ingredient_id].package_unit,
                 "needed": item.needed,
                 "chains": {

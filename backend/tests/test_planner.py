@@ -107,3 +107,9 @@ def test_disliked_food_is_left_out():
 def test_gaps_are_marked():
     p = replace(OPEN, disliked=tuple(CAT))
     assert all(v is None for d in weekly_plan(RECIPES, CAT, p) for v in d.values())
+
+
+def test_every_recipe_and_ingredient_has_a_hebrew_text():
+    catalogue = load_catalogue()
+    assert all(i.name_he for i in catalogue.values())
+    assert all(r.name_he and r.steps_he for r in load_recipes(catalogue))

@@ -18,6 +18,7 @@ MAX_PRICE_AGE_DAYS = 7
 class Branch(NamedTuple):
     name: str
     file_date: date
+    name_he: str = ""
 
     def is_stale(self, today: date) -> bool:
         return (today - self.file_date).days > MAX_PRICE_AGE_DAYS
@@ -54,7 +55,8 @@ def load_prices(path: Path = PRICES_PATH) -> Prices:
         for ingredient_id, price in data[chain]["prices"].items():
             per_package.setdefault(ingredient_id, {})[chain] = price
     return Prices(per_package, {
-        c: Branch(data[c]["branch"], date.fromisoformat(data[c]["file_date"])) for c in CHAINS
+        c: Branch(data[c]["branch"], date.fromisoformat(data[c]["file_date"]), data[c]["branch_he"])
+        for c in CHAINS
     })
 
 

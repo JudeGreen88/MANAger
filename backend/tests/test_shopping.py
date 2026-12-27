@@ -109,7 +109,7 @@ def test_prices_older_than_seven_days_are_flagged():
 def test_app_prices_come_from_dated_branch_files_of_mapped_products():
     prices = shopping.load_prices()
     assert set(prices.branches) == set(CHAINS)
-    assert all(b.name and b.file_date for b in prices.branches.values())
+    assert all(b.name and b.name_he and b.file_date for b in prices.branches.values())
     mapped = {(p.ingredient_id, p.chain) for p in load_map() if p.item_code}
     priced = {(i, c) for i, chains in prices.per_package.items() for c in chains}
     assert priced and priced <= mapped

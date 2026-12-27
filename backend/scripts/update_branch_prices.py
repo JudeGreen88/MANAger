@@ -72,7 +72,7 @@ def _entry(branch: Branch, library, today: date, cache: Path, products: List[Pro
     print(f"OK   {branch.name}: {len(found.prices)} prices, file date {result.file_date}")
     for note in found.notes:
         print(f"     CHECK {note}")
-    return {"branch": branch.name, "store_id": branch.store_id,
+    return {"branch": branch.name, "branch_he": branch.name_he, "store_id": branch.store_id,
             "file_date": result.file_date.isoformat(), "file": result.path.name,
             "prices": found.prices}
 

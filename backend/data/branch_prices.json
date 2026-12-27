@@ -1,6 +1,7 @@
 {
  "shufersal": {
   "branch": "Shufersal Deal Talpiot, Pierre Koenig 35",
+  "branch_he": "שופרסל דיל תלפיות, פייר קניג 35",
   "store_id": "045",
   "file_date": "2026-12-27",
   "file": "PriceFull7290027600007-002-045-20261227-030000.gz",
@@ -62,6 +63,7 @@
  },
  "rami_levy": {
   "branch": "Rami Levy Talpiot, HaOman 15",
+  "branch_he": "רמי לוי תלפיות, האומן 15",
   "store_id": "001",
   "file_date": "2026-12-27",
   "file": "PriceFull7290058140886-001-001-20261227-001009.gz",
@@ -123,6 +125,7 @@
  },
  "osher_ad": {
   "branch": "Osher Ad Talpiot, Pierre Koenig 26",
+  "branch_he": "אושר עד תלפיות, פייר קניג 26",
   "store_id": "026",
   "file_date": "2026-12-27",
   "file": "PriceFull7290103152017-001-026-20261227-080004.gz",

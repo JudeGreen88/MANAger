@@ -25,14 +25,18 @@ class Branch(NamedTuple):
     slug: str  # the israeli-prices key
     store_id: str
     name: str
+    name_he: str = ""
 
 
 # All three are in Talpiot. Ids and addresses come from the chains' own store
 # files: Shufersal's of 2026-12-27, the other two of 2026-11-01.
 BRANCHES = (
-    Branch("shufersal", "shufersal", "045", "Shufersal Deal Talpiot, Pierre Koenig 35"),
-    Branch("rami_levy", "rami-levy", "001", "Rami Levy Talpiot, HaOman 15"),
-    Branch("osher_ad", "osher-ad", "026", "Osher Ad Talpiot, Pierre Koenig 26"),
+    Branch("shufersal", "shufersal", "045", "Shufersal Deal Talpiot, Pierre Koenig 35",
+           "שופרסל דיל תלפיות, פייר קניג 35"),
+    Branch("rami_levy", "rami-levy", "001", "Rami Levy Talpiot, HaOman 15",
+           "רמי לוי תלפיות, האומן 15"),
+    Branch("osher_ad", "osher-ad", "026", "Osher Ad Talpiot, Pierre Koenig 26",
+           "אושר עד תלפיות, פייר קניג 26"),
 )
 
 
