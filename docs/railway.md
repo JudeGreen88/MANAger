@@ -27,6 +27,7 @@ Variables to set in each environment (values are never committed):
 | backend | `NEON_AUTH_BASE_URL` | from `neon env pull` |
 | backend | `AUTH_ORIGIN` | the frontend's public URL, also added to Neon Auth's trusted domains |
 | backend | `PORT` | `8000` |
+| backend | `ANTHROPIC_API_KEY` | optional: lets Claude choose the meals (`docs/claude_planner.md`) |
 | frontend | `BACKEND_URL` | `http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000` |
 
 Give only the frontend a public domain. The backend stays on the private network.

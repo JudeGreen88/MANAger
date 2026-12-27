@@ -54,6 +54,7 @@ class Profile:
     people: Optional[int] = None
     neighbourhood: Optional[str] = None  # an id from locations.neighbourhoods(); nothing more exact is kept
     swaps: Dict[str, str] = field(default_factory=dict)  # planner.slot(day, meal) -> recipe id (US8)
+    claude_week: Dict[str, str] = field(default_factory=dict)  # the same, for the meals Claude chose; empty: code chose
 
     def errors(self) -> List[str]:
         """Problems as sentences that say what to fix; empty when valid."""
