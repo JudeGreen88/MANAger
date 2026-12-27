@@ -2,7 +2,7 @@
 import streamlit as st
 
 import api_client as api
-from ui import plan_ui, profile_ui, public_ui, theme
+from ui import plan_ui, profile_ui, public_ui, taste_ui, theme
 from ui.i18n import api_error, tr
 from ui.shopping_ui import shopping_screen
 
@@ -51,6 +51,11 @@ def sign_in_screen(min_password: int, *, start_create: bool = False) -> None:
                     session = api.call("POST", "/auth/sign-in", body=body)
             except api.ApiError as error:
                 st.error(api_error(str(error)))
+                if str(error) == "Account sign-in is not configured on this instance.":
+                    st.button(
+                        tr("Try recipe discovery without an account", "נסו את גילוי המתכונים בלי חשבון"),
+                        on_click=public_ui.open_view, args=("taste-demo",),
+                    )
                 return
             st.session_state.token = session["token"]
             st.session_state.user = session["user"]
@@ -86,6 +91,9 @@ def signed_in_screen(options: dict) -> None:
     saved = st.session_state.saved
     if saved["summary"] is None or st.session_state.get("editing"):
         profile_ui.questionnaire(token, saved["profile"], options)
+        return
+    if st.session_state.get("taste_active"):
+        taste_ui.screen(token)
         return
 
     week_tab, shopping_tab, profile_tab = st.tabs([
@@ -123,6 +131,8 @@ try:
             sign_in_screen(options["min_password"], start_create=view == "signup")
     elif view == "demo":
         public_ui.demo()
+    elif view == "taste-demo":
+        taste_ui.screen()
     else:
         public_ui.home()
 except api.SessionExpired as error:

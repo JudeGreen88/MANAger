@@ -85,6 +85,8 @@ def demo() -> None:
         with st.container(horizontal=True):
             st.button(tr("Create my meal plan", "יצירת התפריט שלי"),
                       type="primary", on_click=open_view, args=("signup",))
+            st.button(tr("Try recipe discovery", "נסו את גילוי המתכונים"),
+                      on_click=open_view, args=("taste-demo",))
             st.button(tr("Back to home", "חזרה לעמוד הבית"), on_click=open_view, args=("home",))
 
     try:

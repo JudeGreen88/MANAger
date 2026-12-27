@@ -4,8 +4,8 @@ Calorie and protein targets are in manager/targets.py.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from typing import List, Optional, Tuple
+from dataclasses import asdict, dataclass, field
+from typing import List, Literal, Optional, Tuple
 
 from manager.catalogue import ALLERGENS
 from manager.filters import Restrictions
@@ -17,6 +17,7 @@ STYLES = ("healthy", "relaxed")
 MEALS = ("breakfast", "lunch", "dinner")
 DIETS = ("none", "vegetarian", "vegan")
 FLEXIBILITY_PERCENT = (0, 10)  # strict / up to 10% over
+TasteVote = Literal["like", "dislike"]
 
 # field -> (label, lowest, highest)
 NUMBERS = {
@@ -50,6 +51,7 @@ class Profile:
     target_weekly_budget: Optional[float] = None
     flexibility_percent: int = 0
     people: Optional[int] = None
+    recipe_votes: dict[str, TasteVote] = field(default_factory=dict)
 
     def errors(self) -> List[str]:
         """Problems as sentences that say what to fix; empty when valid."""

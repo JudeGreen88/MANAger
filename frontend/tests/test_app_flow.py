@@ -3,6 +3,7 @@
 HTTP calls from the frontend are served in-process by FastAPI's test client;
 Neon Auth and the database are faked.
 """
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -30,9 +31,22 @@ def backend(monkeypatch):
         session.users = fake.users
         return session
 
+    def save(user_id, profile):
+        previous = db.get(user_id)
+        db[user_id] = replace(profile, recipe_votes=previous.recipe_votes if previous else {})
+        return db[user_id]
+
+    def save_vote(user_id, recipe_id, vote):
+        if user_id not in db:
+            return False
+        profile = db[user_id]
+        db[user_id] = replace(profile, recipe_votes={**profile.recipe_votes, recipe_id: vote})
+        return True
+
     monkeypatch.setattr(auth.requests, "Session", new_session)
     monkeypatch.setattr(profile_store, "load_profile", db.get)
-    monkeypatch.setattr(profile_store, "save_profile", db.__setitem__)
+    monkeypatch.setattr(profile_store, "save_profile", save)
+    monkeypatch.setattr(profile_store, "save_recipe_vote", save_vote)
     monkeypatch.setattr(profile_store, "delete_profile", db.pop)
     monkeypatch.setattr(requests, "request",
                         lambda method, url, json=None, headers=None, timeout=None:
@@ -86,6 +100,11 @@ def test_fill_save_edit_and_delete(backend):
     app.checkbox(key="q_kosher").check()
     click(app, "Save my profile")
     assert db["test-id"] == COMPLETE
+    assert app.session_state["taste_active"]
+    recipe_id = app.session_state["taste_round"]["deck"]["recipes"][0]["id"]
+    click(app, "I like it")
+    assert db["test-id"].recipe_votes == {recipe_id: "like"}
+    click(app, "See the weekly plan")
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)
     assert any("about 1980 kcal" in t.value for t in app.text)
     assert not app.exception and [h.value for h in app.header] == ["Your week", "Shopping and prices"]
@@ -94,6 +113,7 @@ def test_fill_save_edit_and_delete(backend):
     click(app, "Change my answers")
     assert app.number_input(key="q_age").value == 23
     click(app, "Save my profile")
+    assert db["test-id"].recipe_votes == {recipe_id: "like"}
     click(app, "Delete my profile")
     assert not db
 
@@ -103,6 +123,9 @@ def test_api_refuses_requests_without_a_session(backend, header):
     client = backend[0]
     for method, path in (("GET", "/profile"), ("GET", "/plan"), ("DELETE", "/profile")):
         assert client.request(method, path, headers={"Authorization": header}).status_code == 401
+    assert client.get("/recipe-tastes", headers={"Authorization": header}).status_code == 401
+    assert client.put("/recipe-tastes/chickpea_rice", json={"vote": "like"},
+                      headers={"Authorization": header}).status_code == 401
 
 
 def test_ended_session_returns_to_sign_in(backend):
@@ -165,3 +188,45 @@ def test_public_sample_has_only_fictional_prices(backend):
     assert sample["shopping"]["is_test_data"]
     assert len(sample["shopping"]["chains"]) == 3
     assert sample["shopping"]["saving_percent"] >= 0
+
+
+def test_sample_swipes_change_the_plan_without_saving_a_profile(backend):
+    _, db = backend
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"] = "taste-demo"
+    app.run()
+    initial = app.session_state["demo_taste_round"]["deck"]["recipes"][0]["id"]
+    click(app, "Not for me")
+    click(app, "See the weekly plan")
+    assert not app.exception and not db
+    plan = app.session_state["sample_plan"]
+    assert all(entry["recipe"]["id"] != initial
+               for day in plan["days"] for entry in day["meals"] if entry["recipe"])
+    assert plan["shopping"]["is_test_data"]
+
+
+def test_sample_skip_moves_to_next_recipe_without_a_vote(backend):
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"] = "taste-demo"
+    app.query_params["lang"] = "he"
+    app.run()
+    click(app, "דילוג על המתכון")
+    round_state = app.session_state["demo_taste_round"]
+    assert not app.exception
+    assert round_state["index"] == 1
+    assert round_state["votes"] == {}
+    click(app, "לא בשבילי")
+    round_state = app.session_state["demo_taste_round"]
+    assert round_state["index"] == 2
+    assert round_state["votes"] == {round_state["deck"]["recipes"][1]["id"]: "dislike"}
+
+
+def test_account_creation_reports_missing_configuration(backend, monkeypatch):
+    def unavailable(_):
+        raise RuntimeError("Missing configuration")
+
+    monkeypatch.setattr(auth, "require", unavailable)
+    app = create_account(start())
+    assert app.error[0].value == "Error: Account sign-in is not configured on this instance."
+    assert any(button.label == "Try recipe discovery without an account" for button in app.button)
+    assert not backend[1]

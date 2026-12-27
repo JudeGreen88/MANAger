@@ -48,6 +48,9 @@ ERRORS_HE = {
     "Too many attempts. Wait a minute and try again.": "בוצעו יותר מדי ניסיונות. יש להמתין דקה ולנסות שוב.",
     "Could not reach the database.": "מסד הנתונים אינו זמין כרגע.",
     "Complete your profile first.": "יש להשלים תחילה את הפרופיל.",
+    "Account sign-in is not configured on this instance.": "שירות פתיחת החשבונות וההתחברות אינו מוגדר בגרסה זו.",
+    "This recipe is not available for your profile.": "המתכון הזה אינו זמין עבור הפרופיל שלכם.",
+    "Some choices are not part of the sample recipes.": "חלק מהבחירות אינן כלולות במתכוני ההדגמה.",
 }
 
 

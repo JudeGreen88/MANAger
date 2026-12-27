@@ -6,6 +6,7 @@ from typing import Optional
 import streamlit as st
 
 import api_client as api
+from ui import taste_ui
 from ui.i18n import field_label, localized, option, tr, validation_error
 
 
@@ -33,6 +34,7 @@ def _many(label: str, name: str, options, saved: dict, label_option=option):
 
 
 def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
+    first_profile = not (saved and st.session_state.saved["summary"])
     saved = saved or {}
     numbers = options["numbers"]
     food_names = {food["id"]: localized(food) for food in options["foods"] if not food["pantry_staple"]}
@@ -99,6 +101,8 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
         return
     st.session_state.pop("plan", None)
     st.session_state.editing = False
+    if first_profile:
+        taste_ui.begin()
     st.rerun()
 
 
@@ -150,6 +154,7 @@ def summary(token: str, saved: dict, options: dict) -> None:
     if st.button(tr("Change my answers", "שינוי התשובות"), type="primary"):
         st.session_state.editing = True
         st.rerun()
+    st.button(tr("Discover recipes", "גילוי מתכונים"), on_click=taste_ui.begin)
     if st.button(tr("Delete my profile", "מחיקת הפרופיל")):
         try:
             api.call("DELETE", "/profile", token)
