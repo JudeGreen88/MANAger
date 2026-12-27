@@ -38,8 +38,7 @@ def weekly_plan_screen(plan: dict, token: str, open_shopping: Callable[[], None]
     st.header(tr("Your week", "התפריט השבועי שלך"))
     where_to_buy(plan["shopping"])
     st.button(to_shopping, type="primary", on_click=open_shopping, key="to-shopping-top")
-    st.warning(tr("Test data: recipes and nutrition values are examples.",
-                  "נתוני בדיקה: המתכונים והערכים התזונתיים הם להמחשה."))
+    _test_data_notice()
     st.caption(tr("Quantities are for one person. Weigh rice and pasta dry. Read product labels for allergens and kashrut.",
                   "הכמויות מיועדות לאדם אחד. יש לשקול אורז ופסטה לפני הבישול ולבדוק אלרגנים וכשרות על האריזה."))
     if plan["chosen_by_claude"]:
@@ -71,8 +70,14 @@ def weekly_plan_screen(plan: dict, token: str, open_shopping: Callable[[], None]
     st.button(to_shopping, type="primary", on_click=open_shopping, key="to-shopping-bottom")
 
 
+def _test_data_notice() -> None:
+    st.warning(tr("Test data: recipes and nutrition values are examples.",
+                  "נתוני בדיקה: המתכונים והערכים התזונתיים הם להמחשה."))
+
+
 def sample_week_screen(plan: dict) -> None:
     st.subheader(tr("Seven dinners for one", "שבע ארוחות ערב לאדם אחד"))
+    _test_data_notice()
     st.caption(tr(
         "Open any day for the ingredients and cooking steps.",
         "פתחו יום כדי לראות את המרכיבים ואת שלבי ההכנה.",

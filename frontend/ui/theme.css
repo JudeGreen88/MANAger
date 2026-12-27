@@ -89,6 +89,8 @@ html { color-scheme: light; }
 }
 [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
 [data-testid="stAppViewContainer"] :is(button, input, [role="combobox"]) { min-height: 44px; }
+/* An iPhone zooms the page in when a field with text under 16px is tapped, and leaves it cut off. */
+[data-testid="stAppViewContainer"] :is(input, textarea) { font-size: max(16px, 1rem); }
 [data-testid="stAppViewContainer"] summary { min-height: 44px; }
 [data-testid="stAppViewContainer"] [data-testid="stLinkButton"] a { min-height: 44px; }
 :is([data-testid="stCheckbox"], [data-testid="stRadio"] [role="radiogroup"]) label { min-height: 44px; align-items: center; }
