@@ -13,9 +13,16 @@ Neon Auth (`backend/manager/auth.py`, screens in `frontend/app.py`); users are i
 
 ## Data in Postgres
 
-Table `ingredients` is a copy of `backend/data/catalogue.csv` (18 rows, all test data). The CSV stays the
-source of truth and the app still reads it. Refresh the copy with
-`python -m scripts.load_catalogue_to_neon` (from `backend/`).
+Four tables are copies of files in `backend/data/`. The files stay the source of truth and the app still
+reads them. Refresh the copies after each change, including each price update, with
+`python -m scripts.load_catalogue_to_neon` (from `backend/`):
+
+| Table | File | Content |
+| --- | --- | --- |
+| `ingredients` | `catalogue.csv` | 56 rows, test data |
+| `recipes` | `recipes.json` | 58 rows, test data |
+| `products` | `product_map.csv` | the product of each chain for each ingredient |
+| `branch_prices` | `branch_prices.json` | real shelf prices, with branch and file date |
 
 Table `user_profiles` (`backend/manager/profile_store.py`) holds each user's questionnaire answers, including
 health and kashrut choices, so limit who can access the project. Create it on a new branch with

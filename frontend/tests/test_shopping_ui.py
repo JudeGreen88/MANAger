@@ -64,3 +64,11 @@ def test_every_catalogue_category_has_an_aisle():
     from ui.shopping_ui import AISLES, SAME_AISLE
     categories = {i.category for i in load_catalogue().values()}
     assert categories <= set(AISLES) | set(SAME_AISLE)
+
+
+def test_a_ticked_item_stays_ticked_when_the_chain_changes():
+    app = AppTest.from_function(show, args=([chain("A", "2026-01-20", False),
+                                             chain("B", "2026-01-19", False)],)).run()
+    app.checkbox[0].check().run()
+    app.radio(key="chain").set_value("B").run()
+    assert app.checkbox[0].value
