@@ -79,7 +79,7 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Kashrut | Recipe-level rule |
 | Savings baseline | Average of the three chains |
 | UI design | Stitch prototype in `design/` (reference only, mock data labelled "Test data"); app stays Streamlit |
-| Name and logo | Written "ManaGer" (was "MANAger"), 2026-12-27; wordmark with a fork as the first m, green `#16A34A` or white, files in `design/logo/`. File, folder, repository, Railway and Stitch project names keep the old spelling |
+| Name and logo | Written "ManaGer" (was "MANAger"), 2026-12-27; wordmark with a fork as the first m, the app green `#116546` or white, files in `design/logo/`. File, folder, repository, Railway and Stitch project names keep the old spelling |
 | Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own accounts; V1 core "people" only multiplies quantities |
 | Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own Auth0 accounts; V1 core "people" only multiplies quantities |
 | Database | Neon (serverless Postgres) for saved profiles (US1): table `profiles` keyed by Auth0 `sub`, profile as JSONB; `DATABASE_URL` only in `.streamlit/secrets.toml` or env, never committed; setup in `docs/neon_setup.md` |
