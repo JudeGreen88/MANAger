@@ -1,7 +1,7 @@
 # Accessibility check (completion criterion 8)
 
-**Criterion 8: not passed yet.** The screens were checked and fixed on 2026-12-27, but the statement, a
-run with a standard checker and a run with a real screen reader are still missing.
+**Criterion 8: not passed yet.** The screens were checked and fixed on 2026-12-27 and the statement is linked on every
+screen, but a run with a standard checker, a run with a real screen reader and a full keyboard run are still missing.
 Requirements: spec, "Accessibility (V1 core)".
 
 ## Checked on 2026-12-27
@@ -30,9 +30,11 @@ that an incomplete statement cannot be shown. They do not check the drawn screen
 - Form errors are listed together below the form, by field name, not next to each field.
 
 ## To do
-- [ ] Accessibility statement and its link on every screen. The regulation and `render_statement` ask for a
-      contact name, email and phone. On 2026-12-27 the team decided not to publish anyone's details, so the
-      page is on hold until there is another solution.
+- [x] Accessibility statement in Hebrew and English (`frontend/ui/statement_ui.py`), with a link on every screen. The
+      contact is the team and its shared mailbox, without names or a phone number (team decision, 2026-12-27). The
+      specification asks for a contact name and phone too; whether the mailbox is enough under the regulation is not
+      verified. **After every check, update the statement together with this file.**
+- [ ] Someone in the team reads the mailbox regularly and answers accessibility requests.
 - [ ] Automated check of every screen with a standard tool such as axe: no serious or critical finding.
 - [ ] Full flow with VoiceOver or TalkBack, and the full flow by keyboard only.
 - [ ] Legal and standard items: spec, "To verify".

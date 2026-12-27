@@ -92,6 +92,7 @@ html { color-scheme: light; }
 /* An iPhone zooms the page in when a field with text under 16px is tapped, and leaves it cut off. */
 [data-testid="stAppViewContainer"] :is(input, textarea) { font-size: max(16px, 1rem); }
 [data-testid="stAppViewContainer"] summary { min-height: 44px; }
+.st-key-footer { margin-block-start: 2rem; padding-block-start: .75rem; border-block-start: 1px solid var(--mana-border); }
 [data-testid="stAppViewContainer"] [data-testid="stLinkButton"] a { min-height: 44px; }
 :is([data-testid="stCheckbox"], [data-testid="stRadio"] [role="radiogroup"]) label { min-height: 44px; align-items: center; }
 /* Enlarged text wraps inside a button instead of being cut off. */
@@ -113,6 +114,9 @@ html { color-scheme: light; }
 [dir="rtl"] :is([data-testid="stElementContainer"], [data-testid="stMarkdown"], [data-testid="stHeading"]) {
   text-align: start;
 }
+/* Streamlit indents lists on the left only, which leaves the bullets outside a right-to-left page. */
+[dir="rtl"] [data-testid="stMarkdownContainer"] :is(ul, ol) { text-align: start; }
+[dir="rtl"] [data-testid="stMarkdownContainer"] li { margin-inline: 1.15em 0; padding-inline: .3em 0; text-align: start; }
 [dir="rtl"] .mana-hero h1 { letter-spacing: normal; }
 [dir="rtl"] :is(input[type="email"], input[autocomplete="email"], input[type="password"]) {
   direction: ltr;

@@ -2,7 +2,7 @@
 import streamlit as st
 
 import api_client as api
-from ui import plan_ui, profile_ui, public_ui, theme
+from ui import plan_ui, profile_ui, public_ui, statement_ui, theme
 from ui.i18n import api_error, language, tr
 from ui.shopping_ui import shopping_screen
 
@@ -113,7 +113,9 @@ def signed_in_screen(options: dict) -> None:
 
 
 def page_title() -> str:
-    if "user" in st.session_state:
+    if st.query_params.get("view") == statement_ui.VIEW:
+        name = statement_ui.title()
+    elif "user" in st.session_state:
         name = tr("Your meal planner", "תכנון הארוחות שלי")
     else:
         name = {"signin": tr("Sign in", "התחברות"), "signup": tr("Create account", "יצירת חשבון"),
@@ -127,7 +129,9 @@ theme.masthead()
 try:
     view = st.query_params.get("view", "home")
     signed_in = "user" in st.session_state
-    if signed_in or view in {"signin", "signup"}:
+    if view == statement_ui.VIEW:
+        statement_ui.screen()
+    elif signed_in or view in {"signin", "signup"}:
         if "options" not in st.session_state:
             st.session_state.options = api.call("GET", "/options")
         options = st.session_state.options
@@ -150,3 +154,5 @@ except api.SessionExpired as error:
     st.rerun()
 except api.ApiError as error:
     st.error(api_error(str(error)))
+if st.query_params.get("view") != statement_ui.VIEW:
+    statement_ui.link()
