@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1332" height="460" viewBox="-4 -56 333 115" role="img" aria-label="ManaGer">
+  <title>ManaGer</title>
+  <path fill="#FFFFFF" d="M0 50V20C0 6 9 0 17 -4C19.5 -6 19.5 -9 19.5 -12L17.5 -46a5.5 5.5 0 0 1 11 0L26.5 -12C26.5 -9 26.5 -6 29 -4C37 0 46 6 46 20V50a5 5 0 0 1 -10 0V22a4 4 0 0 0 -8 0V50a5 5 0 0 1 -10 0V22a4 4 0 0 0 -8 0V50a5 5 0 0 1 -10 0Z"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(58 0)" d="M30 18V50M30 34a15 16 0 1 1 -30 0a15 16 0 1 1 30 0"/>
+    <path transform="translate(105 0)" d="M0 50V18M0 33a15 15 0 0 1 30 0V50"/>
+    <path transform="translate(152 0)" d="M30 18V50M30 34a15 16 0 1 1 -30 0a15 16 0 1 1 30 0"/>
+    <path transform="translate(199 0)" d="M38 9A21 25 0 1 0 42 28H25"/>
+    <path transform="translate(258 0)" d="M1 34H30a15 16 0 1 0 -5 12"/>
+    <path transform="translate(305 0)" d="M0 50V18M0 32a14 14 0 0 1 15 -13"/>
+  </g>
+</svg>
