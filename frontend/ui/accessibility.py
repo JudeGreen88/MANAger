@@ -90,7 +90,8 @@ class AccessibilityStatement:
     inaccessible: Tuple[InaccessiblePart, ...] = ()
     contact_name: str = ""
     contact_email: str = ""
-    contact_phone: str = ""
+    contact_phone: str = ""  # optional: the team publishes no personal details
+    intro: str = ""
     last_checked: Optional[date] = None
     coordinator: str = ""  # only if one has to be appointed
 
@@ -98,7 +99,7 @@ class AccessibilityStatement:
         missing = []
         if not self.adjustments or not all(a.strip() for a in self.adjustments):
             missing.append("adjustments")
-        for name in ("how_to_use", "contact_name", "contact_email", "contact_phone"):
+        for name in ("how_to_use", "contact_name", "contact_email"):
             if not getattr(self, name).strip():
                 missing.append(name)
         if any(not p.what.strip() or not p.alternative.strip() for p in self.inaccessible):
@@ -108,26 +109,33 @@ class AccessibilityStatement:
         return missing
 
 
-def render_statement(s: AccessibilityStatement) -> str:
-    """Markdown for the statement. Refuses to render an incomplete one."""
+HEADINGS = {
+    False: ("What we did", "How to use the app", "What is not accessible yet", "Another way",
+            "Report a problem or ask for an adjustment", "Contact", "Email", "Phone", "Accessibility coordinator",
+            "Last checked"),
+    True: ("מה עשינו", "איך משתמשים באפליקציה", "מה עדיין לא נגיש", "דרך אחרת",
+           "דיווח על בעיה או בקשה להתאמה", "לפנייה", "דוא״ל", "טלפון", "רכז או רכזת נגישות", "הבדיקה האחרונה"),
+}
+
+
+def render_statement(s: AccessibilityStatement, hebrew: bool = False) -> str:
+    """Markdown for the statement, below the page title. Refuses to render an incomplete one."""
     missing = s.missing_fields()
     if missing:
         raise ValueError(f"accessibility statement is missing: {', '.join(missing)}")
-    lines = ["## Accessibility", "", "### What we did", ""]
-    lines += [f"- {a}" for a in s.adjustments]
-    lines += ["", "### How to use the accessible app", "", s.how_to_use]
+    did, use, gaps, other_way, report, contact, email, phone, coordinator, checked = HEADINGS[hebrew]
+    lines = [s.intro, ""] if s.intro.strip() else []
+    lines += [f"## {did}", ""] + [f"- {a}" for a in s.adjustments]
+    lines += ["", f"## {use}", "", s.how_to_use]
     if s.inaccessible:
-        lines += ["", "### Not yet accessible", ""]
-        lines += [f"- {p.what}. Another way: {p.alternative}" for p in s.inaccessible]
-    lines += [
-        "",
-        "### Report a problem or ask for an adjustment",
-        "",
-        f"- Name: {s.contact_name}",
-        f"- Email: {s.contact_email}",
-        f"- Phone: {s.contact_phone}",
-    ]
+        lines += ["", f"## {gaps}", ""]
+        lines += [f"- {p.what}. {other_way}: {p.alternative}" for p in s.inaccessible]
+    lines += ["", f"## {report}", "", f"- {contact}: {s.contact_name}",
+              f"- {email}: [{s.contact_email}](mailto:{s.contact_email})"]
+    if s.contact_phone.strip():
+        lines.append(f"- {phone}: {s.contact_phone}")
     if s.coordinator.strip():
-        lines.append(f"- Accessibility coordinator: {s.coordinator}")
-    lines += ["", f"Last checked: {s.last_checked.isoformat()}"]
+        lines.append(f"- {coordinator}: {s.coordinator}")
+    day = s.last_checked.strftime("%d/%m/%Y") if hebrew else s.last_checked.isoformat()
+    lines += ["", f"{checked}: {day}"]
     return "\n".join(lines)

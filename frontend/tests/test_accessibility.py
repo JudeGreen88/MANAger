@@ -72,7 +72,6 @@ def test_empty_statement_cannot_be_rendered():
         "how_to_use",
         "contact_name",
         "contact_email",
-        "contact_phone",
         "last_checked",
     }
     with pytest.raises(ValueError):
@@ -86,7 +85,6 @@ def test_empty_statement_cannot_be_rendered():
         {"how_to_use": ""},
         {"contact_name": " "},
         {"contact_email": ""},
-        {"contact_phone": ""},
         {"last_checked": None},
         {"inaccessible": (a11y.InaccessiblePart("Part", ""),)},
     ],
@@ -109,6 +107,7 @@ def test_complete_statement_shows_all_content():
     ):
         assert part in text
     assert "coordinator" not in text
+    assert "Phone" not in a11y.render_statement(replace(COMPLETE, contact_phone=""))
     assert "coordinator" in a11y.render_statement(
         replace(COMPLETE, coordinator="Test data coordinator")
     )
