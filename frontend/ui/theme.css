@@ -22,39 +22,12 @@ html { color-scheme: light; }
 .mana-brand {
   display: flex;
   align-items: center;
-  gap: .7rem;
   min-height: 44px;
-  color: var(--mana-deep);
-  font-size: 1.22rem;
-  font-weight: 780;
-  letter-spacing: -.03em;
 }
-.mana-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--mana-green);
-}
-.mana-mark::before {
-  content: "";
-  width: 17px;
-  height: 11px;
-  margin-top: 5px;
-  border: 2px solid white;
-  border-radius: 2px 2px 5px 5px;
-}
-.mana-mark::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  width: 9px;
-  height: 7px;
-  border: 2px solid white;
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
+.mana-brand img {
+  display: block;
+  width: auto;
+  height: 48px;
 }
 .mana-hero {
   position: relative;
@@ -118,7 +91,7 @@ html { color-scheme: light; }
   outline: 3px solid var(--mana-green);
   outline-offset: 2px;
 }
-[dir="rtl"] .mana-hero h1, [dir="rtl"] .mana-brand { letter-spacing: normal; }
+[dir="rtl"] .mana-hero h1 { letter-spacing: normal; }
 [dir="rtl"] :is(input[type="email"], input[autocomplete="email"], input[type="password"]) {
   direction: ltr;
   text-align: start;
