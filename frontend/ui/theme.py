@@ -34,6 +34,14 @@ def scroll_to_top() -> None:
     )
 
 
+def focus(key: str) -> None:
+    """Put the keyboard back on a button after the one that was pressed is gone."""
+    st.html(
+        f"<script>setTimeout(() => document.querySelector('.st-key-{key} button')?.focus(), 100);</script>",
+        unsafe_allow_javascript=True,
+    )
+
+
 def _set_language() -> None:
     st.query_params["lang"] = st.session_state.ui_language
 

@@ -112,7 +112,16 @@ def signed_in_screen(options: dict) -> None:
         profile_ui.summary(token, saved, options)
 
 
-st.set_page_config(page_title="ManaGer", page_icon=str(theme.FAVICON), layout="wide")
+def page_title() -> str:
+    if "user" in st.session_state:
+        name = tr("Your meal planner", "תכנון הארוחות שלי")
+    else:
+        name = {"signin": tr("Sign in", "התחברות"), "signup": tr("Create account", "יצירת חשבון"),
+                "demo": tr("A sample week", "שבוע לדוגמה")}.get(st.query_params.get("view"))
+    return f"{name} · ManaGer" if name else "ManaGer"
+
+
+st.set_page_config(page_title=page_title(), page_icon=str(theme.FAVICON), layout="wide")
 theme.apply()
 theme.masthead()
 try:
@@ -126,6 +135,8 @@ try:
             signed_in_screen(options)
             if st.session_state.pop("scroll_to_top", False):
                 theme.scroll_to_top()
+            if "focus" in st.session_state:
+                theme.focus(st.session_state.pop("focus"))
         else:
             sign_in_screen(options["min_password"], start_create=view == "signup")
     elif view == "demo":

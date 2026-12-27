@@ -93,7 +93,7 @@ def test_fill_save_edit_and_delete(backend):
     assert any("Neighbourhood: Rehavia" in t.value for t in app.text)
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)
     assert any("about 1980 kcal" in t.value for t in app.text)
-    assert not app.exception and [h.value for h in app.header] == ["Your week", "Shopping and prices"]
+    assert not app.exception and [h.value for h in app.header] == ["Your week", "Shopping and prices", "Your profile is saved"]
     assert "Test data" in app.warning[0].value
     assert {"Sunday", "Saturday"} <= {s.value for s in app.subheader}
     click(app, "Change my answers")
@@ -302,12 +302,16 @@ def test_swap_a_meal_on_the_screen_and_bring_it_back(backend, lang, swap, other,
         return [b.key for b in app.button if b.key and b.key.startswith("choose_Monday_dinner_")]
 
     click(app, swap)
+    app.button(key="swap_Monday_dinner").click().run()  # the same button closes the suggestions
+    assert not choices()
+    click(app, swap)
     first = choices()
     click(app, other)
     assert len(first) == 3 and not set(first) & set(choices())
     chosen = choices()[0]
     app.button(key=chosen).click().run()
     assert not app.exception
+    assert any("st-key-swap_Monday_dinner button" in e.proto.body for e in app.get("html"))  # keyboard focus
     assert db["test-id"].swaps == {"Monday:dinner": chosen.removeprefix("choose_Monday_dinner_")}
     assert any(note.value.startswith(saved) for note in app.success)
     click(app, swap)

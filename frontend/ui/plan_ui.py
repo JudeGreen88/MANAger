@@ -107,10 +107,16 @@ def _swap(day: str, entry: dict, token: str, column) -> None:
         if state.get("swap_done", {}).get("key") == key:
             st.success(state.swap_done["text"])
         current = state.get("swap")
-        if current is None or current["key"] != key:
-            if st.button(tr(f"Swap {named}", f"החלפת {named}"), key=f"swap_{key}"):
-                state.pop("swap_done", None)
-                _load_options(token, key, day, meal, 0)
+        is_open = current is not None and current["key"] == key
+        label = tr(f"Close the suggestions for {named}", f"סגירת ההצעות: {named}") if is_open else tr(
+            f"Swap {named}", f"החלפת {named}")
+        if st.button(label, key=f"swap_{key}"):  # stays in place, so the keyboard focus does too
+            state.pop("swap_done", None)
+            if is_open:
+                state.pop("swap", None)
+                st.rerun()
+            _load_options(token, key, day, meal, 0)
+        if not is_open:
             return
         with st.container(border=True, key="swap-panel"):
             st.markdown(f"**{tr(f'Choose another meal for {named}', f'בחירת מנה אחרת: {named}')}**")
@@ -130,9 +136,6 @@ def _swap(day: str, entry: dict, token: str, column) -> None:
             if entry["swapped"] and st.button(
                     tr("Bring back the original meal", "להחזיר את המנה המקורית"), key=f"restore_{key}"):
                 _save_swap(token, key, day, meal, None)
-            if st.button(tr("Keep the current meal", "להשאיר את המנה הנוכחית"), key=f"close_{key}"):
-                state.pop("swap", None)
-                st.rerun()
 
 
 def _option_facts(recipe: dict) -> str:
@@ -182,6 +185,7 @@ def _save_swap(token: str, key: str, day: str, meal: str, recipe_id: str | None)
                   for entry in planned["meals"] if entry["meal"] == meal)
     state.plan = plan
     state.pop("swap", None)
+    state.focus = f"swap_{key}"
     state.swap_done = {"key": key, "text": tr(
         f"Saved: {recipe['name']}. The shopping list and prices are updated.",
         f"נשמר: {localized(recipe)}. רשימת הקניות והמחירים עודכנו.")}
