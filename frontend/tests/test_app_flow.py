@@ -192,6 +192,43 @@ def test_public_sample_uses_the_dated_branch_prices(backend):
     assert sample["shopping"]["saving_percent"] >= 0
 
 
+def statement_link(app):
+    return [e.proto for e in app.get("link_button") if "view=accessibility" in e.proto.url]
+
+
+def test_every_screen_links_to_the_accessibility_statement(backend):
+    for view in ("home", "demo", "signin", "signup"):
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.query_params["view"] = view
+        assert len(statement_link(app.run())) == 1, view
+    app = create_account(start())
+    assert len(statement_link(app)) == 1  # the questionnaire
+    backend[1]["test-id"] = COMPLETE
+    del app.session_state["saved"]
+    app.run()
+    assert app.tabs and len(statement_link(app)) == 1  # the plan, shopping list and profile
+    assert not app.exception
+
+
+@pytest.mark.parametrize("lang,title,checked", [
+    ("en", "Accessibility statement", "Last checked: 2026-12-27"),
+    ("he", "הצהרת נגישות", "הבדיקה האחרונה: 27/12/2026"),
+])
+def test_accessibility_statement_opens_without_the_backend(monkeypatch, lang, title, checked):
+    def down(*args, **kwargs):
+        raise requests.ConnectionError
+    monkeypatch.setattr(requests, "request", down)
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "accessibility", lang
+    app.run()
+    assert not app.exception and not app.error
+    assert app.title[0].value == title
+    text = app.markdown[0].value
+    assert checked in text and "mailto:team6aipro@gmail.com" in text
+    assert "Phone" not in text and "טלפון:" not in text
+    assert not statement_link(app)
+
+
 @pytest.mark.parametrize("lang,button,shopping_tab", [
     ("en", "Open the shopping list and prices", "Shopping"),
     ("he", "לרשימת הקניות ולמחירים", "קניות"),
