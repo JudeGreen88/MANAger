@@ -220,10 +220,12 @@ def put_profile(body: ProfileIn, session: tuple = Depends(signed_in)) -> dict:
     if errors:
         raise HTTPException(422, {"errors": errors})
     saved = _load(session[1])
-    if saved is not None and replace(saved, swaps={}, claude_week={}) == profile:
-        profile = saved  # nothing changed, so the week and the swapped meals stay
+    if saved is not None:
+        profile = replace(profile, last_week=saved.last_week)
+        if replace(saved, swaps={}, claude_week={}, brought_back=()) == profile:
+            profile = saved  # nothing changed, so the week and the swapped meals stay
     if not profile.claude_week and not profile.swaps:
-        profile = replace(profile, claude_week=_claude_week(profile))
+        profile = _choose_week(profile)
     _save(session[1], profile)
     return _profile_response(profile)
 
@@ -241,6 +243,17 @@ def delete_profile(session: tuple = Depends(signed_in)) -> dict:
 def get_plan(session: tuple = Depends(signed_in)) -> dict:
     """The week, the shopping list and the chain ranking, all calculated here."""
     return _build_plan(_complete_profile(session[1]))
+
+
+@app.post("/plan/next")
+def next_week(session: tuple = Depends(signed_in)) -> dict:
+    """A new week from the same answers that avoids the recipes of the current one."""
+    profile = _complete_profile(session[1])
+    _, week = _weeks(profile, load_catalogue())
+    eaten = tuple(sorted({recipe.id for day in week for recipe in day.values() if recipe}))
+    profile = _choose_week(replace(profile, last_week=eaten, swaps={}))
+    _save(session[1], profile)
+    return _build_plan(profile)
 
 
 @app.get("/plan/swap")
@@ -295,10 +308,33 @@ def _weeks(profile: p.Profile, catalogue: dict) -> tuple:
     return planned, apply_swaps(planned, recipes, catalogue, profile)
 
 
+def _choose_week(profile: p.Profile) -> p.Profile:
+    """The profile with a new week: Claude's or the code's, with as few of last week's recipes as possible.
+
+    If that week is over the budget ceiling, last week's recipes return one by one, the one that saves
+    most first, until the code's week fits (rule 7). If no week fits, the varied one stays and the app says so.
+    """
+    catalogue = load_catalogue()
+
+    def cost(candidate: p.Profile) -> float:
+        return min(_basket(_weeks(candidate, catalogue)[1], candidate, catalogue).totals.values())
+
+    profile = replace(profile, claude_week={}, brought_back=())
+    varied = replace(profile, claude_week=_claude_week(profile))
+    if cost(varied) <= profile.budget_ceiling():
+        return varied
+    while profile.avoided():
+        profile = min((replace(profile, brought_back=(*profile.brought_back, recipe_id))
+                       for recipe_id in sorted(profile.avoided())), key=cost)
+        if cost(profile) <= profile.budget_ceiling():
+            return profile
+    return varied
+
+
 def _claude_week(profile: p.Profile) -> dict:
     """The meals Claude chose that pass every rule, or {} to let the code choose.
 
-    Asked only when answers are saved, so a week never changes by itself. A week that breaks
+    Asked only when answers are saved or the user asks for the next week, so a week never changes by itself. A week that breaks
     the budget ceiling is refused if the code's own week costs less (rule 7).
     """
     catalogue = load_catalogue()
@@ -388,11 +424,13 @@ def _build_plan(profile: p.Profile) -> dict:
             servings.append(quantities)
             card = _recipe_card(recipe, quantities, catalogue)
             kcal, protein = kcal + card["kcal"], protein + card["protein"]
-            meals.append({"meal": meal, "recipe": card, "swapped": recipe != original[meal]})
+            meals.append({"meal": meal, "recipe": card, "swapped": recipe != original[meal],
+                          "in_last_week": recipe.id in profile.last_week})
         days.append({"day": day_name, "meals": meals, "kcal": kcal, "protein": protein})
     return {
         "targets": targets._asdict(),
         "chosen_by_claude": bool(profile.claude_week),
+        "brought_back_for_budget": bool(profile.brought_back),
         "days": days,
         "shopping": _shopping(servings, profile, catalogue),
     }

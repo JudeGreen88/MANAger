@@ -8,6 +8,7 @@ import requests
 
 DEFAULT_URL = "http://localhost:8000"  # set BACKEND_URL for a deployed app
 TIMEOUT = 60  # seconds; a suspended database takes a moment to wake
+PLANNING_TIMEOUT = 90  # the same, and Claude gets two attempts of 20 seconds
 UNAVAILABLE = "The service is not available. Try again."
 
 

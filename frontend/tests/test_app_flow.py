@@ -458,3 +458,90 @@ def test_the_plan_says_when_claude_chose_it(backend, lang, text, by_claude):
     app = create_account(app.run())
     assert not app.exception and app.caption
     assert any(text in c.value for c in app.caption) == by_claude
+
+
+def recipes_of(plan):
+    return {entry["recipe"]["id"] for day in plan["days"] for entry in day["meals"] if entry["recipe"]}
+
+
+def test_next_week_is_new_saved_and_kept_when_an_answer_changes(backend, monkeypatch):
+    call, db = saved_account(backend, allergens=(), kashrut="not_a_factor", diet="none", disliked=())
+    answers = db["test-id"].to_dict()
+    choice = call("GET", "/plan/swap?day=Monday&meal=dinner").json()["options"][0]["id"]
+    first = call("PUT", "/plan/swap", {"day": "Monday", "meal": "dinner", "recipe_id": choice}).json()
+    asked = answer_with(monkeypatch, {})
+    second = call("POST", "/plan/next").json()
+    assert len(asked) == 1 and choice in recipes_of(first)
+    assert not recipes_of(first) & recipes_of(second)
+    assert call("GET", "/plan").json() == second
+    assert db["test-id"].swaps == {} and set(db["test-id"].last_week) == recipes_of(first)
+
+    third = call("POST", "/plan/next").json()  # only one week back is remembered
+    assert not recipes_of(second) & recipes_of(third)
+    assert set(db["test-id"].last_week) == recipes_of(second)
+
+    call("PUT", "/profile", {**answers, "target_weekly_budget": 300, "last_week": ["unicorn"]})
+    assert set(db["test-id"].last_week) == recipes_of(second)
+
+
+def test_next_week_stays_within_the_budget_when_a_week_that_fits_exists(backend):
+    call, db = saved_account(backend, meals=("breakfast", "lunch", "dinner"), diet="vegetarian",
+                             allergens=("gluten",), disliked=(), liked=(), people=1)
+    first = call("GET", "/plan").json()
+    lowest = lambda plan: plan["shopping"]["chains"][0]["total"]
+    again = lambda plan: sum(e["in_last_week"] for d in plan["days"] for e in d["meals"])
+    db["test-id"] = replace(db["test-id"], target_weekly_budget=5000)
+    varied = call("POST", "/plan/next").json()
+    assert lowest(varied) > lowest(first) and not varied["brought_back_for_budget"]
+
+    ceiling = round((lowest(varied) + lowest(first)) / 2)
+    db["test-id"] = replace(db["test-id"], target_weekly_budget=ceiling, flexibility_percent=0, last_week=())
+    fitting = call("POST", "/plan/next").json()
+    assert lowest(fitting) <= ceiling and not fitting["shopping"]["over_budget"]
+    assert fitting["brought_back_for_budget"] and again(varied) <= again(fitting) < 21
+    assert call("GET", "/plan").json() == fitting
+
+    db["test-id"] = replace(db["test-id"], target_weekly_budget=30, last_week=())  # nothing fits
+    impossible = call("POST", "/plan/next").json()
+    assert impossible["shopping"]["over_budget"] and not impossible["brought_back_for_budget"]
+
+
+def test_next_week_needs_a_session_and_a_profile(backend):
+    call, db = saved_account(backend)
+    assert backend[0].post("/plan/next").status_code == 401
+    db.clear()
+    assert call("POST", "/plan/next").status_code == 409
+
+
+@pytest.mark.parametrize("lang,plan_next,keep,build,ready", [
+    ("en", "Plan next week", "Keep this week", "Build next week", "Your next week is ready"),
+    ("he", "תפריט לשבוע הבא", "להישאר עם התפריט הזה", "לבנות את התפריט החדש", "התפריט לשבוע הבא מוכן"),
+])
+def test_next_week_on_the_screen_asks_first(backend, lang, plan_next, keep, build, ready):
+    db = backend[1]
+    db["test-id"] = COMPLETE
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "signin", lang
+    create_account(app.run())
+    before = app.session_state["plan"]
+    for box in app.checkbox:
+        box.check()
+    app.run()
+    click(app, plan_next)
+    click(app, keep)
+    assert app.session_state["plan"] == before and all(box.value for box in app.checkbox)
+    assert not db["test-id"].last_week and build not in [b.label for b in app.button]
+    click(app, plan_next)
+    click(app, build)
+    assert not app.exception and any(note.value.startswith(ready) for note in app.success)
+    assert recipes_of(app.session_state["plan"]) != recipes_of(before)
+    assert app.checkbox and not any(box.value for box in app.checkbox)
+    assert any("st-key-next-week button" in e.proto.body for e in app.get("html"))  # keyboard focus
+    assert build not in [b.label for b in app.button]
+
+
+def test_the_plan_says_how_many_meals_come_back(backend):
+    everything = tuple(r.id for r in load_recipes(load_catalogue()))
+    backend[1]["test-id"] = replace(COMPLETE, last_week=everything)
+    app = create_account(start())
+    assert any("were also in last week" in note.value for note in app.info)

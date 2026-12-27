@@ -5,7 +5,7 @@ Calorie and protein targets are in manager/targets.py.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, FrozenSet, List, Optional, Tuple
 
 from manager.catalogue import ALLERGENS
 from manager.filters import Restrictions
@@ -55,6 +55,8 @@ class Profile:
     neighbourhood: Optional[str] = None  # an id from locations.neighbourhoods(); nothing more exact is kept
     swaps: Dict[str, str] = field(default_factory=dict)  # planner.slot(day, meal) -> recipe id (US8)
     claude_week: Dict[str, str] = field(default_factory=dict)  # the same, for the meals Claude chose; empty: code chose
+    last_week: Tuple[str, ...] = ()  # recipe ids of the week before this one, so the plan can avoid them
+    brought_back: Tuple[str, ...] = ()  # the ones of last_week that may return, to keep the week within the budget
 
     def errors(self) -> List[str]:
         """Problems as sentences that say what to fix; empty when valid."""
@@ -88,6 +90,10 @@ class Profile:
     def budget_ceiling(self) -> float:
         """Target plus the chosen flexibility (rule 7), in shekels."""
         return round(self.target_weekly_budget * (100 + self.flexibility_percent) / 100, 2)
+
+    def avoided(self) -> FrozenSet[str]:
+        """Recipes of last week that are planned again only when there are not enough others."""
+        return frozenset(self.last_week) - frozenset(self.brought_back)
 
     def restrictions(self) -> Restrictions:
         return Restrictions(

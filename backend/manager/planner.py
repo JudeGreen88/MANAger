@@ -47,9 +47,11 @@ def weekly_plan(recipes: List[Recipe], catalogue: Dict[str, Ingredient], profile
 
     To keep the basket small, prefers recipes that need few ingredients not already
     in the week's list; a liked ingredient makes up for LIKED_WEIGHT new ones. A recipe is used a
-    third time only when every other option has been used twice.
+    third time only when every other option has been used twice. Recipes of last week
+    (profile.avoided) come after all others that have not been used twice.
     """
     allowed = allowed_recipes(recipes, catalogue, profile)
+    avoided = profile.avoided()
     used: Counter = Counter()
     buying: set = set()
 
@@ -58,8 +60,8 @@ def weekly_plan(recipes: List[Recipe], catalogue: Dict[str, Ingredient], profile
         day: Dict[str, Optional[Recipe]] = {}
         today: set = set()
 
-        def repeats(recipe: Recipe) -> Tuple[bool, int]:
-            return recipe.id in today, used[recipe.id] // MAX_REPEATS
+        def repeats(recipe: Recipe) -> Tuple[bool, int, bool]:
+            return recipe.id in today, used[recipe.id] // MAX_REPEATS, recipe.id in avoided
 
         for meal in (m for m in MEALS if m in profile.meals):
             options = [r for r in allowed if meal in r.meals]
@@ -104,7 +106,9 @@ def swap_options(week: Week, recipes: List[Recipe], catalogue: Dict[str, Ingredi
               if r and (i, m) != (index, meal)]
     used = Counter(r.id for r in others)
     buying = {i for r in others for i in r.ingredients}
+    avoided = profile.avoided()
     options = [r for r in allowed_recipes(recipes, catalogue, profile)
                if meal in r.meals and r.id not in today]
     return sorted(options, key=lambda r: (
-        used[r.id] // MAX_REPEATS, _score(r, buying, catalogue, profile), used[r.id], r.id))
+        used[r.id] // MAX_REPEATS, r.id in avoided, _score(r, buying, catalogue, profile),
+        used[r.id], r.id))

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 from typing import Dict, List, Mapping, NamedTuple, Optional
 
@@ -82,10 +83,19 @@ NO_ANSWER = Answer({})
 
 def request_text(recipes: List[Recipe], catalogue: Dict[str, Ingredient], profile: Profile,
                  costs: Mapping[str, Optional[float]]) -> str:
-    """Everything Claude is told about this user."""
+    """Everything Claude is told about this user.
+
+    Last week's recipes are left out of a meal that has enough others, so Claude is not told about
+    them; where there are too few, the planner decides which of them come back.
+    """
+    allowed = allowed_recipes(recipes, catalogue, profile)
+    avoided = profile.avoided()
+    others = {m: sum(m in r.meals and r.id not in avoided for r in allowed) for m in MEALS}
+    enough = {m for m in MEALS if others[m] >= math.ceil(len(DAYS) / MAX_REPEATS)}
     listed = []
-    for recipe in allowed_recipes(recipes, catalogue, profile):
-        meals = [m for m in recipe.meals if m in profile.meals]
+    for recipe in allowed:
+        meals = [m for m in recipe.meals if m in profile.meals
+                 and not (recipe.id in avoided and m in enough)]
         if not meals:
             continue
         facts = nutrition(recipe.ingredients, catalogue)
