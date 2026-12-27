@@ -2,12 +2,12 @@
 import streamlit as st
 
 import api_client as api
-from ui import plan_ui, profile_ui, theme
-from ui.i18n import api_error, tr
+from ui import plan_ui, profile_ui, public_ui, theme
+from ui.i18n import api_error, language, tr
 from ui.shopping_ui import shopping_screen
 
 
-def sign_in_screen(min_password: int) -> None:
+def sign_in_screen(min_password: int, *, start_create: bool = False) -> None:
     with st.container(key="signin-layout"):
         pitch, account = st.columns([1.35, 1], gap="medium", vertical_alignment="center")
         with pitch:
@@ -26,7 +26,7 @@ def sign_in_screen(min_password: int) -> None:
             choice = st.radio(
                 tr("Account", "חשבון"), ["Sign in", "Create account"], horizontal=True,
                 format_func=lambda value: sign_up if value == "Create account" else sign_in,
-                label_visibility="collapsed", key="account_mode",
+                index=int(start_create), label_visibility="collapsed", key="account_mode",
             )
             creating = choice == "Create account"
             with st.form("create" if creating else "signin"):
@@ -39,6 +39,8 @@ def sign_in_screen(min_password: int) -> None:
                     help=tr(f"At least {min_password} characters.", f"לפחות {min_password} תווים.") if creating else None,
                 )
                 submitted = st.form_submit_button(sign_up if creating else sign_in, type="primary")
+            st.button(tr("Back to home", "חזרה לעמוד הבית"),
+                      on_click=public_ui.open_view, args=("home",))
             if not submitted:
                 return
             body = {"email": email, "password": password}
@@ -70,6 +72,7 @@ def signed_in_screen(options: dict) -> None:
                 st.error(api_error(str(error)))
                 return
             st.session_state.clear()
+            public_ui.open_view("signin")
             st.rerun()
     if "saved" not in st.session_state:
         try:
@@ -84,17 +87,22 @@ def signed_in_screen(options: dict) -> None:
     if saved["summary"] is None or st.session_state.get("editing"):
         profile_ui.questionnaire(token, saved["profile"], options)
         return
+    shopping_label = tr("Shopping", "קניות")
+    tabs_key = f"main_tabs_{language()}"  # the labels, and so the saved choice, depend on the language
 
-    week_tab, shopping_tab, profile_tab = st.tabs([
-        tr("Weekly plan", "תפריט שבועי"),
-        tr("Shopping", "קניות"),
-        tr("Profile", "פרופיל"),
-    ])
+    def open_shopping() -> None:
+        st.session_state[tabs_key] = shopping_label
+        st.session_state.scroll_to_top = True
+
+    week_tab, shopping_tab, profile_tab = st.tabs(
+        [tr("Weekly plan", "תפריט שבועי"), shopping_label, tr("Profile", "פרופיל")],
+        key=tabs_key, on_change="rerun",
+    )
     plan = None
     with week_tab:
         plan = plan_ui.load_plan(token)
         if plan is not None:
-            plan_ui.weekly_plan_screen(plan)
+            plan_ui.weekly_plan_screen(plan, open_shopping)
     with shopping_tab:
         if plan is not None:
             shopping_screen(plan["shopping"])
@@ -108,15 +116,26 @@ st.set_page_config(page_title="ManaGer", page_icon=str(theme.FAVICON), layout="w
 theme.apply()
 theme.masthead()
 try:
-    if "options" not in st.session_state:
-        st.session_state.options = api.call("GET", "/options")
-    if "user" in st.session_state:
-        signed_in_screen(st.session_state.options)
+    view = st.query_params.get("view", "home")
+    signed_in = "user" in st.session_state
+    if signed_in or view in {"signin", "signup"}:
+        if "options" not in st.session_state:
+            st.session_state.options = api.call("GET", "/options")
+        options = st.session_state.options
+        if signed_in:
+            signed_in_screen(options)
+            if st.session_state.pop("scroll_to_top", False):
+                theme.scroll_to_top()
+        else:
+            sign_in_screen(options["min_password"], start_create=view == "signup")
+    elif view == "demo":
+        public_ui.demo()
     else:
-        sign_in_screen(st.session_state.options["min_password"])
+        public_ui.home()
 except api.SessionExpired as error:
     st.session_state.clear()
     st.session_state.notice = str(error)
+    public_ui.open_view("signin")
     st.rerun()
 except api.ApiError as error:
     st.error(api_error(str(error)))

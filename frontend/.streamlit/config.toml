@@ -6,3 +6,9 @@ primaryColor = "#137C3B"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#EAF5EE"
 textColor = "#182F26"
+
+[server]
+enableStaticServing = true  # recipe photos in static/recipes
+
+[client]
+toolbarMode = "minimal"

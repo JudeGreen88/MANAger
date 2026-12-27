@@ -103,6 +103,7 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
         return
     st.session_state.pop("plan", None)
     st.session_state.editing = False
+    st.session_state.scroll_to_top = True
     st.rerun()
 
 

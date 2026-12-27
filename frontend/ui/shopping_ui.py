@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
+from html import escape
 
 import streamlit as st
 
@@ -27,7 +28,7 @@ AISLES = {
 SAME_AISLE = {"fruit": "vegetables"}
 
 
-def _day(chain: dict) -> str:
+def file_day(chain: dict) -> str:
     return f"{date.fromisoformat(chain['file_date']):%d/%m/%Y}"
 
 
@@ -48,22 +49,72 @@ def item_label(item: dict, chain: str, chain_name: str) -> str:
 
 
 def shopping_screen(shopping: dict) -> None:
-    items = shopping["items"]
     st.header(tr("Shopping and prices", "קניות והשוואת מחירים"))
-    if not items:
+    if not shopping["items"]:
         st.write(tr("There is nothing to buy: no recipe fits your answers yet.",
                     "רשימת הקניות ריקה כי עדיין לא נמצאו מתכונים שמתאימים להעדפות שלך."))
         return
+    compare_screen(shopping)
+    checklist_screen(shopping)
 
+
+def chain_name(chain: dict) -> str:
+    return tr(chain["name"], CHAINS_HE.get(chain["id"], chain["name"]))
+
+
+def _has_prices(shopping: dict) -> bool:
+    return len(shopping["unknown"]) < len(shopping["items"])
+
+
+def _chain_ranking(shopping: dict) -> None:
+    best = tr("Lowest known subtotal", "הסכום החלקי הנמוך ביותר") if shopping["unknown"] else tr(
+        "Lowest checkout total", "המחיר הנמוך ביותר בקופה"
+    )
+    rows = []
+    for rank, chain in enumerate(shopping["chains"]):
+        badge = f'<small class="mana-rank-label">{escape(best)}</small>' if rank == 0 else ""
+        branch = tr(f"{localized(chain, 'branch')}. Price file: {file_day(chain)}",
+                    f"{localized(chain, 'branch')}. קובץ מחירים: {file_day(chain)}")
+        rows.append(
+            f'<li class="mana-rank-row{" mana-rank-best" if rank == 0 else ""}">'
+            f'<div><strong>{escape(chain_name(chain))}</strong>{badge}'
+            f'<small class="mana-rank-branch">{escape(branch)}</small></div>'
+            f'<bdi class="mana-rank-price" dir="ltr">{escape(price(chain["total"]))}</bdi></li>'
+        )
+    st.html(f'<ol class="mana-rank-list">{"".join(rows)}</ol>')
+
+
+def _budget_message(shopping: dict) -> None:
+    ceiling = price(shopping["budget_ceiling"])
+    total = price(shopping["chains"][0]["total"])
+    if shopping["over_budget"]:
+        st.error(tr(f"The cheapest basket is {total} and your budget ceiling is {ceiling}. Raise the budget or plan fewer meals.",
+                    f"הסל הזול ביותר עולה {total} ותקרת התקציב שלך היא {ceiling}. אפשר להגדיל את התקציב או לתכנן פחות ארוחות."))
+    elif shopping["unknown"]:
+        st.info(tr(f"The known subtotal fits the {ceiling} budget ceiling. Some prices are missing.",
+                   f"סכום המחירים הידועים נמצא מתחת לתקרה של {ceiling}. חלק מהמחירים חסרים."))
+    else:
+        st.success(tr(f"Within your budget ceiling of {ceiling}.", f"הסל נמצא מתחת לתקרת התקציב שלך, {ceiling}."))
+
+
+def where_to_buy(shopping: dict) -> None:
+    """Short answer for the weekly plan; the details are in the shopping tab."""
+    if not shopping["items"] or not _has_prices(shopping):
+        return
+    st.subheader(tr("Where to buy this week", "איפה לקנות השבוע"))
+    _chain_ranking(shopping)
+    _budget_message(shopping)
+
+
+def compare_screen(shopping: dict, *, demo: bool = False) -> None:
     chains = shopping["chains"]
-    names = {chain["id"]: tr(chain["name"], CHAINS_HE.get(chain["id"], chain["name"])) for chain in chains}
     st.info(tr(
         "Shelf prices from the price file each chain publishes for one branch, without promotions. "
         "For now everyone sees the Talpiot branches, not the branch nearest to you. The price at the till may differ.",
         "מחירי מדף מתוך קובץ המחירים שכל רשת מפרסמת לסניף אחד, ללא מבצעים. "
         "בשלב זה מוצגים לכולם סניפי תלפיות ולא הסניף הקרוב אליך. המחיר בקופה עשוי להיות שונה.",
     ))
-    old = ", ".join(f"{names[chain['id']]} ({_day(chain)})" for chain in chains if chain["stale"])
+    old = ", ".join(f"{chain_name(chain)} ({file_day(chain)})" for chain in chains if chain["stale"])
     if old:
         st.warning(tr(f"These prices are more than 7 days old: {old}. No newer price file was loaded.",
                       f"המחירים האלה בני יותר משבעה ימים: {old}. לא נטען קובץ מחירים חדש יותר."))
@@ -75,32 +126,34 @@ def shopping_screen(shopping: dict) -> None:
                    f"מוצרים ללא מחיר שאינם נכללים בסכומים: {hebrew}."))
 
     st.subheader(tr("Compare the same basket", "השוואת אותו סל"))
-    for rank, (column, chain) in enumerate(zip(st.columns(len(chains)), chains)):
-        column.metric(
-            names[chain["id"]], price(chain["total"]),
-            help=tr("Lowest known total", "הסכום הידוע הנמוך ביותר") if rank == 0 else None,
-        )
-        column.caption(tr(f"{localized(chain, 'branch')}. Price file: {_day(chain)}",
-                          f"{localized(chain, 'branch')}. קובץ מחירים: {_day(chain)}"))
+    if not _has_prices(shopping):
+        st.info(tr("There are no prices to compare for this basket.", "אין מחירים להשוואה עבור הסל הזה."))
+        return
+    _chain_ranking(shopping)
     cheapest = chains[0]
+    name = chain_name(cheapest)
     st.caption(tr(
-        f"{names[cheapest['id']]} has the lowest known total, {price(shopping['saving'])} below the chain average.",
-        f"הסכום הידוע הנמוך ביותר הוא של {names[cheapest['id']]}, חיסכון של {price(shopping['saving'])} לעומת ממוצע הרשתות.",
+        f"{name} has the lowest known total, {price(shopping['saving'])} below the chain average.",
+        f"הסכום הידוע הנמוך ביותר הוא של {name}, חיסכון של {price(shopping['saving'])} לעומת ממוצע הרשתות.",
     ))
-    ceiling = price(shopping["budget_ceiling"])
-    total = price(cheapest["total"])
-    if shopping["over_budget"]:
-        st.error(tr(f"The cheapest basket is {total} and your budget ceiling is {ceiling}. Raise the budget or plan fewer meals.",
-                    f"הסל הזול ביותר עולה {total} ותקרת התקציב שלך היא {ceiling}. אפשר להגדיל את התקציב או לתכנן פחות ארוחות."))
-    elif unknown:
-        st.info(tr(f"The known subtotal fits the {ceiling} budget ceiling. Some prices are missing.",
-                   f"סכום המחירים הידועים נמצא מתחת לתקרה של {ceiling}. חלק מהמחירים חסרים."))
-    else:
-        st.success(tr(f"Within your budget ceiling of {ceiling}.", f"הסל נמצא מתחת לתקרת התקציב שלך, {ceiling}."))
+    if not demo:
+        _budget_message(shopping)
 
+
+def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
+    items = shopping["items"]
     st.subheader(tr("Shopping list", "רשימת קניות"))
+    if not items:
+        st.write(tr("There are no items to buy.", "אין מוצרים לקנייה."))
+        return
+    names = {chain["id"]: chain_name(chain) for chain in shopping["chains"]}
     chain = st.radio(tr("Show packages and prices for", "הצגת אריזות ומחירים לפי רשת"), list(names),
-                     format_func=names.__getitem__, horizontal=True, key="chain")
+                     format_func=names.__getitem__, horizontal=True, key=f"{key_prefix}chain")
+    selected = next(entry for entry in shopping["chains"] if entry["id"] == chain)
+    summary_label = tr("Known subtotal", "סכום חלקי ידוע") if shopping["unknown"] else tr(
+        "Checkout total", "סך הכול בקופה"
+    )
+    st.caption(f"{summary_label} · {price(selected['total'])}")
     progress = st.empty()
     grouped = defaultdict(list)
     for item in items:
@@ -113,7 +166,7 @@ def shopping_screen(shopping: dict) -> None:
         with st.container(border=True):
             st.markdown(f"**{tr(*labels)}**")
             for item in grouped[category]:
-                checked += st.checkbox(item_label(item, chain, names[chain]), key=f"buy_{item['id']}")
+                checked += st.checkbox(item_label(item, chain, names[chain]), key=f"{key_prefix}buy_{item['id']}")
     progress.progress(checked / len(items), text=tr(
         f"{checked} of {len(items)} items checked", f"סומנו {checked} מתוך {len(items)} מוצרים",
     ))
