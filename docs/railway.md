@@ -31,4 +31,15 @@ Variables to set in each environment (values are never committed):
 | frontend | `BACKEND_URL` | `http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000` |
 
 Give only the frontend a public domain. The backend stays on the private network.
-The team has not decided whether `dev` and `production` use separate Neon branches.
+
+## Production
+Address: https://frontend-production-35b3997b.up.railway.app (set up on 2026-12-27; it works once `dev` is merged into
+`main`). Decisions of 2026-12-27:
+
+- `dev` and `production` share one Neon database, so accounts work on both sites. A mistake on `dev` can therefore
+  damage the data of real users: try schema changes and scripts that write to the database on a new Neon branch first.
+- Both use the same `ANTHROPIC_API_KEY`. If it expires or is deleted, the code chooses the meals on both sites.
+- Each frontend address must be in Neon Auth's trusted domains (`neon neon-auth domain list`), or sign-in fails.
+
+Before a presentation: prices must be at most 7 days old (`python -m scripts.update_branch_prices`, then merge), and
+the Railway trial must still have credit.

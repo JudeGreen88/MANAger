@@ -22,7 +22,7 @@ fit can hint at a diet, but it is not linked to a person. The questionnaire tell
 
 ## Turn it on
 1. In the [Claude Console](https://platform.claude.com), add a small prepaid credit, leave automatic reload off, and
-   create an API key. Sign-up to the app is open, so the prepaid amount is what limits the cost.
+   create an API key with **Scope** set to one workspace (Default); a key for the whole organization is refused. Sign-up to the app is open, so the prepaid amount is what limits the cost.
 2. In Railway, open environment `dev`, service `backend`, **Variables**, and add `ANTHROPIC_API_KEY`. Never put the
    key in a file of this repository, a message or a screenshot.
 3. Save the questionnaire in the app. The weekly plan says when Claude suggested the meals. The backend log has one
@@ -32,8 +32,8 @@ To turn it off, delete the variable. Weeks that were already chosen stay.
 
 ## Cost
 `claude-haiku-5-5` costs $0.10 per million input tokens and $0.50 per million output tokens (checked 2026-12-27).
-A full week should need about 5,000 input and 1,000 to 2,000 output tokens, so about $0.001 to $0.002. This is an
-estimate, not a measurement. To measure cost, speed, the share of choices that pass the rules, and the price of the
+The first real week (21 meals, 2026-12-27) used 7,559 input and 3,103 output tokens: $0.0023. That is one measurement,
+not an average. To measure cost, speed, the share of choices that pass the rules, and the price of the
 basket compared with the code's own week, run from `backend/` with a key set (billed):
 
 ```bash
@@ -41,5 +41,5 @@ python -m scripts.try_claude_planner 50
 ```
 
 ## Not checked yet
-- A reply from the real Claude: tests and local runs used a fake server.
-- Whether Claude's weeks cost more than the code's. The code only refuses a week that breaks the budget ceiling.
+- Whether Claude's weeks cost more than the code's. The team chose on 2026-12-27 to continue without measuring it. The
+  code only refuses a week that breaks the budget ceiling.
