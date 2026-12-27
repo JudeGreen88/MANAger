@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional
 
 from manager.catalogue import CHAINS, Ingredient
+from manager.locations import Neighbourhood, distance_km, nearest_branch
 from manager.product_map import Product
 
 # Written by scripts/update_branch_prices.py from the chains' published price files.
@@ -19,6 +20,8 @@ class Branch(NamedTuple):
     name: str
     file_date: date
     name_he: str = ""
+    city_he: str = ""
+    distance_km: Optional[float] = None  # straight line; None if no neighbourhood was given
 
     def is_stale(self, today: date) -> bool:
         return (today - self.file_date).days > MAX_PRICE_AGE_DAYS
@@ -47,17 +50,20 @@ class Comparison(NamedTuple):
         return round(self.baseline - min(self.totals.values()), 2)
 
 
-def load_prices(path: Path = PRICES_PATH) -> Prices:
-    """The last valid prices of all three branches, however old they are."""
+def load_prices(path: Path = PRICES_PATH, home: Optional[Neighbourhood] = None) -> Prices:
+    """The last valid prices of each chain's branch nearest to `home`, however old (rule 5)."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     per_package: Dict[str, Dict[str, float]] = {}
+    chosen = {}
     for chain in CHAINS:
-        for ingredient_id, price in data[chain]["prices"].items():
+        branch = nearest_branch(chain, home, data[chain])
+        entry = data[chain][branch.store_id]
+        for ingredient_id, price in entry["prices"].items():
             per_package.setdefault(ingredient_id, {})[chain] = price
-    return Prices(per_package, {
-        c: Branch(data[c]["branch"], date.fromisoformat(data[c]["file_date"]), data[c]["branch_he"])
-        for c in CHAINS
-    })
+        chosen[chain] = Branch(
+            branch.name, date.fromisoformat(entry["file_date"]), branch.name_he, branch.city_he,
+            None if home is None else round(distance_km(home, branch), 1))
+    return Prices(per_package, chosen)
 
 
 def packages(needed: float, product: Product) -> Optional[float]:

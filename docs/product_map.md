@@ -125,3 +125,29 @@ Left out of every chain's total and shown as "price unknown" (rule 6).
 | Gluten-free oats | שיבולת שועל ללא גלוטן | 7296073497721 שיבולת שועל דק לל"ג500ג<br>18.90 · 500 g | 7290017325798 קוואקר ללא גלוטן אור<br>17.90 · 500 g | not in the file |
 | Chickpea flour | קמח חומוס | 7297488098152 קמח חומוס ללא גלוטן500גר<br>18.90 · 500 g | 7297488098152 קמח חומוס 500 גרם דג<br>16.70 · 500 g | not in the file |
 | Chia seeds | זרעי צ׳יה | 7296073773696 זרעי ציה 300 גרם<br>10.90 · 300 g | 7290018724804 זרעי ציה נטורלה<br>13.70 · 230 g | not in the file |
+
+## The same product under another code (2026-12-27)
+Some branches do not sell the mapped product but do sell the same thing under another code. Approved
+codes are in `backend/data/product_alternatives.csv`; `update_branch_prices.py` uses one only where the
+mapped product has no usable price, and only with the same package.
+
+**Approved:** fresh chicken breast at the Shufersal Sheli branches (002, 005, 042, 050):
+7290000616827 חזה עוף טרי ארוז שלי, 39.90 per kg.
+
+**Waiting for approval**, all sold in these branches in the last 14 days:
+
+| Ingredient | Branches without the mapped product | Proposed product | Price | Package |
+|---|---|---|---|---|
+| Chicken breast | Rami Levy 003 | 7290004194536 חזה טרי ארוז מחפוד (the name does not say chicken) | 42.90 | per kg |
+| Mushrooms | Rami Levy 002, 003, 013 | 7290020174918 צמד פטריות שמפיניון | 21.90 | 600 g, same |
+| Bulgarian cheese | Shufersal 002, 245 | 7296073641964 בולגרית מעודנת 5% 250 גר | 24.90 / 23.90 | 250 g, same |
+| Coconut milk or cream | Shufersal 002, 005, 042, 050, 114, 245 | 7296073726111 קרם קוקוס 21-22% 400מ FU | 10.90 / 9.50 | 400 ml, same |
+| Parsley | Shufersal 005, 042, 050, 002 | 7296073706403 פטרוזיליה ארוזה (ק) | 4.90 | one pack, weight not in the file |
+| Peanut butter | Shufersal 042, 050, 245 | 7296073274957 חמאת בוטנים טבעית 510גרם | 16.50 / 14.90 | 510 g, same |
+| Ground coconut | Shufersal 042 | 7296073775034 קוקוס טחון 100 גרם | 5.90 | 100 g, same |
+| Bulgur | Shufersal 245 | 7296073733287 בורגול 1 ק"ג | 10.90 | 1000 g, same |
+| Salmon fillet | Osher Ad 003 | 7290008611763 פילה סלמון נורווגי ב | 69.90 | per kg |
+
+Still without the same package: tortillas (Shufersal, packs of 8 instead of 10), date syrup, canned
+chickpeas and kidney beans (Shufersal 245), chia, chickpea flour, ground beef (Rami Levy 003), tuna and
+parsley (Osher Ad 003). They stay "price unknown" in those branches.

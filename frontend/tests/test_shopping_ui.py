@@ -33,7 +33,8 @@ def show(chains):
 
 def chain(name, file_date, stale):
     return dict(id=name, name=name, total=5.0, branch=f"{name} test branch",
-                branch_he=f"סניף {name}", file_date=file_date, stale=stale)
+                branch_he=f"סניף {name}", file_date=file_date, stale=stale,
+                city_he="ירושלים", distance_km=1.25)
 
 
 def ranking_html(app):
@@ -44,7 +45,7 @@ def test_each_chain_shows_its_branch_and_file_date():
     app = AppTest.from_function(show, args=([chain("A", "2026-01-20", False),
                                              chain("B", "2026-01-19", False)],)).run()
     ranking = ranking_html(app)
-    assert "A test branch. Price file: 20/01/2026" in ranking
+    assert "about 1.2 km in a straight line · A test branch. Price file: 20/01/2026" in ranking
     assert "B test branch. Price file: 19/01/2026" in ranking
     assert not app.warning and not app.exception
 

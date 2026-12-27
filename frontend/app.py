@@ -102,7 +102,7 @@ def signed_in_screen(options: dict) -> None:
     with week_tab:
         plan = plan_ui.load_plan(token)
         if plan is not None:
-            plan_ui.weekly_plan_screen(plan, open_shopping)
+            plan_ui.weekly_plan_screen(plan, token, open_shopping)
     with shopping_tab:
         if plan is not None:
             shopping_screen(plan["shopping"])

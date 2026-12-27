@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from manager.catalogue import CHAINS
+from manager.locations import default_branch
 from manager.product_map import Product, load_map
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -69,7 +70,8 @@ def main() -> None:
     products = load_map()
     bad = 0
     for chain in CHAINS:
-        files = sorted((DATA / "prices_cache" / chain).glob("*.gz"),
+        store = default_branch(chain).store_id  # the branch the map was made from
+        files = sorted((DATA / "prices_cache" / chain).glob(f"*-{store}-*.gz"),
                        key=lambda p: p.name.split("-")[-2:])
         if not files:
             raise SystemExit(f"No saved file for {chain}; run fetch_branch_prices first.")

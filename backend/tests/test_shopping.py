@@ -5,6 +5,7 @@ import pytest
 
 from manager import shopping
 from manager.catalogue import CHAINS, load_catalogue
+from manager.locations import neighbourhoods
 from manager.portions import portion
 from manager.product_map import Product, by_ingredient, load_map
 from manager.recipes import load_recipes, nutrition
@@ -106,8 +107,9 @@ def test_prices_older_than_seven_days_are_flagged():
     assert branch.is_stale(date(2026, 1, 9))
 
 
-def test_app_prices_come_from_dated_branch_files_of_mapped_products():
-    prices = shopping.load_prices()
+@pytest.mark.parametrize("home", [None, *neighbourhoods().values()], ids=lambda h: h.id if h else "no answer")
+def test_app_prices_come_from_dated_branch_files_of_mapped_products(home):
+    prices = shopping.load_prices(home=home)
     assert set(prices.branches) == set(CHAINS)
     assert all(b.name and b.name_he and b.file_date for b in prices.branches.values())
     mapped = {(p.ingredient_id, p.chain) for p in load_map() if p.item_code}

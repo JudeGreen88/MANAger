@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date
 from html import escape
+from urllib.parse import urlencode
 
 import streamlit as st
 
@@ -62,6 +63,29 @@ def chain_name(chain: dict) -> str:
     return tr(chain["name"], CHAINS_HE.get(chain["id"], chain["name"]))
 
 
+def _distance(chain: dict) -> str:
+    km = f"{chain['distance_km']:.1f}"
+    return tr(f"about {km} km in a straight line", f"כ־{km} ק״מ בקו אווירי")
+
+
+def _map_link(chain: dict) -> str:
+    """Google Maps directions to the branch; the user's own area is never in the link."""
+    return "https://www.google.com/maps/dir/?" + urlencode(
+        {"api": 1, "destination": f"{chain['branch_he']}, {chain['city_he']}"})
+
+
+def _located(shopping: dict) -> bool:
+    return all(chain["distance_km"] is not None for chain in shopping["chains"])
+
+
+def _area_note(shopping: dict) -> None:
+    if not _located(shopping):
+        st.info(tr("You have not chosen a neighbourhood yet, so these are the Talpiot branches. "
+                   "Choose one in the Profile tab, under Change my answers.",
+                   "עדיין לא בחרת שכונה, ולכן מוצגים סניפי תלפיות. "
+                   "אפשר לבחור שכונה בלשונית הפרופיל, בכפתור שינוי התשובות."))
+
+
 def _has_prices(shopping: dict) -> bool:
     return len(shopping["unknown"]) < len(shopping["items"])
 
@@ -75,6 +99,8 @@ def _chain_ranking(shopping: dict) -> None:
         badge = f'<small class="mana-rank-label">{escape(best)}</small>' if rank == 0 else ""
         branch = tr(f"{localized(chain, 'branch')}. Price file: {file_day(chain)}",
                     f"{localized(chain, 'branch')}. קובץ מחירים: {file_day(chain)}")
+        if chain["distance_km"] is not None:
+            branch = f"{_distance(chain)} · {branch}"
         rows.append(
             f'<li class="mana-rank-row{" mana-rank-best" if rank == 0 else ""}">'
             f'<div><strong>{escape(chain_name(chain))}</strong>{badge}'
@@ -102,6 +128,7 @@ def where_to_buy(shopping: dict) -> None:
     if not shopping["items"] or not _has_prices(shopping):
         return
     st.subheader(tr("Where to buy this week", "איפה לקנות השבוע"))
+    _area_note(shopping)
     _chain_ranking(shopping)
     _budget_message(shopping)
 
@@ -109,11 +136,20 @@ def where_to_buy(shopping: dict) -> None:
 def compare_screen(shopping: dict, *, demo: bool = False) -> None:
     chains = shopping["chains"]
     st.info(tr(
-        "Shelf prices from the price file each chain publishes for one branch, without promotions. "
-        "For now everyone sees the Talpiot branches, not the branch nearest to you. The price at the till may differ.",
-        "מחירי מדף מתוך קובץ המחירים שכל רשת מפרסמת לסניף אחד, ללא מבצעים. "
-        "בשלב זה מוצגים לכולם סניפי תלפיות ולא הסניף הקרוב אליך. המחיר בקופה עשוי להיות שונה.",
+        "Shelf prices from the price file each chain publishes for each branch, without promotions. "
+        "The price at the till may differ.",
+        "מחירי מדף מתוך קובץ המחירים שכל רשת מפרסמת לכל סניף, ללא מבצעים. "
+        "המחיר בקופה עשוי להיות שונה.",
     ))
+    if _located(shopping):
+        st.caption(tr(
+            "Each chain is priced at its nearest branch that sells most of the products in our catalogue. "
+            "Distances are from the centre of your neighbourhood. Positions: © OpenStreetMap contributors.",
+            "המחיר של כל רשת הוא מהסניף הקרוב שמוכר את רוב המוצרים בקטלוג שלנו. "
+            "המרחק נמדד ממרכז השכונה שלך. מיקומים: © OpenStreetMap contributors.",
+        ))
+    elif not demo:
+        _area_note(shopping)
     old = ", ".join(f"{chain_name(chain)} ({file_day(chain)})" for chain in chains if chain["stale"])
     if old:
         st.warning(tr(f"These prices are more than 7 days old: {old}. No newer price file was loaded.",
@@ -154,6 +190,11 @@ def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
         "Checkout total", "סך הכול בקופה"
     )
     st.caption(f"{summary_label} · {price(selected['total'])}")
+    where = localized(selected, "branch")
+    if selected["distance_km"] is not None:
+        where += f" · {_distance(selected)}"
+    st.text(where)
+    st.link_button(tr("Directions in Google Maps (new tab)", "מסלול ב־Google Maps (לשונית חדשה)"), _map_link(selected))
     progress = st.empty()
     grouped = defaultdict(list)
     for item in items:

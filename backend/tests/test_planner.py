@@ -7,7 +7,7 @@ import pytest
 
 from manager.catalogue import ALLERGENS, load_catalogue
 from manager.filters import recipe_violations
-from manager.planner import allowed_recipes, weekly_plan
+from manager.planner import DAYS, allowed_recipes, apply_swaps, slot, swap_options, weekly_plan
 from manager.profile import DIETS, KASHRUT_ANSWERS, MEALS
 from manager.recipes import Recipe, RecipeError, _check, load_recipes, nutrition
 from tests.test_profile import COMPLETE
@@ -113,3 +113,44 @@ def test_every_recipe_and_ingredient_has_a_hebrew_text():
     catalogue = load_catalogue()
     assert all(i.name_he for i in catalogue.values())
     assert all(r.name_he and r.steps_he for r in load_recipes(catalogue))
+
+
+def options(p, day="Tuesday", meal="dinner"):
+    week = apply_swaps(weekly_plan(RECIPES, CAT, p), RECIPES, CAT, p)
+    return week, swap_options(week, RECIPES, CAT, p, day, meal)
+
+
+def test_swap_options_fit_the_meal_and_are_new_that_day():
+    week, found = options(OPEN)
+    today = {r.id for r in week[DAYS.index("Tuesday")].values()}
+    assert len(found) >= 3 and all("dinner" in r.meals and r.id not in today for r in found)
+    others = Counter(r.id for day in week for r in day.values())
+    others[week[DAYS.index("Tuesday")]["dinner"].id] -= 1
+    assert all(others[r.id] < 2 for r in found[:3])
+
+
+def test_swap_options_never_break_a_restriction():
+    for allergens in [(), *((a,) for a in ALLERGENS)]:
+        for diet in DIETS:
+            for kashrut in KASHRUT_ANSWERS:
+                p = replace(OPEN, allergens=allergens, diet=diet, kashrut=kashrut, disliked=("tomato",))
+                for meal in MEALS:
+                    for r in options(p, meal=meal)[1]:
+                        assert not recipe_violations(list(r.ingredients), CAT, p.restrictions())
+                        assert "tomato" not in r.ingredients
+
+
+def test_a_swap_changes_one_meal_only():
+    week, found = options(OPEN)
+    p = replace(OPEN, swaps={slot("Tuesday", "dinner"): found[0].id})
+    changed, _ = options(p)
+    different = [(day, meal) for day, a, b in zip(DAYS, week, changed) for meal in a if a[meal] != b[meal]]
+    assert different == [("Tuesday", "dinner")] and changed[2]["dinner"] == found[0]
+
+
+def test_a_saved_swap_that_is_no_longer_allowed_is_ignored():
+    meat = next(r for r in RECIPES if "chicken_breast" in r.ingredients and "dinner" in r.meals)
+    breakfast = next(r for r in RECIPES if r.meals == ("breakfast",))
+    for swap, p in ((meat.id, replace(OPEN, diet="vegan")), (breakfast.id, OPEN), ("gone", OPEN)):
+        planned = weekly_plan(RECIPES, CAT, p)
+        assert apply_swaps(planned, RECIPES, CAT, replace(p, swaps={"Tuesday:dinner": swap})) == planned

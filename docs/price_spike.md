@@ -136,4 +136,23 @@ reads the prices taken from them by `backend/scripts/update_branch_prices.py`.
 - **Real basket:** the app now prices the weekly basket from these files. Example (one person, 3 meals a
   day, 13 priced items, 1 left out): Rami Levy 221.70, Osher Ad 240.03, Shufersal 264.29 ILS. Example
   profile, one day, shelf prices without promotions: not a savings claim.
-- **Still open:** an automatic refresh, a download test from the Railway server, and the nearest branch.
+- **Still open:** an automatic refresh and a download test from the Railway server.
+
+## Branches in Jerusalem (2026-12-27)
+Every branch we know of was measured: how many of our mapped products (53; Osher Ad 50) have a
+usable price in its own file. Branches with at least 80% are in `backend/data/branches.csv`.
+
+| Chain | Used (products with a price) | Left out |
+|---|---|---|
+| Shufersal | 045 (53), 282 (53), 114 (52), 260 (52), 002 (49), 005 (49), 042 (47), 050 in Mevaseret Zion (46), 245 (43) | 15 small branches: Express, Good Market, Yesh, Yesh Hesed, Shaarei Revaha and Be (0 to 38) |
+| Rami Levy | 001 (53), 005 (53), 002 (52), 013 (52), 003 (47) | - |
+| Osher Ad | 026 (50), 003 (47) | 028 Shamgar (36) |
+
+- **Price depends on the branch type:** for the 40 products sold in all of them, one package of each
+  costs 603.80 ILS in the Shufersal Sheli branches and 555.80 in Shufersal Deal (about 9% less).
+- **The list may be incomplete:** Rami Levy and Osher Ad published no store list on this day, so their
+  branches come from a partial list of 2026-11-01. An earlier run counted 11 Rami Levy branches in
+  Jerusalem; six are therefore not covered yet.
+- **Positions** come from OpenStreetMap (© OpenStreetMap contributors). Most are the building or the
+  shop; 005 Rami Levy, 114 and 282 are the street or the shopping centre, so they can be off by a few
+  hundred metres.

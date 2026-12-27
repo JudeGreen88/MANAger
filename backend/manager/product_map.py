@@ -1,7 +1,9 @@
 """The product each chain sells for an ingredient, with its package size.
 
 data/product_map.csv is approved by a person (docs/product_map.md). It holds no
-prices: those are in data/branch_prices.json.
+prices: those are in data/branch_prices.json. data/product_alternatives.csv, also
+approved by a person, lists the same product under another code, for branches
+that do not sell the mapped one.
 """
 from __future__ import annotations
 
@@ -9,7 +11,9 @@ import csv
 from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional
 
-MAP_PATH = Path(__file__).resolve().parent.parent / "data" / "product_map.csv"
+DATA = Path(__file__).resolve().parent.parent / "data"
+MAP_PATH = DATA / "product_map.csv"
+ALTERNATIVES_PATH = DATA / "product_alternatives.csv"
 
 
 class Product(NamedTuple):
@@ -31,6 +35,14 @@ def load_map(path: Path = MAP_PATH) -> List[Product]:
                        "sold_by_weight": row["sold_by_weight"] == "true"})
             for row in csv.DictReader(f)
         ]
+
+
+def load_alternatives(products: List[Product], path: Path = ALTERNATIVES_PATH) -> List[Product]:
+    """Each has the package of the mapped product, so the shopping list stays the same."""
+    mapped = {(p.ingredient_id, p.chain): p for p in products}
+    with open(path, newline="", encoding="utf-8") as f:
+        return [mapped[row["ingredient_id"], row["chain"]]._replace(
+            item_code=row["item_code"], name_in_file=row["name_in_file"]) for row in csv.DictReader(f)]
 
 
 def by_ingredient(products: List[Product]) -> Dict[str, Dict[str, Product]]:

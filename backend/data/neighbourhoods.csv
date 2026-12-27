@@ -1,0 +1,66 @@
+id,name,name_he,lat,lon
+dorms_mount_scopus,Dorms: Student Village (Mount Scopus),מעונות: כפר הסטודנטים (הר הצופים),31.8001,35.2385
+dorms_reznik,Dorms: Reznik (Mount Scopus),מעונות: רזניק (הר הצופים),31.7960,35.2402
+dorms_idelson,Dorms: Idelson (French Hill),מעונות: אידלסון (הגבעה הצרפתית),31.7992,35.2372
+dorms_givat_ram,Dorms: Givat Ram campus,מעונות: קמפוס גבעת רם,31.7686,35.1980
+dorms_ein_kerem,Dorms: Hadassah Ein Kerem campus,מעונות: קמפוס הדסה עין כרם,31.7650,35.1535
+abu_tor,Abu Tor,אבו טור,31.7645,35.2324
+arnona,Arnona,ארנונה,31.7492,35.2214
+baka,Baka,בקעה,31.7596,35.2197
+bayit_vegan,Bayit VeGan,בית וגן,31.7641,35.1867
+beit_hakerem,Beit HaKerem,בית הכרם,31.7790,35.1894
+beit_hanina,Beit Hanina,בית חנינא,31.8249,35.2277
+beit_safafa,Beit Safafa,בית צפאפא,31.7441,35.2063
+city_center,City centre (Nahalat Shiva),מרכז העיר (נחלת שבעה),31.7808,35.2204
+east_talpiot,East Talpiot,תלפיות מזרח,31.7497,35.2338
+ein_kerem,Ein Kerem,עין כרם,31.7676,35.1639
+french_hill,French Hill,הגבעה הצרפתית,31.8040,35.2383
+german_colony,German Colony,המושבה הגרמנית,31.7644,35.2206
+geula,Geula,גאולה,31.7902,35.2172
+gilo,Gilo,גילה,31.7311,35.1868
+givat_masua,Givat Masua,גבעת משואה,31.7488,35.1696
+givat_mordechai,Givat Mordechai,גבעת מרדכי,31.7627,35.1968
+givat_shaul,Givat Shaul,גבעת שאול,31.7911,35.1931
+greek_colony,Greek Colony,המושבה היוונית,31.7622,35.2160
+har_homa,Har Homa (Homat Shmuel),הר חומה (חומת שמואל),31.7257,35.2213
+har_nof,Har Nof,הר נוף,31.7857,35.1749
+ir_ganim,Ir Ganim,עיר גנים,31.7557,35.1731
+isawiya,Isawiya,עיסוויה,31.7991,35.2497
+katamon,Old Katamon,קטמון הישנה,31.7660,35.2093
+katamonim,Katamonim (Gonenim),קטמונים (גוננים),31.7560,35.2057
+kiryat_hayovel,Kiryat HaYovel,קריית היובל,31.7644,35.1750
+kiryat_menachem,Kiryat Menachem,קריית מנחם,31.7578,35.1649
+kiryat_moshe,Kiryat Moshe,קריית משה,31.7851,35.1944
+kiryat_shmuel,Kiryat Shmuel,קריית שמואל,31.7689,35.2114
+maalot_dafna,Maalot Dafna,מעלות דפנה,31.7934,35.2247
+malha,Malha,מלחה,31.7515,35.1830
+meah_shearim,Meah Shearim,מאה שערים,31.7866,35.2208
+mekor_haim,Mekor Haim,מקור חיים,31.7556,35.2126
+musrara,Musrara (Morasha),מוסררה (מורשה),31.7820,35.2261
+nahlaot,Nahlaot,נחלאות,31.7831,35.2124
+nayot,Nayot,ניות,31.7694,35.2024
+neve_yaakov,Neve Yaakov,נווה יעקב,31.8422,35.2421
+old_city,Old City,העיר העתיקה,31.7783,35.2320
+pisgat_zeev,Pisgat Zeev,פסגת זאב,31.8213,35.2486
+ramat_beit_hakerem,Ramat Beit HaKerem,רמת בית הכרם,31.7719,35.1910
+ramat_denya,Ramat Denya,רמת דניה,31.7625,35.1811
+ramat_eshkol,Ramat Eshkol,רמת אשכול,31.8018,35.2229
+ramat_sharett,Ramat Sharett,רמת שרת,31.7588,35.1848
+ramat_shlomo,Ramat Shlomo,רמת שלמה,31.8111,35.2175
+ramot,Ramot,רמות,31.8156,35.1955
+ras_al_amud,Ras al-Amud,ראס אל-עמוד,31.7702,35.2439
+rassco,Rassco (Givat HaVradim),רסקו (גבעת הוורדים),31.7637,35.2026
+rehavia,Rehavia,רחביה,31.7748,35.2121
+romema,Romema,רוממה,31.7917,35.2037
+san_simon,San Simon,סן סימון,31.7588,35.2063
+sanhedria,Sanhedria,סנהדריה,31.8001,35.2202
+shaarei_hesed,Shaarei Hesed,שערי חסד,31.7774,35.2116
+sheikh_jarrah,Sheikh Jarrah,שייח׳ ג׳ראח,31.7948,35.2309
+shuafat,Shuafat,שועפט,31.8108,35.2352
+silwan,Silwan,סילוואן,31.7706,35.2370
+sur_baher,Sur Baher,צור באהר,31.7379,35.2314
+talbiya,Talbiya,טלביה,31.7708,35.2177
+talpiot,Talpiot,תלפיות,31.7530,35.2222
+at_tur,At-Tur (Mount of Olives),א-טור (הר הזיתים),31.7813,35.2493
+wadi_al_joz,Wadi al-Joz,ואדי ג׳וז,31.7900,35.2367
+yemin_moshe,Yemin Moshe,ימין משה,31.7721,35.2250

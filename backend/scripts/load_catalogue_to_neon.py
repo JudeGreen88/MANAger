@@ -15,6 +15,7 @@ from typing import Dict, List
 from psycopg.types.json import Jsonb
 
 from manager.catalogue import CHAINS, Ingredient, load_catalogue
+from manager.locations import branches
 from manager.neon_services import connect, load_env
 from manager.product_map import load_map
 from manager.recipes import Recipe, load_recipes
@@ -82,9 +83,11 @@ CREATE TABLE IF NOT EXISTS branch_prices (
     store_id      text NOT NULL,
     file_date     date NOT NULL,
     file          text NOT NULL,
-    PRIMARY KEY (ingredient_id, chain)
-)
-""",
+    PRIMARY KEY (chain, store_id, ingredient_id)
+);
+ALTER TABLE branch_prices DROP CONSTRAINT IF EXISTS branch_prices_pkey;
+ALTER TABLE branch_prices ADD PRIMARY KEY (chain, store_id, ingredient_id)
+""",  # tables made before 2026-12-27 held one branch per chain
 }
 
 
@@ -105,9 +108,11 @@ def recipe_row(recipe: Recipe) -> Dict[str, object]:
 def price_rows() -> List[Dict[str, object]]:
     data = json.loads(PRICES_PATH.read_text(encoding="utf-8"))
     return [
-        {"ingredient_id": ingredient_id, "chain": chain, "price": price,
-         **{name: value for name, value in entry.items() if name != "prices"}}
-        for chain, entry in data.items() for ingredient_id, price in entry["prices"].items()
+        {"ingredient_id": ingredient_id, "chain": b.chain, "price": price, "branch": b.name,
+         "branch_he": b.name_he, "store_id": b.store_id, "file_date": entry["file_date"],
+         "file": entry["file"]}
+        for b in branches() if (entry := data[b.chain].get(b.store_id))
+        for ingredient_id, price in entry["prices"].items()
     ]
 
 
