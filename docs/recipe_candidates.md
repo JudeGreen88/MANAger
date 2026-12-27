@@ -1,10 +1,10 @@
 # Recipe list (2026-12-27)
 
-Status: **in the app as test data** (`backend/data/recipes.json`): 58 recipes, 56 ingredients.
+Status: **in the app as test data** (`backend/data/recipes.json`): 66 recipes, 56 ingredients.
 Numbers are those of the list the team reviewed. Decisions of 2026-12-27: #11 and #12 removed as
 duplicates, #33 (salmon) and the expensive recipes kept (#29, #33, #37, #38 cost more than 12 ILS a portion),
 gluten-free breakfasts added (#49-55), non-kosher recipes added (#56-60) and shown only to users who
-answer that kashrut is not a factor for them.
+answer that kashrut is not a factor for them. #61-68 were approved and added the same day.
 
 ## Still to check by a person
 1. **Allergen and kashrut tags.** The app filters by the questionnaire answers, but only as well as
@@ -124,8 +124,8 @@ Meat with dairy. No pork or seafood: none was found in the three branch files.
 - **#59:** Brown the beef with the chopped onion and garlic in a non-stick pan. Add the tomato sauce and spices and simmer for 15 minutes. Cook the pasta as the package says, mix and sprinkle the cheese on top.
 - **#60:** Cook the rice, covered, for 15 minutes. Fry the diced chicken in the oil with the spices until cooked through. Mix the yogurt with the lemon juice, crushed garlic and diced cucumber and serve on the chicken and rice.
 
-## F. Proposed 2026-12-27, not in the app (waiting for the team's approval)
-Eight vegan and gluten-free recipes, for the users with the fewest choices. They use only ingredients that are already
+## F. Vegan and gluten-free, added after the first list
+Approved by the team and added on 2026-12-27. Eight vegan and gluten-free recipes, for the users with the fewest choices. They use only ingredients that are already
 in the catalogue and have a price in all three Talpiot branches. Written by Claude; nobody has cooked them. Same rules
 and calculations as above.
 
@@ -152,7 +152,7 @@ and calculations as above.
 **Effect**, code's own plan, three meals a day: meals of the second week that were also in the first, and the cheapest
 Talpiot basket of the second week.
 
-| User | Today | With the eight |
+| User | Before | With the eight |
 |---|---|---|
 | No gluten | 1 of 21, 322 ILS | 0 of 21, 233 ILS |
 | Vegan | 2 of 21, 250 ILS | 0 of 21, 262 ILS |
@@ -161,26 +161,25 @@ Talpiot basket of the second week.
 | Keeps kashrut, no other limit | 0 of 21, 205 ILS | 0 of 21, 249 ILS |
 
 The last row costs more because the planner counts new ingredients, not shekels. The budget ceiling still holds.
-Before they enter the app each one needs a Hebrew name and steps, and a photo.
 
 ## Variety
 Number of recipes for breakfast / lunch / dinner. All rows but the first also keep kashrut.
 
 | User | Recipes |
 |---|---|
-| Kashrut not a factor | 24 / 36 / 46 |
-| Keeps kashrut | 24 / 31 / 41 |
-| Vegetarian | 24 / 22 / 32 |
-| Vegan | 11 / 13 / 15 |
-| No gluten | 14 / 13 / 19 |
-| No dairy | 16 / 23 / 29 |
-| No nuts | 20 / 30 / 40 |
-| No eggs | 17 / 29 / 33 |
-| No soy | 23 / 26 / 35 |
-| No fish | 24 / 27 / 37 |
-| No sesame | 19 / 27 / 36 |
-| Vegan and no gluten | 7 / 8 / 10 |
-| No gluten and no dairy | 10 / 13 / 17 |
+| Kashrut not a factor | 26 / 42 / 53 |
+| Keeps kashrut | 26 / 37 / 48 |
+| Vegetarian | 26 / 28 / 39 |
+| Vegan | 13 / 19 / 22 |
+| No gluten | 16 / 19 / 26 |
+| No dairy | 18 / 29 / 36 |
+| No nuts | 22 / 35 / 46 |
+| No eggs | 19 / 35 / 40 |
+| No soy | 25 / 31 / 41 |
+| No fish | 26 / 33 / 44 |
+| No sesame | 20 / 33 / 43 |
+| Vegan and no gluten | 9 / 14 / 17 |
+| No gluten and no dairy | 12 / 19 / 24 |
 
 ## Ingredients
 The product of each chain, its package and what still needs a decision are in `docs/product_map.md`.

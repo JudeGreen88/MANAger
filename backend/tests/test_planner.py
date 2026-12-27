@@ -167,7 +167,7 @@ def test_next_week_avoids_last_weeks_recipes():
 
 
 def test_last_weeks_recipes_return_only_when_the_others_are_used_twice():
-    p = replace(OPEN, diet="vegan", allergens=("gluten",))  # the fewest recipes
+    p = replace(OPEN, diet="vegan", allergens=("gluten", "soy", "nuts", "sesame"))  # too few recipes for two weeks
     last = set(recipe_ids(weekly_plan(RECIPES, CAT, p)))
     week = weekly_plan(RECIPES, CAT, replace(p, last_week=tuple(last)))
     used = Counter(recipe_ids(week))
