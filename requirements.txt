@@ -1,4 +1,6 @@
-streamlit
-anthropic
+# Everything for local development and tests.
+-r backend/requirements.txt
+-r frontend/requirements.txt
+httpx
 pytest
 tomli; python_version < "3.11"

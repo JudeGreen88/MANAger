@@ -1,0 +1,160 @@
+ingredient_id,chain,item_code,name_in_file,package_size,package_unit,sold_by_weight,note
+tomato,shufersal,7290000000022,עגבניה,1000,g,true,
+tomato,rami_levy,7290000000100,עגבניה,1000,g,true,
+tomato,osher_ad,7290009000122,עגבניה,1000,g,true,
+cucumber,shufersal,7290000000046,מלפפון,1000,g,true,
+cucumber,rami_levy,7290000000101,מלפפון,1000,g,true,
+cucumber,osher_ad,7290009000207,מלפפון,1000,g,true,
+onion,shufersal,7290000000480,בצל יבש,1000,g,true,
+onion,rami_levy,7290000000108,בצל יבש,1000,g,true,
+onion,osher_ad,7290009000900,בצל,1000,g,true,
+garlic,shufersal,7290000000411,שום יבש,190,g,false,"Pack of 4 heads; 190 g is from the Shufersal file, the others give no weight"
+garlic,rami_levy,7290000000411,שום יבש יבוא רמי לוי,190,g,false,"Pack of 4 heads; 190 g is from the Shufersal file, the others give no weight"
+garlic,osher_ad,7290000000411,שום 4 ראשים,190,g,false,"Pack of 4 heads; 190 g is from the Shufersal file, the others give no weight"
+red_pepper,shufersal,7290000000091,פלפל אדום,1000,g,true,
+red_pepper,rami_levy,7290000000104,פלפל אדום,1000,g,true,
+red_pepper,osher_ad,7290009001501,פלפל אדום,1000,g,true,
+carrot,shufersal,7290011128005,גזר ארוז,1000,g,true,
+carrot,rami_levy,7290000000102,גזר ארוז,1000,g,true,
+carrot,osher_ad,7290009000313,גזר,1000,g,true,
+zucchini,shufersal,7290000000824,קישוא ירוק (זוקיני),1000,g,true,
+zucchini,rami_levy,7290000000107,קישוא ירוק,1000,g,true,
+zucchini,osher_ad,7290009001808,קישוא,1000,g,true,
+lemon,shufersal,7290000964492,לימון,1000,g,true,
+lemon,rami_levy,7290000000117,לימון,1000,g,true,
+lemon,osher_ad,7290009005301,לימון,1000,g,true,
+banana,shufersal,7290000964775,בננה,1000,g,true,
+banana,rami_levy,7290000000134,בננה,1000,g,true,
+banana,osher_ad,7290009005417,בננות,1000,g,true,
+parsley,shufersal,7290016334579,פטרוזיליה ארוזה (ק),50,g,false,"One bunch or bag; 50 g is an assumption, the files give no weight"
+parsley,rami_levy,7290122182002,פטרוזיליה רמי לוי,50,g,false,"One bunch or bag; 50 g is an assumption, the files give no weight"
+parsley,osher_ad,7290016334579,פטרוזיליה בוסתן,50,g,false,"One bunch or bag; 50 g is an assumption, the files give no weight"
+mushrooms,shufersal,7290013215925,צמד פטריות שמפניון 600 ג,600,g,false,
+mushrooms,rami_levy,7290013215925,דואט פטריות שמפניון,600,g,false,
+mushrooms,osher_ad,7290020174918,צמד פטריות שמפיניון,600,g,false,
+spinach,shufersal,7296073320395,עלי תרד בייבי 200 גר (ק),200,g,false,
+spinach,rami_levy,7290106723689,עלי תרד בייבי 200 גר,200,g,false,
+spinach,osher_ad,7290003996742,עלי תרד שטופים 200 ג,200,g,false,
+broccoli,shufersal,7296073692621,ברוקולי מוקפא 800 גרם,800,g,false,
+broccoli,rami_levy,7290018564172,ברוקולי 800גר רמי לו,800,g,false,
+broccoli,osher_ad,7290019981855,פרחי ברוקולי קפואים,600,g,false,
+rice,shufersal,7290000211442,אורז פרסי קלאסי 1קג סוגת,1000,g,false,
+rice,rami_levy,7290000211442,אורז פרסי קלאסי סוגת,1000,g,false,
+rice,osher_ad,7290000211442,"אורז פרסי סוגת 1 ק""ג",1000,g,false,
+pasta,shufersal,7290000060248,פסטה תלתלים 500 גרם אסם,500,g,false,
+pasta,rami_levy,7290000060248,פסטה תלתלים אסם 500,500,g,false,
+pasta,osher_ad,7290000060248,פסטה תלתלים אסם 500,500,g,false,
+noodles,shufersal,7290000060163,אטריות דקות 400 גרם,400,g,false,
+noodles,rami_levy,7290000060163,אטריות דקות אסם 400,400,g,false,
+noodles,osher_ad,7290000060163,אטריות דקות אסם 400,400,g,false,
+bulgur,shufersal,7290100700419,"בורגול 1 ק""ג סוגת",1000,g,false,
+bulgur,rami_levy,7290020238283,"בורגול 1 ק""ג רמי לוי",1000,g,false,
+bulgur,osher_ad,835811000150,"בורגול הנמל 1.2 ק""ג",1200,g,false,
+oats,shufersal,7296073732426,קוואקר דק 500ג MONRO,500,g,false,
+oats,rami_levy,7290119670819,שיבולת שועל עבה 500,500,g,false,
+oats,osher_ad,7290015347952,שיבולת שועל עבה אינד,750,g,false,
+bread,shufersal,7290018500361,לחם אחיד פרוס 900 גרם,900,g,false,
+bread,rami_levy,7290018500361,לחם אחיד פרוס אנג'ל,900,g,false,
+bread,osher_ad,7290018500361,לחם אחיד פרוס אנגל 9,900,g,false,
+pita,shufersal,7290018540329,פיתה פיתה 8*110ג אנגל,8,unit,false,8 pitas of 100-110 g
+pita,rami_levy,7290018540329,פיתה פיתה אנג'ל בלאד,8,unit,false,8 pitas of 100-110 g
+pita,osher_ad,7290018540329,פיתות בלדי אנגל 8 י,8,unit,false,8 pitas of 100-110 g
+tortillas,shufersal,8697826469092,טורטייה מקמח חיטה 450גרם,10,unit,false,10 tortillas of 45 g
+tortillas,rami_levy,8697826469092,טורטיות קטנה 10 יח 4,10,unit,false,10 tortillas of 45 g
+tortillas,osher_ad,8697826469092,טורטיות 10*45 גרם,10,unit,false,10 tortillas of 45 g
+chickpeas_can,shufersal,7290112357113,גרגרי חומוס 380 גרם,230,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+chickpeas_can,rami_levy,7290112357113,גרגירי חומוס 230 גר,230,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+chickpeas_can,osher_ad,7290112357113,גרגירי חומוס שטראוס,230,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+kidney_beans_can,shufersal,7290112357106,שעועית אדומה 380 גרם,230,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+kidney_beans_can,rami_levy,7290112357106,שעועית אדומה 230 גרם,230,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+kidney_beans_can,osher_ad,7290112357106,שעועית אדומה שטראוס,230,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+corn_can,shufersal,7290000208329,גרעיני תירס מתוק יכין550,335,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+corn_can,rami_levy,7290000208329,גרעיני תירס מתוק יכי,335,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+corn_can,osher_ad,7290000208329,תירס גרעינים יכין 55,335,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+tomato_sauce,shufersal,7290000208022,עגבניות מרוסקות800ג יכין,800,g,false,"Crushed tomatoes, not concentrate; Rami Levy lists 600 g for the same barcode"
+tomato_sauce,rami_levy,7290000208022,עגבניות מרוסקות 600,800,g,false,"Crushed tomatoes, not concentrate; Rami Levy lists 600 g for the same barcode"
+tomato_sauce,osher_ad,7290000208022,עגבניות מרוסקות יכין,800,g,false,"Crushed tomatoes, not concentrate; Rami Levy lists 600 g for the same barcode"
+coconut_milk,shufersal,7290122590685,"קרם קוקוס שקדיה 400 מ""ל",400,ml,false,Coconut cream; Shufersal is another brand
+coconut_milk,rami_levy,7290015603546,שימורי קרם קוקוס 400,400,ml,false,Coconut cream; Shufersal is another brand
+coconut_milk,osher_ad,7290015603546,קרם קוקוס 17-19% מזר,400,ml,false,Coconut cream; Shufersal is another brand
+olives,shufersal,7290113192324,זיתים ירוקים בינוני 560ג,340,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+olives,rami_levy,7290113192324,זיתים ירוקים בינוני,340,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+olives,osher_ad,7290113192324,זיתים ירוקים בינונים,340,g,false,Drained weight; Shufersal and Osher Ad list the full weight
+tuna_can,shufersal,7290015039338,טונה במי מלח4*160ג,448,g,false,"4 cans in water, drained weight. Shufersal is another brand and can size; its drained weight is from the Rami Levy file"
+tuna_can,rami_levy,7290002603016,טונה ויליגר 392 גרם,392,g,false,"4 cans in water, drained weight. Shufersal is another brand and can size; its drained weight is from the Rami Levy file"
+tuna_can,osher_ad,7290002603016,טונה במים ויליגר 4*1,392,g,false,"4 cans in water, drained weight. Shufersal is another brand and can size; its drained weight is from the Rami Levy file"
+eggs,shufersal,7290001201589,12 ביצי משק טריות L לסר,12,unit,false,"Eggs, size L; no regular 12-pack was sold recently at Osher Ad"
+eggs,rami_levy,742259241901,ביצים 12 יח גדול L,12,unit,false,"Eggs, size L; no regular 12-pack was sold recently at Osher Ad"
+eggs,osher_ad,7290011778422,ביצים 18 יח' גדול מן,18,unit,false,"Eggs, size L; no regular 12-pack was sold recently at Osher Ad"
+milk,shufersal,7290004131074,חלב בקרטון 3% שומן 1 ל,1000,ml,false,
+milk,rami_levy,7290004131074,חלב תנובה 3% שומן 1,1000,ml,false,
+milk,osher_ad,7290004131074,חלב 3% תנובה 1 ליטר,1000,ml,false,
+cottage,shufersal,7290004127329,קוטג 5% 250 גרם בעלז,250,g,false,
+cottage,rami_levy,7290004127329,קוטג' תנובה 5% שומן,250,g,false,
+cottage,osher_ad,7290004127329,קוטג 5% תנובה 250 גר,250,g,false,
+white_cheese,shufersal,7290000048185,גבינה לבנה 5% שומן 250 ג,250,g,false,
+white_cheese,rami_levy,7290000048185,גבינה לבנה תנובה 5%,250,g,false,
+white_cheese,osher_ad,7290000048185,גבינה 5% תנובה 250 ג,250,g,false,
+yogurt,shufersal,7290000057149,יוגורט ביו 3% 200ג תנובה,200,g,false,
+yogurt,rami_levy,7290000057149,יוגורט תנובה ביו טבע,200,g,false,
+yogurt,osher_ad,7290000057149,יוגורט ביו תנובה 3%,200,g,false,
+grated_cheese,shufersal,7290000554600,גבי.מוצרלה מגורדת22% 300,300,g,false,
+grated_cheese,rami_levy,7290000554600,גבינת מוצרלה מגורדת,300,g,false,
+grated_cheese,osher_ad,7290000554600,גבינת מוצרלה מגורדת,300,g,false,
+bulgarian_cheese,shufersal,7290002107798,בולגרית מעודנת 5% 250 גר,250,g,false,
+bulgarian_cheese,rami_levy,7290002107798,גבינה בולגרית מעודנת,250,g,false,
+bulgarian_cheese,osher_ad,7290002107798,גבינה בולגרית מעודנת,250,g,false,
+cooking_cream,shufersal,7290105362339,"שמנת לבישול 15% 250 מ""ל",250,ml,false,
+cooking_cream,rami_levy,7290105362339,שמנת לבישול 15% מהדר,250,ml,false,
+cooking_cream,osher_ad,7290105362339,שמנת לבישול 15% יטבת,250,ml,false,
+tofu,shufersal,7290003726615,טופו קשה טבעי300 ויילר,300,g,false,
+tofu,rami_levy,7290003726615,טופו ויילר 300 גר,300,g,false,
+tofu,osher_ad,7290003726615,טופו הבית משק ויילר,300,g,false,
+tahini,shufersal,7296073734345,טחינה גולמית 500ג המערה,500,g,false,
+tahini,rami_levy,7290020030290,טחינה גולמית 500 גרם,500,g,false,
+tahini,osher_ad,7290104066566,טחינה אחלה 500 גרם,500,g,false,
+hummus_ready,shufersal,7290106576537,חומוס מסעדה צבר 700גרם,700,g,false,
+hummus_ready,rami_levy,7290106576537,חומוס מסעדות 700 גרם,700,g,false,
+hummus_ready,osher_ad,7290106576537,חומוס מסעדה צבר 700,700,g,false,
+peanut_butter,shufersal,7290113197169,חמאת בוטנים טבעית 510גרם,510,g,false,
+peanut_butter,rami_levy,7290113197169,חמאת בוטנים טבעית 51,510,g,false,
+peanut_butter,osher_ad,7290113197169,חמאת בוטנים טבעית ש,510,g,false,
+soy_sauce,shufersal,7290116534244,רוטב סויה סגנון סיני300מ,300,ml,false,"300 ml; Rami Levy lists 370 for the same barcode, probably grams"
+soy_sauce,rami_levy,7290116534244,בקבוק רוטב סויה סיני,300,ml,false,"300 ml; Rami Levy lists 370 for the same barcode, probably grams"
+soy_sauce,osher_ad,7290116534244,רוטב סויה סגנון סיני,300,ml,false,"300 ml; Rami Levy lists 370 for the same barcode, probably grams"
+honey,shufersal,7296073179863,דבש טבעי לחיץ 250 גרם,250,g,false,
+honey,rami_levy,7290015834483,דבש לחיץ רמי לוי 250,250,g,false,
+honey,osher_ad,7290012359613,דבש לחיץ מן הטבע עמק,500,g,false,
+chicken_breast,shufersal,7290002684053,חזה עוף טרי שופרסל,1000,g,true,
+chicken_breast,rami_levy,7290002684213,חזה שלם עוף טרי כשר,1000,g,true,
+chicken_breast,osher_ad,7290002069041,חזה עוף טרי פרימה,1000,g,true,
+salmon,shufersal,7290000939995,פילה סלמון קפוא,1000,g,true,
+salmon,rami_levy,7290001464052,פילה סלמון קפוא TRIM,1000,g,true,
+salmon,osher_ad,7290001690260,פילה סלמון נורווגי ק,1000,g,true,
+oats_gf,shufersal,7296073497721,"שיבולת שועל דק לל""ג500ג",500,g,false,
+oats_gf,rami_levy,7290017325798,קוואקר ללא גלוטן אור,500,g,false,
+oats_gf,osher_ad,,,,,false,No suitable product in the 2026-12-27 file
+chickpea_flour,shufersal,7297488098152,קמח חומוס ללא גלוטן500גר,500,g,false,
+chickpea_flour,rami_levy,7297488098152,קמח חומוס 500 גרם דג,500,g,false,
+chickpea_flour,osher_ad,,,,,false,No suitable product in the 2026-12-27 file
+chia,shufersal,7296073773696,זרעי ציה 300 גרם,300,g,false,
+chia,rami_levy,7290018724804,זרעי ציה נטורלה,230,g,false,
+chia,osher_ad,,,,,false,No suitable product in the 2026-12-27 file
+rice_cakes,shufersal,7290000068343,פריכונים מאורז מלא 140גר,140,g,false,
+rice_cakes,rami_levy,7290000068343,פריכיות מאורז מלא אס,140,g,false,
+rice_cakes,osher_ad,7290000068343,פריכונים מאורז מלא א,140,g,false,
+date_syrup,shufersal,7290113190863,סילאן שקדיה 100% טבעי385,385,g,false,
+date_syrup,rami_levy,7290122591224,סילאן טבעי לחיץ 400,400,g,false,
+date_syrup,osher_ad,7290113190863,סילאן טבעי לחיץ שקדי,385,g,false,
+walnuts,shufersal,7296073705895,אגוזי מלך קלופים 200 גרם,200,g,false,
+walnuts,rami_levy,7290018566206,אגוז מלך קלופים 150,150,g,false,
+walnuts,osher_ad,7290001970485,אגוז מלך רבעים שקיל,1000,g,true,
+sunflower_seeds,shufersal,7296073706304,חמניות קלופות 250 גרם,250,g,false,
+sunflower_seeds,rami_levy,7290018566336,גרעיני *חמניה קלוף 2,200,g,false,
+sunflower_seeds,osher_ad,7290009068955,גרעין חמניה קלוף טבע,1000,g,true,
+coconut_flakes,shufersal,7290002319061,קוקוס טחון 100 גרם,100,g,false,
+coconut_flakes,rami_levy,7290119670420,קוקוס טחון 120גר רמי,120,g,false,
+coconut_flakes,osher_ad,7290015347068,קוקוס מיה 250 גרם,250,g,false,
+ground_beef,shufersal,7296073747574,בשר בקר טחון קפוא500 נתח,500,g,false,
+ground_beef,rami_levy,7290119951291,טחון בקר אנגוס 500 ג,500,g,false,
+ground_beef,osher_ad,7290008761925,"בקר טחון עטרה 1.2 ק""",1200,g,false,

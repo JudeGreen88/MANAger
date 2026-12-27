@@ -1,10 +1,11 @@
 # Price-file spike (build-order step 2a)
 
-Status: **not run yet.** This file holds the plan, the candidates and the runbook. Fill in the
-results section after running it.
+Status: **files obtained for all 3 chains (2026-12-27); ingredients mapped to products and
+real baskets priced in the app.** This file
+holds the plan, the candidates, the runbook and the results.
 
 ## Goal
-Show that real branch price files can price a 15-20 item sample basket from `data/catalogue.csv`
+Show that real branch price files can price a 15-20 item sample basket from `backend/data/catalogue.csv`
 for Shufersal, Rami Levy and Osher Ad, and measure how far apart the chains are.
 
 ## Candidates (from a web search; licences and maintenance NOT verified)
@@ -108,3 +109,50 @@ This is a partial run: **2 of 3 chains**, name matching only, no real basket yet
 between chains. Next: (a) get an Osher Ad Jerusalem file, (b) build the barcode mapping by hand
 for 15-20 staples, (c) price a real basket in all 3 chains, (d) decide the rule for produce,
 bread and meat, (e) review the library licence or switch to `israeli-prices`.
+
+## Results (run 2026-12-27, Python 3.12, israeli-prices 0.3.1)
+All 3 chains, one branch each, all in Talpiot. Run again with
+`backend/scripts/fetch_branch_prices.py` (setup is at the top of the script). The app
+reads the prices taken from them by `backend/scripts/update_branch_prices.py`.
+
+| Chain | Branch | File date | Items | Valid barcode, not weighted |
+|---|---|---|---|---|
+| Shufersal | 045, Deal Talpiot, Pierre Koenig 35 | 2026-12-27 | 8,224 | 7,334 |
+| Rami Levy | 001, Talpiot, HaOman 15 | 2026-12-27 | 12,825 | 12,181 |
+| Osher Ad | 026, Talpiot, Pierre Koenig 26 | 2026-12-27 | 6,369 | 5,664 |
+
+- **Library:** `israeli-prices` (MIT) is used. `il-supermarket-scraper` forbids commercial use
+  without written permission, which conflicts with the business model.
+- **Overlap:** 1,502 barcodes are in all 3 files.
+- **Spread over those barcodes:** the median Rami Levy and Osher Ad price is about 11% below
+  Shufersal; between Rami Levy and Osher Ad the median ratio is 1.0. Shelf prices without
+  promotions, and not a real basket, so not a savings claim.
+- **Store lists can be missing:** on this day Rami Levy and Osher Ad published no `Stores` file,
+  so the branch ids are fixed in the script. Their ids and addresses come from the store files of
+  2026-11-01; Shufersal's from its store file of 2026-12-27.
+- **Mapping:** 50 of the 53 ingredients that can be on a shopping list (94%) have a product in all 3
+  files, above the 90% "Go" line. Details and open questions: `docs/product_map.md`. The team
+  approved the matches on 2026-12-27.
+- **Real basket:** the app now prices the weekly basket from these files. Example (one person, 3 meals a
+  day, 13 priced items, 1 left out): Rami Levy 221.70, Osher Ad 240.03, Shufersal 264.29 ILS. Example
+  profile, one day, shelf prices without promotions: not a savings claim.
+- **Still open:** an automatic refresh and a download test from the Railway server.
+
+## Branches in Jerusalem (2026-12-27)
+Every branch we know of was measured: how many of our mapped products (53; Osher Ad 50) have a
+usable price in its own file. Branches with at least 80% are in `backend/data/branches.csv`.
+
+| Chain | Used (products with a price) | Left out |
+|---|---|---|
+| Shufersal | 045 (53), 282 (53), 114 (52), 260 (52), 002 (49), 005 (49), 042 (47), 050 in Mevaseret Zion (46), 245 (43) | 15 small branches: Express, Good Market, Yesh, Yesh Hesed, Shaarei Revaha and Be (0 to 38) |
+| Rami Levy | 001 (53), 005 (53), 002 (52), 013 (52), 003 (47) | - |
+| Osher Ad | 026 (50), 003 (47) | 028 Shamgar (36) |
+
+- **Price depends on the branch type:** for the 40 products sold in all of them, one package of each
+  costs 603.80 ILS in the Shufersal Sheli branches and 555.80 in Shufersal Deal (about 9% less).
+- **The list may be incomplete:** Rami Levy and Osher Ad published no store list on this day, so their
+  branches come from a partial list of 2026-11-01. An earlier run counted 11 Rami Levy branches in
+  Jerusalem; six are therefore not covered yet.
+- **Positions** come from OpenStreetMap (© OpenStreetMap contributors). Most are the building or the
+  shop; 005 Rami Levy, 114 and 282 are the street or the shopping centre, so they can be off by a few
+  hundred metres.

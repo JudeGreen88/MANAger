@@ -1,5 +1,5 @@
 ---
-name: MANAger
+name: ManaGer
 colors:
   surface: '#f8f9ff'
   surface-dim: '#cbdbf5'

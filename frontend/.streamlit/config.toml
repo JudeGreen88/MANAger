@@ -1,0 +1,14 @@
+# Colours chosen for WCAG AA text contrast. Keep in sync with
+# ui/accessibility.py (tests/test_accessibility.py checks this).
+[theme]
+base = "light"
+primaryColor = "#137C3B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EAF5EE"
+textColor = "#182F26"
+
+[server]
+enableStaticServing = true  # recipe photos in static/recipes
+
+[client]
+toolbarMode = "minimal"

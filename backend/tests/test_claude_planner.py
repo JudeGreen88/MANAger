@@ -1,0 +1,165 @@
+"""Claude's choices are only suggestions: code checks them, and code is the backup.
+
+The API client is faked; nothing here reaches the network.
+"""
+import json
+from collections import Counter
+from dataclasses import replace
+from itertools import combinations
+from types import SimpleNamespace
+
+import anthropic
+import httpx2
+import pytest
+
+import api
+from manager import claude_planner
+from manager.catalogue import ALLERGENS, load_catalogue
+from manager.filters import recipe_violations
+from manager.planner import DAYS, MAX_REPEATS, slot, weekly_plan
+from manager.profile import DIETS, KASHRUT_ANSWERS, MEALS
+from manager.recipes import load_recipes
+from tests.test_profile import COMPLETE
+
+CAT = load_catalogue()
+RECIPES = load_recipes(CAT)
+OPEN = replace(COMPLETE, meals=MEALS, allergens=(), diet="none", kashrut="not_a_factor",
+               liked=(), disliked=(), target_weekly_budget=5000)
+REQUEST = httpx2.Request("POST", "https://example.test")
+
+
+def ids(week):
+    return {slot(name, meal): r and r.id for name, day in zip(DAYS, week) for meal, r in day.items()}
+
+
+def reply(choices, stop_reason="end_turn"):
+    rows = [dict(zip(("day", "meal"), key.split(":")), recipe_id=r) for key, r in choices.items()]
+    return SimpleNamespace(
+        stop_reason=stop_reason, usage=SimpleNamespace(input_tokens=5000, output_tokens=1000),
+        content=[SimpleNamespace(type="thinking", thinking=""),
+                 SimpleNamespace(type="text", text=json.dumps({"week": rows}))])
+
+
+@pytest.fixture
+def claude(monkeypatch):
+    """Set .result to a reply or an error; .requests records what was sent."""
+    fake = SimpleNamespace(result=None, requests=[])
+
+    class Client:
+        def __init__(self, **options):
+            self.messages = self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def create(self, **request):
+            fake.requests.append(request)
+            if isinstance(fake.result, Exception):
+                raise fake.result
+            return fake.result
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-data-key")
+    monkeypatch.setattr(anthropic, "Anthropic", Client)
+    return fake
+
+
+def other_week(profile=OPEN):
+    """A valid week that differs from the code's own: the code's week, one day later."""
+    own = weekly_plan(RECIPES, CAT, profile)
+    return ids(own[1:] + own[:1])
+
+
+def test_a_valid_week_is_used_as_chosen(claude):
+    claude.result = reply(other_week())
+    assert api._claude_week(OPEN) == other_week() != ids(weekly_plan(RECIPES, CAT, OPEN))
+
+
+def test_no_suggestion_ever_breaks_a_restriction():
+    """Criterion 6, with Claude suggesting every recipe there is, allowed or not."""
+    for n in range(len(ALLERGENS) + 1):
+        for allergens in combinations(sorted(ALLERGENS), n):
+            for diet in DIETS:
+                for kashrut in KASHRUT_ANSWERS:
+                    p = replace(OPEN, allergens=allergens, diet=diet, kashrut=kashrut)
+                    shift = n * 7
+                    wanted = {slot(d, m): RECIPES[(i * 3 + j + shift) % len(RECIPES)].id
+                              for i, d in enumerate(DAYS) for j, m in enumerate(MEALS)}
+                    for day in weekly_plan(RECIPES, CAT, p, wanted):
+                        for meal, r in day.items():
+                            assert r is None or meal in r.meals
+                            assert r is None or not recipe_violations(list(r.ingredients), CAT, p.restrictions())
+
+
+def test_bad_choices_are_replaced_one_by_one(claude):
+    good = other_week()
+    breakfast_only = next(r.id for r in RECIPES if r.meals == ("breakfast",))
+    bad = {"Sunday:lunch": "unicorn", "Monday:dinner": breakfast_only, "Someday:lunch": good["Sunday:lunch"]}
+    claude.result = reply({**good, **bad})
+    kept = api._claude_week(OPEN)
+    assert not set(bad) & set(kept) and len(kept) > 14
+    assert all(ids(weekly_plan(RECIPES, CAT, OPEN, kept)).values())
+
+
+def test_one_recipe_all_week_is_not_accepted():
+    dinner = next(r.id for r in RECIPES if "dinner" in r.meals)
+    week = ids(weekly_plan(RECIPES, CAT, OPEN, {slot(d, "dinner"): dinner for d in DAYS}))
+    assert Counter(week.values())[dinner] == MAX_REPEATS
+
+
+def test_a_week_over_budget_is_refused_when_the_code_has_a_cheaper_one(claude):
+    cost = lambda week: min(api._basket(week, OPEN, CAT).totals.values())
+    own = weekly_plan(RECIPES, CAT, OPEN)
+    dear = {}
+    costs = api._serving_costs(RECIPES, OPEN)
+    ranked = sorted((r for r in RECIPES if costs[r.id]), key=lambda r: -costs[r.id])
+    for meal in MEALS:
+        for i, d in enumerate(DAYS):
+            dear[slot(d, meal)] = [r.id for r in ranked if meal in r.meals][i // MAX_REPEATS]
+    week = weekly_plan(RECIPES, CAT, OPEN, dear)
+    assert cost(week) > cost(own)
+    claude.result = reply(dear)
+    assert api._claude_week(OPEN)
+    assert api._claude_week(replace(OPEN, target_weekly_budget=cost(own))) == {}
+
+
+@pytest.mark.parametrize("result", [
+    anthropic.APITimeoutError(REQUEST),
+    anthropic.APIConnectionError(request=REQUEST),
+    anthropic.AuthenticationError("no", response=httpx2.Response(401, request=REQUEST), body=None),
+    anthropic.RateLimitError("no", response=httpx2.Response(429, request=REQUEST), body=None),
+    reply({}, stop_reason="refusal"),
+    reply({}, stop_reason="max_tokens"),
+    reply({}),
+    SimpleNamespace(stop_reason="end_turn", usage=None, content=[]),
+    SimpleNamespace(stop_reason="end_turn", usage=None, content=[SimpleNamespace(type="text", text='{"week": [1]}')]),
+])
+def test_any_failure_leaves_the_choice_to_the_code(claude, result):
+    claude.result = result
+    assert api._claude_week(OPEN) == {}
+
+
+def test_without_a_key_claude_is_not_asked(claude, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", " ")
+    assert api._claude_week(OPEN) == {} and not claude.requests
+
+
+def test_only_allowed_recipes_and_no_personal_data_are_sent(claude):
+    claude.result = reply({})
+    p = replace(COMPLETE, meals=("dinner",), allergens=("gluten",), diet="vegetarian", kashrut="keep",
+                neighbourhood="rehavia", weight_kg=73.5)
+    api._claude_week(p)
+    sent = json.loads(claude.requests[0]["messages"][0]["content"])
+    assert set(sent) == {"days", "meals_to_plan", "eating_style", "liked_ingredients", "recipes"}
+    by_id = {r.id: r for r in RECIPES}
+    for listed in sent["recipes"]:
+        assert not recipe_violations(list(by_id[listed["id"]].ingredients), CAT, p.restrictions())
+        assert listed["meals"] == ["dinner"]
+    whole = json.dumps(claude.requests[0]).lower()
+    assert not [w for w in ("rehavia", "73.5", "gluten", "vegetarian", "kashrut", "kosher") if w in whole]
+
+
+def test_cost_of_a_plan():
+    assert claude_planner.Answer({}, 1_000_000, 1_000_000).usd == pytest.approx(.60)

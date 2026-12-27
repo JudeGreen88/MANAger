@@ -60,7 +60,8 @@ If no recipe passes for a shared meal, the app says so and offers `solo` for tha
 
 ### 4.3 One combined shopping list
 1. Sum each ingredient across all meals and all members.
-2. Round **up to the package size once** (`package_size`, `package_unit`).
+2. Round **up to the package size once**, using the chosen chain's package (`backend/data/product_map.csv`);
+   products sold by weight are not rounded.
 3. Pantry staples stay off the list; items with no price in any branch file are excluded from
    every chain's total and marked "price unknown" (rule 6).
 

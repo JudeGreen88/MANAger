@@ -1,4 +1,4 @@
-# MANAger (מנה + manager)
+# ManaGer (מנה + manager)
 
 Source of truth for scope: `MANAger_Product_Specification.md`. If this file and the spec disagree, stop and ask the team.
 
@@ -6,11 +6,11 @@ Source of truth for scope: `MANAger_Product_Specification.md`. If this file and 
 Mobile-first web app for Jerusalem students (19-30, dorms/shared flats, tight budget). It builds a weekly meal plan from a short profile, produces one shopping list, and ranks Shufersal, Rami Levy and Osher Ad from cheapest to most expensive for that basket. The user shops in person at the nearest branch. No delivery, no ordering. Main promise: save money.
 
 ## Stack
-Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate FastAPI backend until Streamlit hits a real limit. UI language: English in V1 core (Hebrew RTL in V1.1).
+Python, Streamlit (`frontend/`), FastAPI (`backend/`), Claude API, Neon Auth login, shared GitHub repo. UI language: English in V1 core (Hebrew RTL in V1.1).
 
 ## Scope
 **V1 core** (build this semester):
-- Auth0 sign-in; saved profile (US1)
+- Neon Auth sign-in (email and password); saved profile (US1)
 - Onboarding: body, training, taste, sensitivities, eating habits, budget (US2-US4)
 - Location by GPS or address/neighbourhood (US5)
 - Weekly plan for chosen meals (breakfast/lunch/dinner), simple recipes (<=30 min, <=8 ingredients), reusing base ingredients across recipes (US6)
@@ -23,7 +23,7 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
 
 **V1.1** (only after all completion criteria pass): list download, meal history, "now" suggestion, private-label vs. brands, over-budget options (keep / cheaper brands / replace 1-2 dishes), Hebrew RTL, promotions/seasons/holidays, roommates household.
 
-**Later / out of scope**: pantry items at home; other plan durations; other cities or chains; families/non-students; splitting a basket across chains; separate backend; delivery or pick-up; medical advice.
+**Later / out of scope**: pantry items at home; other plan durations; other cities or chains; families/non-students; splitting a basket across chains; delivery or pick-up; medical advice.
 
 ## Non-negotiable rules
 1. Test data is always labelled as test data.
@@ -54,9 +54,9 @@ Python, Streamlit, Claude API, Auth0 login, shared GitHub repo. No separate Fast
    2a. Risk-first spike before step 3: price a 15-20 item sample basket from real branch files of the three chains; report coverage, file date and the spread between chains in `docs/price_spike.md`.
 3. Profile and calculation engine (calorie/protein targets, budget ceiling, filters) with tests.
 4. AI plan generation restricted to the catalogue, plus single-meal swap.
-5. Streamlit UI: Auth0, questionnaire, location, plan, ranking, shopping list, check-off, accessibility statement. Test accessibility of the first screens early.
+5. Streamlit UI: sign-in, questionnaire, location, plan, ranking, shopping list, check-off, accessibility statement. Test accessibility of the first screens early.
 6. Hardening and deploy: criteria tests, accessibility check (`docs/accessibility_check.md`), public URL, phone check.
-7. (V1.1, only after steps 1-6 and all eight criteria pass) Roommates household, see `docs/roommates_household.md`. Depends on step 3 (profile and filters) and step 5 (Auth0, UI), and on a chosen shared database.
+7. (V1.1, only after steps 1-6 and all eight criteria pass) Roommates household, see `docs/roommates_household.md`. Depends on step 3 (profile and filters) and step 5 (sign-in, UI), and on a chosen shared database.
 
 ## V1.1 completion criteria: roommates household
 H1. A shared meal passes the strictest common filter: an automated test over allergen, vegetarian/vegan and kashrut combinations (extends criterion 6).
@@ -74,15 +74,38 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Meals | User picks breakfast/lunch/dinner for one week |
 | Language | English V1 core, Hebrew V1.1 |
 | Over budget | V1 core: say it cannot fit; V1.1: three options |
-| Rounding | Up to package size, in code |
+| Rounding | Up to each chain's own package size, in code; food sold by weight is not rounded (2026-12-27) |
 | Missing prices | Excluded everywhere, marked "price unknown" |
 | Kashrut | Recipe-level rule |
 | Savings baseline | Average of the three chains |
 | UI design | Stitch prototype in `design/` (reference only, mock data labelled "Test data"); app stays Streamlit |
+| Name and logo | Written "ManaGer" (was "MANAger"), 2026-12-27; wordmark with a fork as the first m, green `#137C3B` or white, files in `design/logo/`. File, folder, repository, Railway and Stitch project names keep the old spelling |
+| Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own accounts; V1 core "people" only multiplies quantities |
 | Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own Auth0 accounts; V1 core "people" only multiplies quantities |
+| Database | Neon (serverless Postgres) for saved profiles (US1): table `profiles` keyed by Auth0 `sub`, profile as JSONB; `DATABASE_URL` only in `.streamlit/secrets.toml` or env, never committed; setup in `docs/neon_setup.md` |
 | Accessibility | V1 core: build to IS 5568 level AA (WCAG 2.0 A and AA checklist) with an accessibility statement and completion criterion 8, even though the turnover exemption (up to ILS 100,000) probably applies today |
+| Accessibility statement on hold | No personal contact details are published on the site (2026-12-27). The statement needs a contact, so it is not shown yet and criterion 8 stays open (`docs/accessibility_check.md`) |
+| App green | `#137C3B`, with `#0F5F2E` for the large welcome panel (2026-12-27, replaces `#116546` and `#103F31`); brighter, and still passes the 4.5:1 text contrast minimum. `#16A34A` was rejected: 3.30:1 with white |
+| Neon | Services provisioned (`docs/neon.md`); choosing Neon as the shared database for app data is still to be confirmed |
+| Sign-in | Neon Auth, email and password, replaces Auth0 (2026-12-20); users are stored in Neon. The product specification still says Auth0 and needs updating |
+| Daily targets | Mifflin-St Jeor times a training-frequency factor, lose -15% / gain +10% (no deficit under BMI 18.5); protein 0.8-1.8 g/kg by goal and training (`backend/manager/targets.py`). Estimates; factors still to be verified |
+| Railway and code layout | Railway project `MANAger`: environments `production` (branch `main`) and `dev` (branch `dev`), each with services `frontend` and `backend`, root directories `/frontend` and `/backend`; app code is developed in two separate folders, `frontend/` and `backend/` (decided 2026-12-20). Replaces the earlier "no separate backend" scope: `backend/` is a FastAPI service that does all calculation, sign-in checks and data access; `frontend/` is Streamlit and reaches it only over HTTP (`docs/railway.md`) |
+| Price-file library | `israeli-prices` (MIT), 2026-12-27; `il-supermarket-scraper` rejected because its licence forbids commercial use. `backend/scripts/fetch_branch_prices.py` downloads one Talpiot branch per chain (`docs/price_spike.md`) |
+| Real prices | Connected 2026-12-27: `backend/scripts/update_branch_prices.py` writes the mapped products' prices, branch and file date to `backend/data/branch_prices.json` (committed; the server only reads it). A failed chain keeps its last valid prices and date. Each user gets the nearest branches (see "Location and nearest branch"). Refresh is manual, at least weekly |
+| Location and nearest branch | The user picks a neighbourhood or dorms from a list of 65 (`backend/data/neighbourhoods.csv`), 2026-12-27. No GPS and no typed address: a team decision that narrows US5, so the product specification needs updating. Only the neighbourhood is saved. Each chain is priced at its nearest branch among those that sell at least 80% of our mapped products (16 branches in `backend/data/branches.csv`), so the baskets stay comparable. Distance is a straight line from the centre of the neighbourhood, calculated in code (`backend/manager/locations.py`). Profiles saved before this question use the Talpiot branches, and the app says so |
+| Data copies in Neon | `scripts/load_catalogue_to_neon.py` copies ingredients, recipes, products and branch prices to Neon (2026-12-27, `docs/neon.md`); the files in `backend/data/` stay the source of truth and the app reads those |
+| Product map | Each ingredient is mapped to one product per chain in `backend/data/product_map.csv` (2026-12-27): same barcode where possible, otherwise the closest regular product, sold in the last 14 days; produce and meat map to each chain's own by-weight item. 50 of 53 are in all three branches. Matches approved by the team 2026-12-27 (`docs/product_map.md`); the app uses its package sizes. Branches that sell the same product under another code use `backend/data/product_alternatives.csv` (same package, approved by a person); fresh chicken breast at Shufersal Sheli approved 2026-12-27, the rest waits in `docs/product_map.md` |
+| Recipes and kashrut answer | 58 recipes and 56 ingredients, still test data, from the team's list (`docs/recipe_candidates.md`), 2026-12-27. Recipes that mix meat and dairy may exist in the app but are shown only to users who answer "Kashrut is not a factor for me"; the question has no default, and a missing answer is treated as keeping kashrut. Fish and sesame added to the allergens users can mark. Recipes and nutrition stay labelled test data |
+| Ingredient reuse | The plan prefers recipes whose ingredients are already being bought, and liked foods; a recipe appears at most twice a week while others are left (`backend/manager/planner.py`) |
+| Claude chooses the meals (US6) | Claude suggests the week and code is the backup (2026-12-27, `docs/claude_planner.md`). It gets only recipes that passed the code filters, with facts calculated in code, plus the meals, eating style and liked foods; no name, contact, area, body data, allergies or kashrut answer. Code checks every choice, fills the rest, and refuses a week over the budget ceiling if its own week is cheaper. Asked only when answers are saved; the choices are stored in the profile (`claude_week`). Model `claude-haiku-5-5`, because the specification asks for a small model. Without `ANTHROPIC_API_KEY`, or on any error, the code chooses |
+| Production site | https://frontend-production-35b3997b.up.railway.app, deployed from `main` (2026-12-27). It shares the Neon database and the Claude key with `dev` (`docs/railway.md`). `dev` is merged into `main` only after an explicit approval |
+| Swap a meal (US8) | The swap button of a meal suggests 3 recipes at a time that pass the same code filters, with the change in the cheapest basket (2026-12-27). Swaps are saved with the profile (`swaps`), can be undone, and are dropped when a questionnaire answer changes. An amount that changes on the shopping list has to be checked off again |
+| Where to buy | The weekly plan opens with the chain ranking (branch, price-file date, total, budget) and a button to the shopping tab at its top and bottom, because users did not find the shopping tab (2026-12-27) |
+| Johan's design, visuals only | From Johan's draft PR 13 the app takes the home page, the green cards, the read-only public sample week and the photo style, on `feature/design-and-shopping` (2026-12-27). Recipe discovery (likes and dislikes that change the plan) is left out: planner, profile, stored data, prices and sign-in are unchanged. The sample week uses the same dated branch prices as the app |
+| Recipe photos | One photo per recipe in `frontend/static/recipes/<recipe id>.webp`, shown in the weekly plan; a test checks that none is missing. Photos added on 2026-12-27 were generated with AI in Google Stitch to match Johan's, showing only the recipe's own ingredients. They are illustrations: allergens and kashrut are decided by code, never by a photo |
+| Open: two profile stores | The Database row (`profiles`, Auth0 `sub`, `backend/manager/db.py`) predates the Neon Auth sign-in; the app uses `user_profiles` (`backend/manager/profile_store.py`). Team to keep one |
 
-**Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and Auth0 limits).
+**Open**: cost per weekly plan (first real week $0.0023; average not measured, `python -m scripts.try_claude_planner 50`); whether Claude's weeks cost more than the code's (not measured); nutrition data source; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and sign-in screen limits).
 
 ## Team and conventions
 Roles: price data; catalogue and AI prompt; interface and integration. Keep commits small, add a decision-log line whenever a decision changes. Test command: `python -m pytest -q` (activate `.venv` first).

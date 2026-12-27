@@ -1,0 +1,57 @@
+id,name_en,name_he,category,allergens,kashrut,non_kosher,is_meat_or_fish,is_animal_product,kcal_100g,protein_100g,carbs_100g,fat_100g,package_size,package_unit,pantry_staple,code_shufersal,code_rami_levy,code_osher_ad,is_test_data
+pasta,Pasta,פסטה,grains,gluten,pareve,false,false,false,350,12,71,1.5,500,g,false,7290000060248,7290000060248,7290000060248,true
+rice,White rice,אורז לבן,grains,,pareve,false,false,false,360,7,79,0.6,1000,g,false,7290000211442,7290000211442,7290000211442,true
+oats,Oats,שיבולת שועל,grains,gluten,pareve,false,false,false,380,13,67,7,500,g,false,7296073732426,7290119670819,7290015347952,true
+bread,Sliced bread,לחם פרוס,grains,gluten,pareve,false,false,false,250,9,49,3,750,g,false,7290018500361,7290018500361,7290018500361,true
+chicken_breast,Chicken breast,חזה עוף,meat,,meat,false,true,true,165,31,0,3.6,1000,g,false,7290002684053,7290002684213,7290002069041,true
+eggs,Eggs,ביצים,dairy_eggs,eggs,pareve,false,false,true,143,13,1,10,12,unit,false,7290001201589,742259241901,7290011778422,true
+cottage,Cottage cheese,גבינת קוטג',dairy_eggs,dairy,dairy,false,false,true,98,11,3.4,4.3,250,g,false,7290004127329,7290004127329,7290004127329,true
+milk,Milk,חלב,dairy_eggs,dairy,dairy,false,false,true,60,3.2,4.8,3,1000,ml,false,7290004131074,7290004131074,7290004131074,true
+tuna_can,Canned tuna,טונה בקופסה,canned,fish,pareve,false,true,true,116,26,0,1,160,g,false,7290015039338,7290002603016,7290002603016,true
+chickpeas_can,Canned chickpeas,חומוס שימורים,canned,,pareve,false,false,false,139,7,23,2.6,230,g,false,7290112357113,7290112357113,7290112357113,true
+tofu,Tofu,טופו,protein,soy,pareve,false,false,false,76,8,1.9,4.8,300,g,false,7290003726615,7290003726615,7290003726615,true
+tomato,Tomato,עגבנייה,vegetables,,pareve,false,false,false,18,0.9,3.9,0.2,1000,g,false,7290000000022,7290000000100,7290009000122,true
+cucumber,Cucumber,מלפפון,vegetables,,pareve,false,false,false,15,0.7,3.6,0.1,1000,g,false,7290000000046,7290000000101,7290009000207,true
+onion,Onion,בצל,vegetables,,pareve,false,false,false,40,1.1,9.3,0.1,1000,g,false,7290000000480,7290000000108,7290009000900,true
+tahini,Tahini,טחינה,spreads,sesame,pareve,false,false,false,595,17,21,54,500,g,false,7296073734345,7290020030290,7290104066566,true
+peanut_butter,Peanut butter,חמאת בוטנים,spreads,nuts,pareve,false,false,false,588,25,20,50,340,g,false,7290113197169,7290113197169,7290113197169,true
+olive_oil,Olive oil,שמן זית,pantry,,pareve,false,false,false,884,0,0,100,750,ml,true,,,,true
+salt,Salt,מלח,pantry,,pareve,false,false,false,0,0,0,0,1000,g,true,,,,true
+garlic,Garlic,שום,vegetables,,pareve,false,false,false,149,6.4,33,0.5,190,g,false,7290000000411,7290000000411,7290000000411,true
+red_pepper,Red pepper,פלפל אדום,vegetables,,pareve,false,false,false,31,1,6,0.3,160,g,false,7290000000091,7290000000104,7290009001501,true
+carrot,Carrot,גזר,vegetables,,pareve,false,false,false,41,0.9,9.6,0.2,80,g,false,7290011128005,7290000000102,7290009000313,true
+zucchini,Zucchini,קישוא,vegetables,,pareve,false,false,false,17,1.2,3.1,0.3,200,g,false,7290000000824,7290000000107,7290009001808,true
+lemon,Lemon,לימון,fruit,,pareve,false,false,false,29,1.1,9.3,0.3,100,g,false,7290000964492,7290000000117,7290009005301,true
+banana,Banana,בננה,fruit,,pareve,false,false,false,89,1.1,22.8,0.3,120,g,false,7290000964775,7290000000134,7290009005417,true
+parsley,Parsley,פטרוזיליה,vegetables,,pareve,false,false,false,36,3,6.3,0.8,50,g,false,7290016334579,7290122182002,7290016334579,true
+mushrooms,Mushrooms,פטריות שמפיניון,vegetables,,pareve,false,false,false,22,3.1,3.3,0.3,600,g,false,7290013215925,7290013215925,7290020174918,true
+spinach,Spinach leaves,עלי תרד,vegetables,,pareve,false,false,false,23,2.9,3.6,0.4,200,g,false,7296073320395,7290106723689,7290003996742,true
+broccoli,Broccoli,ברוקולי קפוא,vegetables,,pareve,false,false,false,34,2.8,6.6,0.4,800,g,false,7296073692621,7290018564172,7290019981855,true
+noodles,Wheat noodles,אטריות,grains,gluten,pareve,false,false,false,350,12,71,1.5,400,g,false,7290000060163,7290000060163,7290000060163,true
+bulgur,Bulgur,בורגול,grains,gluten,pareve,false,false,false,342,12.3,75.9,1.3,1000,g,false,7290100700419,7290020238283,835811000150,true
+oats_gf,Gluten-free oats,שיבולת שועל ללא גלוטן,grains,,pareve,false,false,false,380,13,67,7,500,g,false,7296073497721,7290017325798,,true
+pita,Pita,פיתה,grains,gluten,pareve,false,false,false,275,9,55.7,1.2,10,unit,false,7290018540329,7290018540329,7290018540329,true
+tortillas,Wheat tortilla,טורטייה,grains,gluten,pareve,false,false,false,310,8,50,8,10,unit,false,8697826469092,8697826469092,8697826469092,true
+rice_cakes,Rice cakes,פריכיות אורז,grains,,pareve,false,false,false,387,8.2,81.5,2.8,140,g,false,7290000068343,7290000068343,7290000068343,true
+chickpea_flour,Chickpea flour,קמח חומוס,grains,,pareve,false,false,false,387,22,58,6.7,500,g,false,7297488098152,7297488098152,,true
+kidney_beans_can,Canned kidney beans,שעועית אדומה,canned,,pareve,false,false,false,120,8,20,0.6,230,g,false,7290112357106,7290112357106,7290112357106,true
+corn_can,Canned corn,תירס,canned,,pareve,false,false,false,85,2.7,17,1.3,335,g,false,7290000208329,7290000208329,7290000208329,true
+tomato_sauce,Tomato sauce,רוטב עגבניות,canned,,pareve,false,false,false,45,1.5,9,0.2,240,g,false,7290000208022,7290000208022,7290000208022,true
+coconut_milk,Coconut milk or cream,קרם קוקוס,canned,,pareve,false,false,false,180,1.6,3,18,400,ml,false,7290122590685,7290015603546,7290015603546,true
+olives,Olives,זיתים,canned,,pareve,false,false,false,145,1,3.8,15.3,340,g,false,7290113192324,7290113192324,7290113192324,true
+white_cheese,White cheese 5%,גבינה לבנה,dairy_eggs,dairy,dairy,false,false,true,95,9,4,5,250,g,false,7290000048185,7290000048185,7290000048185,true
+yogurt,Plain yogurt,יוגורט,dairy_eggs,dairy,dairy,false,false,true,61,3.5,4.7,3.3,200,g,false,7290000057149,7290000057149,7290000057149,true
+grated_cheese,Grated mozzarella,מוצרלה מגורדת,dairy_eggs,dairy,dairy,false,false,true,290,23,2.5,22,300,g,false,7290000554600,7290000554600,7290000554600,true
+bulgarian_cheese,Bulgarian cheese,גבינה בולגרית,dairy_eggs,dairy,dairy,false,false,true,110,14,3,5,250,g,false,7290002107798,7290002107798,7290002107798,true
+cooking_cream,Cooking cream,שמנת לבישול,dairy_eggs,dairy,dairy,false,false,true,165,2.8,4,15,250,ml,false,7290105362339,7290105362339,7290105362339,true
+hummus_ready,Ready hummus,חומוס מוכן,spreads,sesame,pareve,false,false,false,250,7,12,19,700,g,false,7290106576537,7290106576537,7290106576537,true
+soy_sauce,Soy sauce,רוטב סויה,sauces,soy|gluten,pareve,false,false,false,55,8,5,0,290,ml,false,7290116534244,7290116534244,7290116534244,true
+honey,Honey,דבש,spreads,,pareve,false,false,true,304,0.3,82,0,250,g,false,7296073179863,7290015834483,7290012359613,true
+date_syrup,Date syrup (silan),סילאן,spreads,,pareve,false,false,false,290,1,72,0,385,g,false,7290113190863,7290122591224,7290113190863,true
+salmon,Salmon fillet,פילה סלמון,fish,fish,pareve,false,true,true,208,20,0,13,150,g,false,7290000939995,7290001464052,7290001690260,true
+ground_beef,Ground beef,בשר בקר טחון,meat,,meat,false,true,true,230,18,0,17.5,500,g,false,7296073747574,7290119951291,7290008761925,true
+chia,Chia seeds,זרעי צ׳יה,seeds_nuts,,pareve,false,false,false,486,16.5,42,30.7,300,g,false,7296073773696,7290018724804,,true
+walnuts,Walnuts,אגוזי מלך,seeds_nuts,nuts,pareve,false,false,false,654,15,14,65,200,g,false,7296073705895,7290018566206,7290001970485,true
+sunflower_seeds,Sunflower seeds,גרעיני חמנייה קלופים,seeds_nuts,,pareve,false,false,false,584,21,20,51,250,g,false,7296073706304,7290018566336,7290009068955,true
+coconut_flakes,Ground coconut,קוקוס טחון,seeds_nuts,,pareve,false,false,false,660,7,24,64.5,100,g,false,7290002319061,7290119670420,7290015347068,true
+spices,Spice mix,תערובת תבלינים,pantry,,pareve,false,false,false,250,10,45,7,100,g,true,,,,true
