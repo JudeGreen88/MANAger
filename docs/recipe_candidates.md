@@ -124,6 +124,45 @@ Meat with dairy. No pork or seafood: none was found in the three branch files.
 - **#59:** Brown the beef with the chopped onion and garlic in a non-stick pan. Add the tomato sauce and spices and simmer for 15 minutes. Cook the pasta as the package says, mix and sprinkle the cheese on top.
 - **#60:** Cook the rice, covered, for 15 minutes. Fry the diced chicken in the oil with the spices until cooked through. Mix the yogurt with the lemon juice, crushed garlic and diced cucumber and serve on the chicken and rice.
 
+## F. Proposed 2026-12-27, not in the app (waiting for the team's approval)
+Eight vegan and gluten-free recipes, for the users with the fewest choices. They use only ingredients that are already
+in the catalogue and have a price in all three Talpiot branches. Written by Claude; nobody has cooked them. Same rules
+and calculations as above.
+
+| # | Recipe | Meals | Min | Ingredients per person | Diet | Contains | Kosher rule | ILS |
+|---|---|---|---|---|---|---|---|---|
+| 61 | Rice cakes with tahini, banana and date syrup | breakfast | 5 | 40 g rice cakes, 20 g raw tahini, 100 g banana, 10 g date syrup (silan) | vegan | sesame | yes | 4.2 |
+| 62 | Rice cakes with crushed chickpeas and tomato | breakfast, dinner | 10 | 40 g rice cakes, 115 g canned chickpeas, 100 g tomato, 15 g lemon, 5 ml olive oil, 1 g spice mix | vegan | none | yes | 7.4 |
+| 63 | Kidney bean, corn and pepper salad | lunch, dinner | 10 | 230 g canned kidney beans, 80 g canned corn, 120 g red pepper, 30 g onion, 20 g lemon, 10 ml olive oil, 1 g salt | vegan | none | yes | 11.6 |
+| 64 | Chickpeas and broccoli with garlic and lemon on rice | lunch, dinner | 25 | 70 g white rice, 150 g canned chickpeas, 150 g broccoli, 5 g garlic, 20 g lemon, 8 ml olive oil, 1 g salt | vegan | none | yes | 9.6 |
+| 65 | Tofu in sweet tomato sauce on rice | lunch, dinner | 30 | 70 g white rice, 150 g tofu, 120 g red pepper, 80 g carrot, 80 g tomato sauce, 10 g date syrup (silan), 5 g garlic, 8 ml olive oil | vegan | soy | yes | 9.8 |
+| 66 | Vegetable rice with peanut sauce | lunch, dinner | 25 | 75 g white rice, 80 g carrot, 120 g zucchini, 80 g red pepper, 35 g peanut butter, 15 g lemon, 5 g garlic, 5 ml olive oil | vegan | nuts | yes | 4.6 |
+| 67 | One-pot tomato rice with chickpeas and olives | lunch, dinner | 30 | 75 g white rice, 120 g tomato sauce, 120 g zucchini, 115 g canned chickpeas, 25 g olives, 55 g onion, 5 g garlic, 2 g spice mix | vegan | none | yes | 9.1 |
+| 68 | Thick bean and carrot soup | lunch, dinner | 30 | 150 g canned kidney beans, 150 g tomato sauce, 100 g carrot, 40 g white rice, 55 g onion, 5 g garlic, 5 ml olive oil, 2 g spice mix | vegan | none | yes | 8.7 |
+
+- **#61:** Spread the tahini on the rice cakes, top with sliced banana and pour the date syrup over.
+- **#62:** Drain the chickpeas and crush them with a fork with the lemon juice, oil and spices. Spread on the rice cakes and top with sliced tomato.
+- **#63:** Drain and rinse the beans and corn. Dice the pepper and onion and mix everything with the lemon juice, oil and salt.
+- **#64:** Cook the rice, covered, for 15 minutes. Fry the broccoli in small florets in the oil for 8 minutes with a little water. Add the garlic and drained chickpeas for 4 minutes, then the lemon juice and salt. Serve on the rice.
+- **#65:** Cook the rice, covered, for 15 minutes. Fry the diced tofu in the oil until golden, about 8 minutes. Add the sliced pepper and carrot for 6 minutes, then the garlic, tomato sauce and date syrup, and simmer for 5 minutes. Serve on the rice.
+- **#66:** Cook the rice, covered, for 15 minutes. Fry the carrot, zucchini and pepper in thin strips in the oil for 8 minutes, with the garlic for the last minute. Mix the peanut butter, lemon juice and 3 tablespoons of hot water, and stir into the vegetables and rice.
+- **#67:** Cook the chopped onion, zucchini and garlic in a non-stick pot for 5 minutes. Add the rice, tomato sauce, spices and 200 ml of water, cover and cook on low heat for 18 minutes. Add the drained chickpeas and olives for the last 3 minutes.
+- **#68:** Fry the chopped onion and grated carrot in the oil for 5 minutes. Add the garlic, spices, tomato sauce, rice and 400 ml of water, cover and simmer for 18 minutes. Add the drained beans for the last 5 minutes.
+
+**Effect**, code's own plan, three meals a day: meals of the second week that were also in the first, and the cheapest
+Talpiot basket of the second week.
+
+| User | Today | With the eight |
+|---|---|---|
+| No gluten | 1 of 21, 322 ILS | 0 of 21, 233 ILS |
+| Vegan | 2 of 21, 250 ILS | 0 of 21, 262 ILS |
+| Vegetarian and no gluten | 8 of 21, 306 ILS | 0 of 21, 232 ILS |
+| Vegan and no gluten | 17 of 21, 264 ILS | 2 of 21, 250 ILS |
+| Keeps kashrut, no other limit | 0 of 21, 205 ILS | 0 of 21, 249 ILS |
+
+The last row costs more because the planner counts new ingredients, not shekels. The budget ceiling still holds.
+Before they enter the app each one needs a Hebrew name and steps, and a photo.
+
 ## Variety
 Number of recipes for breakfast / lunch / dinner. All rows but the first also keep kashrut.
 
