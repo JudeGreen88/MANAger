@@ -25,6 +25,7 @@ from manager.catalogue import load_catalogue
 from manager.neon_services import load_env
 from manager.planner import DAYS, weekly_plan
 from manager.portions import portion
+from manager.product_map import by_ingredient, load_map
 from manager.recipes import load_recipes, nutrition
 from manager.targets import daily_targets
 
@@ -39,7 +40,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="MANAger API", lifespan=lifespan)
 
 CHAIN_NAMES = {"shufersal": "Shufersal", "rami_levy": "Rami Levy", "osher_ad": "Osher Ad"}
-ALLERGEN_ORDER = ("gluten", "dairy", "nuts", "eggs", "soy")
+ALLERGEN_ORDER = ("gluten", "dairy", "nuts", "eggs", "soy", "fish", "sesame")
 DATABASE_PROBLEM = "Could not reach the database."
 
 
@@ -66,7 +67,7 @@ class ProfileIn(BaseModel):
     style: Optional[str] = None
     allergens: List[str] = []
     diet: Optional[str] = "none"
-    kosher: bool = False
+    kashrut: Optional[str] = None
     current_weekly_spend: Optional[float] = None
     target_weekly_budget: Optional[float] = None
     flexibility_percent: Optional[int] = 0
@@ -135,6 +136,7 @@ def options() -> dict:
         "styles": p.STYLES,
         "meals": p.MEALS,
         "diets": p.DIETS,
+        "kashrut": p.KASHRUT_ANSWERS,
         "flexibility_percent": p.FLEXIBILITY_PERCENT,
         "allergens": ALLERGEN_ORDER,
         "foods": [
@@ -239,17 +241,23 @@ def get_plan(session: tuple = Depends(signed_in)) -> dict:
 
 def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
     prices = shopping.load_prices()
-    items = shopping.shopping_list(servings, profile.people, catalogue)
+    products = by_ingredient(load_map())
+    items = shopping.shopping_list(servings, profile.people, catalogue, products)
     result = shopping.compare(items, prices)
     cheapest = min(result.totals.values())
     ceiling = profile.budget_ceiling()
     return {
-        "is_test_data": prices.is_test_data,
-        "price_date": prices.price_date.isoformat(),
-        "stale": shopping.is_stale(prices, date.today()),
         "unknown": [catalogue[i].name_en for i in result.unknown],
         "chains": [
-            {"id": c, "name": CHAIN_NAMES[c], "total": total} for c, total in result.totals.items()
+            {
+                "id": c,
+                "name": CHAIN_NAMES[c],
+                "total": total,
+                "branch": prices.branches[c].name,
+                "file_date": prices.branches[c].file_date.isoformat(),
+                "stale": prices.branches[c].is_stale(date.today()),
+            }
+            for c, total in result.totals.items()
         ],
         "baseline": result.baseline,
         "saving": result.saving,
@@ -259,13 +267,17 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
             {
                 "id": item.ingredient_id,
                 "name": catalogue[item.ingredient_id].name_en,
-                "packages": item.packages,
-                "package_size": catalogue[item.ingredient_id].package_size,
                 "unit": catalogue[item.ingredient_id].package_unit,
                 "needed": item.needed,
-                "prices": {
-                    c: None if item.ingredient_id in result.unknown
-                    else shopping.price_of(item, c, prices)
+                "chains": {
+                    c: {
+                        "available": item.packages[c] is not None,
+                        "sold_by_weight": products[item.ingredient_id][c].sold_by_weight,
+                        "packages": item.packages[c],
+                        "package_size": products[item.ingredient_id][c].package_size,
+                        "price": None if item.ingredient_id in result.unknown
+                        else shopping.price_of(item, c, prices),
+                    }
                     for c in result.totals
                 },
             }

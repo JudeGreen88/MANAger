@@ -77,11 +77,10 @@ def test_fill_save_edit_and_delete(backend):
     app = create_account(start())
     for name in FORM_NUMBERS:
         app.number_input(key=f"q_{name}").set_value(getattr(COMPLETE, name))
-    for name in ("sex", "goal", "style", "diet", "flexibility_percent"):
+    for name in ("sex", "goal", "style", "diet", "kashrut", "flexibility_percent"):
         app.radio(key=f"q_{name}").set_value(getattr(COMPLETE, name))
     for name in ("training_types", "liked", "disliked", "meals", "allergens"):
         app.multiselect(key=f"q_{name}").set_value(list(getattr(COMPLETE, name)))
-    app.checkbox(key="q_kosher").check()
     click(app, "Save my profile")
     assert db["test-id"] == COMPLETE
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)

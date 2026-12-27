@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, FrozenSet, List
 
-ALLERGENS = {"gluten", "dairy", "nuts", "eggs", "soy"}
+ALLERGENS = {"gluten", "dairy", "nuts", "eggs", "soy", "fish", "sesame"}
 KASHRUT_KINDS = {"meat", "dairy", "pareve"}
 CHAINS = ("shufersal", "rami_levy", "osher_ad")
 
@@ -36,7 +36,7 @@ class Ingredient:
     protein_100g: float
     carbs_100g: float
     fat_100g: float
-    package_size: float
+    package_size: float  # typical; the shopping list uses each chain's own (product_map)
     package_unit: str  # g / ml / unit
     pantry_staple: bool  # excluded from shopping list
     product_codes: Dict[str, str]  # chain -> barcode/item code ("" = unmapped)

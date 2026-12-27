@@ -10,7 +10,7 @@ COMPLETE = Profile(  # test data
     age=23, height_cm=170, weight_kg=65.5, sex="female", training_per_week=2,
     training_types=("cardio",), goal="maintain", liked=("pasta",), disliked=("tofu",),
     meals=("lunch", "dinner"), style="healthy", allergens=("dairy",), diet="vegetarian",
-    kosher=True, current_weekly_spend=300, target_weekly_budget=250,
+    kashrut="keep", current_weekly_spend=300, target_weekly_budget=250,
     flexibility_percent=10, people=1,
 )
 
@@ -31,11 +31,24 @@ def test_restrictions_follow_the_answers():
     assert r.allergens == {"dairy"} and r.vegetarian and r.kosher and not r.vegan
 
 
+
+@pytest.mark.parametrize("answer,kosher_only", [("keep", True), (None, True), ("not_a_factor", False)])
+def test_only_an_explicit_answer_allows_non_kosher_recipes(answer, kosher_only):
+    assert replace(COMPLETE, kashrut=answer).restrictions().kosher is kosher_only
+
+
+@pytest.mark.parametrize("old,answer", [(True, "keep"), (False, None)])
+def test_old_kashrut_checkbox_is_read_safely(old, answer):
+    stored = {k: v for k, v in COMPLETE.to_dict().items() if k != "kashrut"}
+    assert Profile.from_dict({**stored, "kosher": old}).kashrut == answer
+
+
 @pytest.mark.parametrize("change,label", [
     ({"age": None}, "Age"),
     ({"height_cm": 20}, "Height"),
     ({"meals": ()}, "Meals"),
     ({"sex": None}, "Sex"),
+    ({"kashrut": None}, "Kashrut"),
     ({"disliked": ("pasta",)}, "Foods"),
     ({"flexibility_percent": 50}, "Budget flexibility"),
 ])

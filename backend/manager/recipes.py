@@ -11,13 +11,12 @@ from pathlib import Path
 from typing import Dict, List, NamedTuple, Tuple
 
 from manager.catalogue import Ingredient, unmatched_ids
-from manager.filters import Restrictions, recipe_violations
 from manager.profile import MEALS
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "recipes.json"
 MAX_MINUTES = 30
 MAX_INGREDIENTS = 8
-UNIT_GRAMS = {"eggs": 50}  # working assumption for ingredients counted in units
+UNIT_GRAMS = {"eggs": 50, "pita": 100, "tortillas": 45}  # working assumptions, for items counted in units
 
 
 class RecipeError(ValueError):
@@ -57,8 +56,6 @@ def _check(recipe: Recipe, catalogue: Dict[str, Ingredient]) -> None:
         problem = "quantities must be above 0"
     elif any(catalogue[i].package_unit == "unit" and i not in UNIT_GRAMS for i in ids):
         problem = "a unit ingredient has no weight in UNIT_GRAMS"
-    elif recipe_violations(ids, catalogue, Restrictions(kosher=True)):
-        problem = "is not kosher"
     if problem:
         raise RecipeError(f"{recipe.id}: {problem}")
 

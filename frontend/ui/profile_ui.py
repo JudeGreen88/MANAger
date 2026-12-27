@@ -13,8 +13,10 @@ LABELS = {
     "lose": "Lose weight", "maintain": "Keep my weight", "gain": "Gain muscle",
     "healthy": "Healthy", "relaxed": "Relaxed",
     "breakfast": "Breakfast", "lunch": "Lunch", "dinner": "Dinner",
-    "gluten": "Gluten", "dairy": "Dairy (lactose)", "nuts": "Nuts", "eggs": "Eggs", "soy": "Soy",
+    "gluten": "Gluten", "dairy": "Dairy (lactose)", "nuts": "Nuts and peanuts",
+    "eggs": "Eggs", "soy": "Soy", "fish": "Fish", "sesame": "Sesame",
     "none": "No special diet", "vegetarian": "Vegetarian", "vegan": "Vegan",
+    "keep": "I keep kashrut", "not_a_factor": "Kashrut is not a factor for me",
     0: "Strict: never over", 10: "Flexible: up to 10% over",
 }
 SAVE_FAILED = "Error: could not reach the database. Your answers were not saved. Try again."
@@ -80,9 +82,10 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
             allergens=_many("Sensitivities and allergies", "allergens",
                             options["allergens"], saved),
             diet=_one("Diet", "diet", options["diets"], saved),
-            kosher=st.checkbox("I keep kashrut", value=saved.get("kosher", False), key="q_kosher"),
+            kashrut=_one("Kashrut", "kashrut", options["kashrut"], saved),
         )
-        st.caption("Product certification is not checked. Always read the product label.")
+        st.caption("Recipes that mix meat and dairy are shown only if kashrut is not a factor for "
+                   "you. Product certification is not checked. Always read the product label.")
         st.subheader("Budget")
         answers.update(
             current_weekly_spend=_number("current_weekly_spend", saved, numbers),
@@ -124,7 +127,7 @@ def summary(token: str, saved: dict, options: dict) -> None:
         f"People: {profile['people']}\n"
         f"Sensitivities: {_listed(profile['allergens'])}\n"
         f"Diet: {LABELS[profile['diet']]}\n"
-        f"Kashrut: {'Yes' if profile['kosher'] else 'No'}\n"
+        f"Kashrut: {LABELS[profile['kashrut']]}\n"
         f"Liked: {_listed(profile['liked'], food_names)}\n"
         f"Disliked: {_listed(profile['disliked'], food_names)}"
     )

@@ -1,4 +1,4 @@
-"""The week's shopping list and chain ranking (rules 3 and 6-8), test prices."""
+"""The week's shopping list and chain ranking (rules 3 and 5-8)."""
 from __future__ import annotations
 
 import json
@@ -8,21 +8,32 @@ from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional
 
 from manager.catalogue import CHAINS, Ingredient
+from manager.product_map import Product
 
-DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "test_prices.json"
+# Written by scripts/update_branch_prices.py from the chains' published price files.
+PRICES_PATH = Path(__file__).resolve().parent.parent / "data" / "branch_prices.json"
 MAX_PRICE_AGE_DAYS = 7
 
 
+class Branch(NamedTuple):
+    name: str
+    file_date: date
+
+    def is_stale(self, today: date) -> bool:
+        return (today - self.file_date).days > MAX_PRICE_AGE_DAYS
+
+
 class Prices(NamedTuple):
-    per_package: Dict[str, Dict[str, float]]  # ingredient -> chain -> shekels
-    price_date: date
-    is_test_data: bool
+    # ingredient -> chain -> shekels for that chain's package, or per kg if sold by weight
+    per_package: Dict[str, Dict[str, float]]
+    branches: Dict[str, Branch]  # chain -> where the prices come from
 
 
 class Item(NamedTuple):
     ingredient_id: str
     needed: float
-    packages: int
+    # chain -> whole packages, or kilograms if sold by weight; None if the chain has no product
+    packages: Dict[str, Optional[float]]
 
 
 class Comparison(NamedTuple):
@@ -35,24 +46,36 @@ class Comparison(NamedTuple):
         return round(self.baseline - min(self.totals.values()), 2)
 
 
-def load_prices(path: Path = DEFAULT_PATH) -> Prices:
+def load_prices(path: Path = PRICES_PATH) -> Prices:
+    """The last valid prices of all three branches, however old they are."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    return Prices(data["prices"], date.fromisoformat(data["price_date"]), data["is_test_data"])
+    per_package: Dict[str, Dict[str, float]] = {}
+    for chain in CHAINS:
+        for ingredient_id, price in data[chain]["prices"].items():
+            per_package.setdefault(ingredient_id, {})[chain] = price
+    return Prices(per_package, {
+        c: Branch(data[c]["branch"], date.fromisoformat(data[c]["file_date"])) for c in CHAINS
+    })
 
 
-def is_stale(prices: Prices, today: date) -> bool:
-    return (today - prices.price_date).days > MAX_PRICE_AGE_DAYS
+def packages(needed: float, product: Product) -> Optional[float]:
+    """How much to buy: whole packages, or the exact amount if sold by weight."""
+    if not product.item_code:
+        return None
+    count = needed / product.package_size
+    return count if product.sold_by_weight else math.ceil(count - 1e-9)
 
 
 def shopping_list(servings: Iterable[Dict[str, float]], people: int,
-                  catalogue: Dict[str, Ingredient]) -> List[Item]:
-    """Sum all servings, drop pantry staples, round up to whole packages."""
+                  catalogue: Dict[str, Ingredient],
+                  products: Dict[str, Dict[str, Product]]) -> List[Item]:
+    """Sum all servings, drop pantry staples, round up to each chain's own packages."""
     needed: Dict[str, float] = {}
     for serving in servings:
         for ingredient_id, quantity in serving.items():
             needed[ingredient_id] = needed.get(ingredient_id, 0) + quantity * people
     return [
-        Item(i, q, math.ceil(q / catalogue[i].package_size - 1e-9))
+        Item(i, q, {c: packages(q, products[i][c]) for c in CHAINS})
         for i, q in sorted(needed.items())
         if not catalogue[i].pantry_staple
     ]
@@ -60,7 +83,8 @@ def shopping_list(servings: Iterable[Dict[str, float]], people: int,
 
 def price_of(item: Item, chain: str, prices: Prices) -> Optional[float]:
     each = prices.per_package.get(item.ingredient_id, {}).get(chain)
-    return None if each is None else round(each * item.packages, 2)
+    count = item.packages[chain]
+    return None if each is None or count is None else round(each * count, 2)
 
 
 def compare(items: List[Item], prices: Prices) -> Comparison:

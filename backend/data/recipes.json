@@ -171,40 +171,6 @@
    "steps": "Boil the pasta. Cook the chicken through with onion and tomato."
   },
   {
-   "id": "tuna_pasta",
-   "name": "Tuna tomato pasta",
-   "meals": [
-    "lunch",
-    "dinner"
-   ],
-   "minutes": 20,
-   "ingredients": {
-    "pasta": 90,
-    "tuna_can": 100,
-    "tomato": 200,
-    "onion": 50,
-    "olive_oil": 8,
-    "salt": 2
-   },
-   "steps": "Boil the pasta and toss with the tuna and tomato sauce."
-  },
-  {
-   "id": "tuna_salad",
-   "name": "Tuna salad sandwich",
-   "meals": [
-    "lunch"
-   ],
-   "minutes": 10,
-   "ingredients": {
-    "tuna_can": 100,
-    "bread": 100,
-    "cucumber": 100,
-    "onion": 30,
-    "olive_oil": 5
-   },
-   "steps": "Mix the tuna with the chopped vegetables and fill the bread."
-  },
-  {
    "id": "chickpea_salad",
    "name": "Chickpea salad",
    "meals": [
@@ -238,6 +204,804 @@
     "salt": 2
    },
    "steps": "Boil the pasta, add cooked tomato and top with cottage cheese."
+  },
+  {
+   "id": "shakshuka",
+   "name": "Shakshuka with pita",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "tomato": 240,
+    "onion": 55,
+    "red_pepper": 80,
+    "garlic": 5,
+    "eggs": 2,
+    "olive_oil": 10,
+    "spices": 3,
+    "pita": 1
+   },
+   "steps": "Slice the onion and pepper and crush the garlic. Fry the onion and pepper in the oil for 5 minutes. Add the garlic, diced tomatoes and spices and simmer for 8 minutes. Make small wells, crack in the eggs, cover and cook on low heat for 5 to 7 minutes. Serve with the warmed pita."
+  },
+  {
+   "id": "pates_tomate_fromage",
+   "name": "Pasta with tomato sauce and cheese",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pasta": 120,
+    "tomato_sauce": 80,
+    "onion": 55,
+    "garlic": 5,
+    "grated_cheese": 30,
+    "olive_oil": 10
+   },
+   "steps": "Fry the chopped onion and garlic in the oil for 4 minutes, add the tomato sauce and simmer for 8 minutes. Cook the pasta as the package says and drain it. Mix with the sauce, sprinkle the cheese on top, cover and leave for 1 minute to melt."
+  },
+  {
+   "id": "taboule_pois_chiches",
+   "name": "Chickpea tabbouleh",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "bulgur": 70,
+    "tomato": 120,
+    "cucumber": 150,
+    "parsley": 25,
+    "lemon": 50,
+    "olive_oil": 10,
+    "chickpeas_can": 80
+   },
+   "steps": "Cover the bulgur with boiling water and leave for 15 minutes. Dice the tomato and cucumber, chop the parsley and drain the chickpeas. Fluff the bulgur with a fork and mix everything with the lemon juice and oil."
+  },
+  {
+   "id": "houmous_pita",
+   "name": "Homemade hummus with pita",
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "chickpeas_can": 150,
+    "tahini": 30,
+    "lemon": 50,
+    "garlic": 5,
+    "pita": 2,
+    "olive_oil": 10
+   },
+   "steps": "Drain and rinse the chickpeas. Blend them with the tahini, lemon juice and garlic, adding a few spoons of cold water until smooth. Pour the oil on top and serve with the warmed pita."
+  },
+  {
+   "id": "omelette_courgettes",
+   "name": "Zucchini omelette with salad",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "eggs": 2,
+    "zucchini": 200,
+    "onion": 55,
+    "olive_oil": 10,
+    "tomato": 120,
+    "cucumber": 150
+   },
+   "steps": "Slice the zucchini and onion and fry them in the oil for 5 minutes. Pour in the beaten eggs, cover and cook on low heat for 4 to 5 minutes. Dice the tomato and cucumber and serve as a salad on the side."
+  },
+  {
+   "id": "pates_thon",
+   "name": "Tuna pasta with tomato sauce",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 17,
+   "ingredients": {
+    "pasta": 120,
+    "tuna_can": 80,
+    "tomato_sauce": 60,
+    "garlic": 5,
+    "olive_oil": 10
+   },
+   "steps": "Cook the pasta as the package says. Fry the garlic in the oil for 1 minute, add the tomato sauce and heat for 5 minutes. Drain the tuna, flake it into the sauce and mix with the drained pasta."
+  },
+  {
+   "id": "salade_feta_pita",
+   "name": "Bulgarian cheese salad with pita",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "tomato": 120,
+    "cucumber": 150,
+    "red_pepper": 80,
+    "bulgarian_cheese": 60,
+    "olive_oil": 10,
+    "pita": 1
+   },
+   "steps": "Dice the tomato, cucumber and pepper. Crumble the cheese on top, add the oil and mix gently. Serve with the warmed pita."
+  },
+  {
+   "id": "poulet_riz_poivrons",
+   "name": "Chicken with peppers and rice",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "chicken_breast": 150,
+    "rice": 80,
+    "red_pepper": 160,
+    "onion": 55,
+    "garlic": 5,
+    "olive_oil": 10
+   },
+   "steps": "Cook the rice, covered, for 15 minutes. Cut the chicken and pepper into strips and chop the onion and garlic. Fry the chicken in the oil until cooked through and set aside. Fry the vegetables for 5 minutes, return the chicken to the pan and serve with the rice."
+  },
+  {
+   "id": "pita_fromage_blanc",
+   "name": "Pita with white cheese and vegetables",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 5,
+   "ingredients": {
+    "pita": 2,
+    "white_cheese": 100,
+    "tomato": 120,
+    "cucumber": 150,
+    "yogurt": 100
+   },
+   "steps": "Slice the tomato and cucumber. Open the pita, spread the white cheese inside and fill with the vegetables. Serve the yogurt on the side."
+  },
+  {
+   "id": "riz_saute_legumes",
+   "name": "Vegetable and egg fried rice",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "rice": 80,
+    "carrot": 80,
+    "zucchini": 100,
+    "eggs": 1,
+    "olive_oil": 10,
+    "onion": 55
+   },
+   "steps": "Cook the rice, covered, for 12 minutes and let it cool a little. Dice the carrot and zucchini, slice the onion and fry them in the oil for 5 minutes. Add the rice and fry for 3 minutes. Push it to the side, scramble the beaten egg in the pan and mix."
+  },
+  {
+   "id": "curry_pois_chiches",
+   "name": "Chickpea coconut curry with rice",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "chickpeas_can": 100,
+    "coconut_milk": 80,
+    "tomato_sauce": 80,
+    "onion": 55,
+    "spices": 4,
+    "rice": 70
+   },
+   "steps": "Cook the rice, covered, for 12 minutes. Cook the sliced onion with the spices and a spoon of water for 5 minutes. Add the tomato sauce, coconut milk and drained chickpeas, simmer for 12 minutes and serve on the rice."
+  },
+  {
+   "id": "nouilles_tofu",
+   "name": "Tofu and broccoli noodles",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "noodles": 90,
+    "tofu": 100,
+    "broccoli": 90,
+    "carrot": 80,
+    "soy_sauce": 20,
+    "olive_oil": 10
+   },
+   "steps": "Cook the noodles as the package says and drain them. Fry the cubed tofu in half of the oil for 6 minutes and set aside. Fry the broccoli and carrot sticks in the rest of the oil for 5 minutes. Add the noodles, tofu and soy sauce and stir for 2 minutes."
+  },
+  {
+   "id": "wrap_poulet_houmous",
+   "name": "Chicken and hummus wrap",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "tortillas": 2,
+    "chicken_breast": 120,
+    "red_pepper": 80,
+    "cucumber": 75,
+    "hummus_ready": 50,
+    "olive_oil": 5
+   },
+   "steps": "Cut the chicken into strips and fry in the oil for about 8 minutes, until cooked through. Cut the pepper and cucumber into sticks. Warm the tortillas in a dry pan, spread the hummus, add the chicken and vegetables and roll up."
+  },
+  {
+   "id": "pates_champignons_creme",
+   "name": "Creamy mushroom pasta",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pasta": 100,
+    "mushrooms": 120,
+    "cooking_cream": 60,
+    "garlic": 3,
+    "parsley": 10,
+    "olive_oil": 5
+   },
+   "steps": "Cook the pasta as the package says. Fry the sliced mushrooms in the oil for 6 minutes, add the crushed garlic for 1 minute, then the cream and simmer for 3 minutes. Mix with the drained pasta and chopped parsley."
+  },
+  {
+   "id": "omelette_epinards_feta",
+   "name": "Spinach and Bulgarian cheese omelette",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "eggs": 3,
+    "spinach": 80,
+    "bulgarian_cheese": 40,
+    "onion": 55,
+    "olive_oil": 5
+   },
+   "steps": "Fry the sliced onion in the oil for 3 minutes, add the spinach for 2 minutes. Pour in the beaten eggs, crumble the cheese on top and cook on low heat for 4 minutes. Fold and serve, or stir while cooking for scrambled eggs."
+  },
+  {
+   "id": "riz_haricots_rouges",
+   "name": "Rice with kidney beans and corn",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 80,
+    "kidney_beans_can": 100,
+    "corn_can": 50,
+    "tomato": 120,
+    "onion": 55,
+    "spices": 3
+   },
+   "steps": "Cook the rice, covered, for 12 minutes. Cook the sliced onion with the spices and a spoon of water for 4 minutes. Add the diced tomato, drained beans and corn, simmer for 8 minutes and serve on the rice."
+  },
+  {
+   "id": "quesadilla_fromage",
+   "name": "Cheese and corn quesadilla",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "tortillas": 2,
+    "grated_cheese": 60,
+    "corn_can": 40,
+    "red_pepper": 80
+   },
+   "steps": "Dice the pepper. Put a tortilla in a dry pan, cover it with the cheese, drained corn and pepper and close with a second tortilla. Cook for 3 minutes on each side and cut into wedges."
+  },
+  {
+   "id": "salade_thon_mais",
+   "name": "Tuna, corn and tomato salad",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "tuna_can": 80,
+    "corn_can": 50,
+    "tomato": 120,
+    "cucumber": 75,
+    "olive_oil": 10,
+    "lemon": 25
+   },
+   "steps": "Dice the tomato and cucumber and drain the tuna and corn. Mix everything with the oil and lemon juice."
+  },
+  {
+   "id": "saumon_riz_brocoli",
+   "name": "Salmon with rice and broccoli",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "salmon": 150,
+    "rice": 70,
+    "broccoli": 120,
+    "lemon": 25,
+    "olive_oil": 5
+   },
+   "steps": "Cook the rice, covered, for 12 minutes. Steam or boil the broccoli for 5 minutes. Fry the thawed salmon in the oil for about 4 minutes on each side, until cooked through. Serve with the lemon."
+  },
+  {
+   "id": "pizza_pita",
+   "name": "Pita pizza",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "pita": 2,
+    "tomato_sauce": 60,
+    "grated_cheese": 60,
+    "olives": 20,
+    "red_pepper": 48
+   },
+   "steps": "Heat the oven to 220 degrees. Spread the tomato sauce on the pitas, add the cheese, olives and sliced pepper and bake for 8 to 10 minutes."
+  },
+  {
+   "id": "bowl_houmous",
+   "name": "Hummus and chickpea bowl",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "hummus_ready": 100,
+    "chickpeas_can": 80,
+    "cucumber": 75,
+    "tomato": 120,
+    "pita": 1,
+    "olives": 20,
+    "parsley": 10
+   },
+   "steps": "Spread the hummus in a bowl. Top with the drained chickpeas, diced cucumber and tomato, olives and chopped parsley. Serve with the warmed pita."
+  },
+  {
+   "id": "boulgour_feta",
+   "name": "Bulgur with vegetables and Bulgarian cheese",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "bulgur": 80,
+    "zucchini": 100,
+    "tomato": 120,
+    "bulgarian_cheese": 50,
+    "olive_oil": 10,
+    "parsley": 10
+   },
+   "steps": "Cook the bulgur, covered, for 10 minutes. Fry the diced zucchini in the oil for 6 minutes and add the diced tomato for 2 minutes. Mix with the bulgur, crumbled cheese and chopped parsley."
+  },
+  {
+   "id": "tofu_epinards_coco",
+   "name": "Tofu and spinach in coconut milk",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "tofu": 120,
+    "spinach": 100,
+    "coconut_milk": 80,
+    "rice": 70,
+    "onion": 55,
+    "spices": 4
+   },
+   "steps": "Cook the rice, covered, for 12 minutes. Brown the cubed tofu in a non-stick pan for 5 minutes. Add the sliced onion and spices for 3 minutes, then the coconut milk and spinach for 3 minutes. Serve on the rice."
+  },
+  {
+   "id": "pates_epinards_feta",
+   "name": "Spinach and Bulgarian cheese pasta",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 17,
+   "ingredients": {
+    "pasta": 100,
+    "spinach": 100,
+    "bulgarian_cheese": 50,
+    "garlic": 3,
+    "olive_oil": 10
+   },
+   "steps": "Cook the pasta as the package says. Heat the oil and crushed garlic for 1 minute and add the spinach for 3 minutes. Mix with the drained pasta and crumble the cheese on top."
+  },
+  {
+   "id": "soupe_pois_chiches_epinards",
+   "name": "Chickpea and spinach soup",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "chickpeas_can": 100,
+    "spinach": 60,
+    "onion": 55,
+    "carrot": 80,
+    "spices": 3,
+    "olive_oil": 5
+   },
+   "steps": "Fry the chopped onion and diced carrot in the oil with the spices for 5 minutes. Add the drained chickpeas, cover well with water and cook for 15 minutes. Add the spinach for 3 minutes, mash a few chickpeas to thicken the soup and serve."
+  },
+  {
+   "id": "sandwich_thon_oeuf",
+   "name": "Tuna and egg pita",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pita": 2,
+    "tuna_can": 60,
+    "eggs": 1,
+    "tomato": 60,
+    "corn_can": 30,
+    "lemon": 25
+   },
+   "steps": "Boil the egg for 10 minutes, peel and slice it. Mix the drained tuna and corn with the lemon juice. Fill the pita with the tuna, egg and sliced tomato."
+  },
+  {
+   "id": "bol_poulet_teriyaki",
+   "name": "Teriyaki-style chicken bowl",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "chicken_breast": 150,
+    "rice": 70,
+    "broccoli": 120,
+    "carrot": 80,
+    "soy_sauce": 20,
+    "honey": 10
+   },
+   "steps": "Cook the rice, covered, for 12 minutes. Cook the diced chicken in a non-stick pan for about 8 minutes, until cooked through. Add the soy sauce and honey for 2 minutes. Steam the broccoli and carrot sticks for 5 minutes and serve everything in a bowl."
+  },
+  {
+   "id": "nouilles_cacahuete",
+   "name": "Peanut noodles",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "noodles": 100,
+    "peanut_butter": 30,
+    "soy_sauce": 15,
+    "cucumber": 75,
+    "carrot": 80
+   },
+   "steps": "Cook the noodles as the package says and drain them. Mix the peanut butter and soy sauce with 2 spoons of hot water until smooth. Cut the cucumber and carrot into thin sticks and mix everything."
+  },
+  {
+   "id": "pb_banana_toast",
+   "name": "Peanut butter and banana toast",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 5,
+   "ingredients": {
+    "bread": 90,
+    "peanut_butter": 30,
+    "banana": 100
+   },
+   "steps": "Toast the bread, spread the peanut butter, top with sliced banana."
+  },
+  {
+   "id": "banana_tahini_oats",
+   "name": "Banana and tahini oats (no milk)",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "oats": 60,
+    "banana": 120,
+    "tahini": 20,
+    "salt": 1
+   },
+   "steps": "Simmer the oats in water for 5 minutes, stir in the tahini, top with banana."
+  },
+  {
+   "id": "yogurt_oats_banana",
+   "name": "Yogurt with oats and banana",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "yogurt": 200,
+    "oats": 40,
+    "banana": 100
+   },
+   "steps": "Mix the yogurt and oats, leave for 5 minutes, top with banana."
+  },
+  {
+   "id": "banana_pancakes",
+   "name": "Banana oat pancakes",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "eggs": 2,
+    "banana": 120,
+    "oats_gf": 40,
+    "olive_oil": 5,
+    "spices": 1
+   },
+   "steps": "Mash the banana, mix with the eggs, gluten-free oats and cinnamon, and fry small pancakes in the oil for 2 minutes on each side."
+  },
+  {
+   "id": "rice_coconut_porridge",
+   "name": "Coconut rice porridge with banana",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 60,
+    "coconut_milk": 100,
+    "banana": 100,
+    "salt": 1
+   },
+   "steps": "Simmer the rice in water and coconut milk for 25 minutes, stirring, top with banana."
+  },
+  {
+   "id": "eggs_tahini_salad",
+   "name": "Boiled eggs with vegetables and tahini",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "eggs": 2,
+    "cucumber": 120,
+    "tomato": 120,
+    "tahini": 25,
+    "lemon": 25,
+    "salt": 1
+   },
+   "steps": "Boil the eggs for 9 minutes. Mix the tahini with lemon and water and serve with the vegetables."
+  },
+  {
+   "id": "egg_cheese_muffins",
+   "name": "Egg and cheese muffins",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "eggs": 2,
+    "cottage": 25,
+    "grated_cheese": 25,
+    "corn_can": 40,
+    "salt": 1
+   },
+   "steps": "Heat the oven to 180 degrees. Mix everything, pour into a greased muffin tin and bake for about 20 minutes, until golden. Makes about 3 muffins. They keep for the next morning."
+  },
+  {
+   "id": "chickpea_flour_omelette",
+   "name": "Chickpea flour omelette with vegetables",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 15,
+   "ingredients": {
+    "chickpea_flour": 60,
+    "zucchini": 100,
+    "parsley": 10,
+    "olive_oil": 5,
+    "salt": 1,
+    "spices": 1
+   },
+   "steps": "Mix the flour with the same volume of water until smooth. Grate and squeeze the zucchini, chop the parsley and mix them in with the seasoning. Fry in the oil in a non-stick pan for about 3 minutes on each side."
+  },
+  {
+   "id": "chia_yogurt_pudding",
+   "name": "Chia pudding with yogurt and banana (make ahead)",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 5,
+   "ingredients": {
+    "chia": 30,
+    "milk": 240,
+    "yogurt": 150,
+    "date_syrup": 8,
+    "banana": 80
+   },
+   "steps": "Mix the chia, milk and date syrup in a jar and chill for at least 2 hours or overnight. Top with the yogurt and sliced banana."
+  },
+  {
+   "id": "yogurt_nut_granola",
+   "name": "Yogurt with pan-toasted nuts and seeds",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "yogurt": 200,
+    "walnuts": 25,
+    "sunflower_seeds": 10,
+    "coconut_flakes": 8,
+    "date_syrup": 8,
+    "spices": 1
+   },
+   "steps": "Toast the chopped walnuts, seeds and coconut with the date syrup and cinnamon in a dry pan for 2 to 3 minutes. Cool for a minute and sprinkle over the yogurt."
+  },
+  {
+   "id": "rice_cakes_hummus",
+   "name": "Rice cakes with hummus and vegetables",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 5,
+   "ingredients": {
+    "rice_cakes": 40,
+    "hummus_ready": 80,
+    "cucumber": 100,
+    "tomato": 100
+   },
+   "steps": "Spread the hummus on the rice cakes and top with sliced cucumber and tomato."
+  },
+  {
+   "id": "rice_cakes_pb_banana",
+   "name": "Rice cakes with peanut butter and banana",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 5,
+   "ingredients": {
+    "rice_cakes": 40,
+    "peanut_butter": 30,
+    "banana": 100
+   },
+   "steps": "Spread the peanut butter on the rice cakes and top with sliced banana."
+  },
+  {
+   "id": "chia_coconut_pudding",
+   "name": "Coconut chia pudding with banana (make ahead)",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 5,
+   "ingredients": {
+    "chia": 30,
+    "coconut_milk": 100,
+    "banana": 100,
+    "date_syrup": 8
+   },
+   "steps": "Mix the chia, coconut milk and date syrup with half a glass of water in a jar. Chill for at least 2 hours or overnight and top with sliced banana."
+  },
+  {
+   "id": "creamy_chicken_pasta",
+   "name": "Creamy chicken and mushroom pasta",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "pasta": 90,
+    "chicken_breast": 120,
+    "mushrooms": 80,
+    "cooking_cream": 60,
+    "garlic": 5,
+    "olive_oil": 5,
+    "salt": 1
+   },
+   "steps": "Cook the pasta as the package says. Fry the diced chicken in the oil until cooked through, add the sliced mushrooms for 5 minutes and the garlic for 1 minute. Add the cream, simmer for 3 minutes and mix with the drained pasta."
+  },
+  {
+   "id": "chicken_quesadilla",
+   "name": "Chicken and cheese quesadilla",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "tortillas": 2,
+    "chicken_breast": 100,
+    "grated_cheese": 40,
+    "red_pepper": 80,
+    "olive_oil": 5
+   },
+   "steps": "Cut the chicken and pepper into small pieces and fry in the oil until the chicken is cooked through. Put them on a tortilla with the cheese, close with a second tortilla and cook in a dry pan for 2 minutes on each side."
+  },
+  {
+   "id": "cheeseburger_pita",
+   "name": "Cheeseburger in a pita",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pita": 1,
+    "ground_beef": 130,
+    "grated_cheese": 25,
+    "tomato": 80,
+    "onion": 30,
+    "salt": 1,
+    "spices": 1
+   },
+   "steps": "Shape the beef into a flat patty, season it and fry in a non-stick pan until cooked through. Sprinkle the cheese on top for the last minute. Serve in the pita with sliced tomato and onion."
+  },
+  {
+   "id": "bolognese_cheese",
+   "name": "Pasta bolognese with cheese",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "pasta": 90,
+    "ground_beef": 100,
+    "tomato_sauce": 100,
+    "onion": 55,
+    "garlic": 5,
+    "grated_cheese": 20,
+    "spices": 1
+   },
+   "steps": "Brown the beef with the chopped onion and garlic in a non-stick pan. Add the tomato sauce and spices and simmer for 15 minutes. Cook the pasta as the package says, mix and sprinkle the cheese on top."
+  },
+  {
+   "id": "chicken_yogurt_rice",
+   "name": "Yogurt chicken with rice and cucumber",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "chicken_breast": 150,
+    "yogurt": 100,
+    "rice": 70,
+    "cucumber": 100,
+    "lemon": 25,
+    "garlic": 5,
+    "olive_oil": 5,
+    "spices": 3
+   },
+   "steps": "Cook the rice, covered, for 15 minutes. Fry the diced chicken in the oil with the spices until cooked through. Mix the yogurt with the lemon juice, crushed garlic and diced cucumber and serve on the chicken and rice."
   }
  ]
 }

@@ -16,6 +16,7 @@ GOALS = ("lose", "maintain", "gain")
 STYLES = ("healthy", "relaxed")
 MEALS = ("breakfast", "lunch", "dinner")
 DIETS = ("none", "vegetarian", "vegan")
+KASHRUT_ANSWERS = ("keep", "not_a_factor")
 FLEXIBILITY_PERCENT = (0, 10)  # strict / up to 10% over
 
 # field -> (label, lowest, highest)
@@ -45,7 +46,7 @@ class Profile:
     style: Optional[str] = None
     allergens: Tuple[str, ...] = ()
     diet: str = "none"
-    kosher: bool = False
+    kashrut: Optional[str] = None  # must be answered: no default
     current_weekly_spend: Optional[float] = None
     target_weekly_budget: Optional[float] = None
     flexibility_percent: int = 0
@@ -63,6 +64,7 @@ class Profile:
             (self.goal, GOALS, "Training goal"),
             (self.style, STYLES, "Eating style"),
             (self.diet, DIETS, "Diet"),
+            (self.kashrut, KASHRUT_ANSWERS, "Kashrut"),
             (self.flexibility_percent, FLEXIBILITY_PERCENT, "Budget flexibility"),
         ):
             if value not in allowed:
@@ -86,7 +88,7 @@ class Profile:
             allergens=frozenset(self.allergens),
             vegetarian=self.diet == "vegetarian",
             vegan=self.diet == "vegan",
-            kosher=self.kosher,
+            kosher=self.kashrut != "not_a_factor",  # only an explicit answer lifts it
         )
 
     def to_dict(self) -> dict:
@@ -95,4 +97,6 @@ class Profile:
     @classmethod
     def from_dict(cls, data: dict) -> "Profile":
         known = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        if data.get("kosher") is True:  # saved before the question had two answers
+            known.setdefault("kashrut", "keep")
         return cls(**{k: tuple(v) if isinstance(v, list) else v for k, v in known.items()})

@@ -6,19 +6,40 @@ from datetime import date
 import streamlit as st
 
 
+def _day(chain: dict) -> str:
+    return f"{date.fromisoformat(chain['file_date']):%d/%m/%Y}"
+
+
+def item_label(item: dict, chain: str, chain_name: str) -> str:
+    """One line of the list, for the chain the user picked."""
+    offer = item["chains"][chain]
+    need = f"{item['needed']:g} {item['unit']}"
+    if not offer["available"]:
+        buy = f"need {need}, no matching product at {chain_name}"
+    elif offer["sold_by_weight"]:
+        buy = f"about {need}, sold by weight"
+    else:
+        buy = f"{offer['packages']} × {offer['package_size']:g} {item['unit']} (need {need})"
+    price = "price unknown" if offer["price"] is None else f"₪{offer['price']:.2f}"
+    return f"{item['name']}: {buy} · {price}"
+
+
 def shopping_screen(shopping: dict) -> None:
     items = shopping["items"]
     st.header("Shopping and prices")
     if not items:
         st.write("There is nothing to buy: no recipe fits your answers yet.")
         return
-    price_date = date.fromisoformat(shopping["price_date"])
-    st.warning(
-        f"Test data: these prices are invented, not from any store. Price date: "
-        f"{price_date:%d/%m/%Y}. Branches and distances are not chosen yet."
+    chains = shopping["chains"]
+    st.info(
+        "Shelf prices from the price file each chain publishes for one branch, without "
+        "promotions. For now everyone sees the Talpiot branches, not the branch nearest to you. "
+        "The price at the till may differ."
     )
-    if shopping["stale"]:
-        st.warning("Warning: these prices are more than 7 days old.")
+    old = [f"{c['name']} ({_day(c)})" for c in chains if c["stale"]]
+    if old:
+        st.warning("Warning: these prices are more than 7 days old: " + ", ".join(old)
+                   + ". No newer price file was loaded.")
     unknown = shopping["unknown"]
     if unknown:
         st.info(
@@ -27,9 +48,9 @@ def shopping_screen(shopping: dict) -> None:
         )
 
     st.subheader("Chains, cheapest first")
-    chains = shopping["chains"]
     st.markdown("\n".join(
-        f"{n}. {c['name']}: ₪{c['total']:.2f}" + (" (cheapest)" if n == 1 else "")
+        f"{n}. **{c['name']}: ₪{c['total']:.2f}**" + (" (cheapest)" if n == 1 else "")
+        + f"  \n   {c['branch']}. Price file: {_day(c)}"
         for n, c in enumerate(chains, 1)
     ))
     st.text(f"Saving against the three-chain average (₪{shopping['baseline']:.2f}): "
@@ -47,14 +68,8 @@ def shopping_screen(shopping: dict) -> None:
 
     st.subheader("Shopping list")
     names = {c["id"]: c["name"] for c in chains}
-    chain = st.radio("Show prices for", list(names), format_func=names.get,
+    chain = st.radio("Show packages and prices for", list(names), format_func=names.get,
                      horizontal=True, key="chain")
     for item in items:
-        price = item["prices"][chain]
-        price_text = "price unknown" if price is None else f"₪{price:.2f}"
-        st.checkbox(
-            f"{item['name']}: {item['packages']} × {item['package_size']:g} "
-            f"{item['unit']} (need {item['needed']:g}) · {price_text}",
-            key=f"buy_{item['id']}",
-        )
-    st.caption("Oil and salt are not listed: they are assumed to be at home.")
+        st.checkbox(item_label(item, chain, names[chain]), key=f"buy_{item['id']}")
+    st.caption("Oil, salt and spices are not listed: they are assumed to be at home.")

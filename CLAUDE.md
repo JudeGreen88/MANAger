@@ -74,7 +74,7 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Meals | User picks breakfast/lunch/dinner for one week |
 | Language | English V1 core, Hebrew V1.1 |
 | Over budget | V1 core: say it cannot fit; V1.1: three options |
-| Rounding | Up to package size, in code |
+| Rounding | Up to each chain's own package size, in code; food sold by weight is not rounded (2026-12-27) |
 | Missing prices | Excluded everywhere, marked "price unknown" |
 | Kashrut | Recipe-level rule |
 | Savings baseline | Average of the three chains |
@@ -87,9 +87,14 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Sign-in | Neon Auth, email and password, replaces Auth0 (2026-12-20); users are stored in Neon. The product specification still says Auth0 and needs updating |
 | Daily targets | Mifflin-St Jeor times a training-frequency factor, lose -15% / gain +10% (no deficit under BMI 18.5); protein 0.8-1.8 g/kg by goal and training (`backend/manager/targets.py`). Estimates; factors still to be verified |
 | Railway and code layout | Railway project `MANAger`: environments `production` (branch `main`) and `dev` (branch `dev`), each with services `frontend` and `backend`, root directories `/frontend` and `/backend`; app code is developed in two separate folders, `frontend/` and `backend/` (decided 2026-12-20). Replaces the earlier "no separate backend" scope: `backend/` is a FastAPI service that does all calculation, sign-in checks and data access; `frontend/` is Streamlit and reaches it only over HTTP (`docs/railway.md`) |
+| Price-file library | `israeli-prices` (MIT), 2026-12-27; `il-supermarket-scraper` rejected because its licence forbids commercial use. `backend/scripts/fetch_branch_prices.py` downloads one Talpiot branch per chain (`docs/price_spike.md`) |
+| Real prices | Connected 2026-12-27: `backend/scripts/update_branch_prices.py` writes the mapped products' prices, branch and file date to `backend/data/branch_prices.json` (committed; the server only reads it). A failed chain keeps its last valid prices and date. Everyone gets the Talpiot branches until the location step exists. Refresh is manual, at least weekly |
+| Product map | Each ingredient is mapped to one product per chain in `backend/data/product_map.csv` (2026-12-27): same barcode where possible, otherwise the closest regular product, sold in the last 14 days; produce and meat map to each chain's own by-weight item. 50 of 53 are in all three branches. Matches approved by the team 2026-12-27 (`docs/product_map.md`); the app uses its package sizes |
+| Recipes and kashrut answer | 58 recipes and 56 ingredients, still test data, from the team's list (`docs/recipe_candidates.md`), 2026-12-27. Recipes that mix meat and dairy may exist in the app but are shown only to users who answer "Kashrut is not a factor for me"; the question has no default, and a missing answer is treated as keeping kashrut. Fish and sesame added to the allergens users can mark. Recipes and nutrition stay labelled test data |
+| Ingredient reuse | The plan prefers recipes whose ingredients are already being bought, and liked foods; a recipe appears at most twice a week while others are left (`backend/manager/planner.py`) |
 | Open: two profile stores | The Database row (`profiles`, Auth0 `sub`, `backend/manager/db.py`) predates the Neon Auth sign-in; the app uses `user_profiles` (`backend/manager/profile_store.py`). Team to keep one |
 
-**Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; testing the open-source price-file library; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and sign-in screen limits).
+**Open**: cost per weekly plan (estimate after 50 generations); nutrition data source; accessibility items to verify (official regulation text, IS 5568 edition, statement language, Streamlit and sign-in screen limits).
 
 ## Team and conventions
 Roles: price data; catalogue and AI prompt; interface and integration. Keep commits small, add a decision-log line whenever a decision changes. Test command: `python -m pytest -q` (activate `.venv` first).
