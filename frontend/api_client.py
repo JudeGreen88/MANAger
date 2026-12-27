@@ -23,11 +23,14 @@ class SessionExpired(ApiError):
     pass
 
 
-def call(method: str, path: str, token: Optional[str] = None, body: Optional[dict] = None) -> dict:
+def call(
+    method: str, path: str, token: Optional[str] = None, body: Optional[dict] = None,
+    *, timeout: float = TIMEOUT,
+) -> dict:
     base = os.environ.get("BACKEND_URL", DEFAULT_URL).rstrip("/")
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
-        response = requests.request(method, base + path, json=body, headers=headers, timeout=TIMEOUT)
+        response = requests.request(method, base + path, json=body, headers=headers, timeout=timeout)
         data = response.json()
     except (requests.RequestException, ValueError) as error:
         raise ApiError(UNAVAILABLE) from error

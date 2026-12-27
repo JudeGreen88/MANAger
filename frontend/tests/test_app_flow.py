@@ -12,8 +12,11 @@ from streamlit.testing.v1 import AppTest
 
 import api
 from manager import auth, profile_store
+from manager.catalogue import load_catalogue
+from manager.recipes import load_recipes
 from tests.test_auth import PASSWORD, FakeNeonAuth
 from tests.test_profile import COMPLETE
+from ui.plan_ui import PHOTOS
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 FORM_NUMBERS = ("age", "height_cm", "weight_kg", "training_per_week",
@@ -45,7 +48,9 @@ def click(app, label):
 
 
 def start():
-    return AppTest.from_file(APP, default_timeout=30).run()
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"] = "signin"
+    return app.run()
 
 
 def create_account(app):
@@ -115,6 +120,7 @@ def test_hebrew_plan_uses_translated_recipes_and_shopping(backend):
     backend[1]["test-id"] = COMPLETE
     app = AppTest.from_file(APP, default_timeout=30)
     app.query_params["lang"] = "he"
+    app.query_params["view"] = "signin"
     create_account(app.run())
 
     assert not app.exception
@@ -134,3 +140,71 @@ def test_every_choice_has_a_hebrew_label(backend):
                   "flexibility_percent", "allergens"):
         assert set(options[group]) <= set(OPTION_LABELS), group
     assert "Kashrut" in FIELD_NAMES_HE
+
+
+def test_sample_week_can_be_explored_without_an_account(backend):
+    client, db = backend
+    app = AppTest.from_file(APP, default_timeout=30).run()
+    click(app, "Explore a sample week")
+
+    assert not app.exception
+    assert "user" not in app.session_state and not db
+    assert [tab.label for tab in app.tabs] == ["Weekly plan", "Compare prices", "Shopping list"]
+    assert len(app.expander) == 7
+    app.checkbox[0].check().run()
+    assert app.checkbox[0].value
+    assert client.get("/plan").status_code == 401
+
+    click(app, "Create my meal plan")
+    assert app.radio(key="account_mode").value == "Create account"
+
+
+def test_home_price_preview_links_to_the_comparison(backend):
+    app = AppTest.from_file(APP, default_timeout=30).run()
+    assert not app.exception
+    click(app, "See the price comparison")
+    assert app.query_params["view"] == "demo"
+    assert app.query_params["step"] == "prices"
+    assert not app.exception
+
+
+def test_public_sample_uses_the_dated_branch_prices(backend):
+    response = backend[0].get("/demo/plan")
+    assert response.status_code == 200
+    sample = response.json()
+    assert len(sample["days"]) == 7
+    assert all(chain["branch"] and chain["file_date"] for chain in sample["shopping"]["chains"])
+    assert len(sample["shopping"]["chains"]) == 3
+    assert sample["shopping"]["saving_percent"] >= 0
+
+
+@pytest.mark.parametrize("lang,button,shopping_tab", [
+    ("en", "Open the shopping list and prices", "Shopping"),
+    ("he", "לרשימת הקניות ולמחירים", "קניות"),
+])
+def test_weekly_plan_shows_where_to_buy_and_opens_the_shopping_tab(backend, lang, button, shopping_tab):
+    backend[1]["test-id"] = COMPLETE
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "signin", lang
+    create_account(app.run())
+    ranking = [e.proto.body for e in app.tabs[0].get("html") if "mana-rank-list" in e.proto.body]
+    assert len(ranking) == 1 and ranking[0].count("mana-rank-branch") == 3
+    assert [b.label for b in app.tabs[0].button].count(button) == 2
+    click(app, button)
+    assert not app.exception
+    assert app.session_state[f"main_tabs_{lang}"] == shopping_tab
+
+
+def test_every_recipe_has_a_photo():
+    recipes = {recipe.id for recipe in load_recipes(load_catalogue())}
+    assert recipes <= {photo.stem for photo in PHOTOS.glob("*.webp")}
+
+
+def test_weekly_plan_shows_the_photo_of_each_meal(backend):
+    backend[1]["test-id"] = COMPLETE
+    app = create_account(start())
+    planned = [entry["recipe"]["id"] for day in app.session_state["plan"]["days"]
+               for entry in day["meals"] if entry["recipe"]]
+    shown = [e.proto.body for e in app.tabs[0].get("html") if "mana-meal-photo" in e.proto.body]
+    assert len(shown) == len(planned)
+    assert all(f"/{recipe}.webp" in photo and 'alt=""' in photo for recipe, photo in zip(planned, shown))

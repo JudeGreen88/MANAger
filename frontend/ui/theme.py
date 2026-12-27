@@ -21,6 +21,14 @@ def apply() -> None:
     )
 
 
+def scroll_to_top() -> None:
+    """After a long form or list, show the new screen from its start."""
+    st.html(
+        "<script>document.querySelector('[data-testid=\"stMain\"]')?.scrollTo(0, 0);</script>",
+        unsafe_allow_javascript=True,
+    )
+
+
 def _set_language() -> None:
     st.query_params["lang"] = st.session_state.ui_language
 

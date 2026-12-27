@@ -42,6 +42,11 @@ app = FastAPI(title="MANAger API", lifespan=lifespan)
 CHAIN_NAMES = {"shufersal": "Shufersal", "rami_levy": "Rami Levy", "osher_ad": "Osher Ad"}
 ALLERGEN_ORDER = ("gluten", "dairy", "nuts", "eggs", "soy", "fish", "sesame")
 DATABASE_PROBLEM = "Could not reach the database."
+DEMO_PROFILE = p.Profile(
+    age=23, height_cm=170, weight_kg=65.5, sex="female", training_per_week=2,
+    goal="maintain", meals=("dinner",), style="healthy", liked=("chickpeas_can",),
+    kashrut="keep", current_weekly_spend=220, target_weekly_budget=180, people=1,
+)
 
 
 class SignIn(BaseModel):
@@ -207,6 +212,16 @@ def get_plan(session: tuple = Depends(signed_in)) -> dict:
     profile = _load(session[1])
     if profile is None or profile.errors():
         raise HTTPException(409, "Complete your profile first.")
+    return _build_plan(profile)
+
+
+@app.get("/demo/plan")
+def demo_plan() -> dict:
+    """A fixed example profile with the same real prices. Never reads or writes an account."""
+    return _build_plan(DEMO_PROFILE)
+
+
+def _build_plan(profile: p.Profile) -> dict:
     catalogue = load_catalogue()
     targets = daily_targets(profile)
     servings, days = [], []
@@ -222,6 +237,7 @@ def get_plan(session: tuple = Depends(signed_in)) -> dict:
             n = nutrition(quantities, catalogue)
             kcal, protein = kcal + n.kcal, protein + n.protein
             meals.append({"meal": meal, "recipe": {
+                "id": recipe.id,
                 "name": recipe.name,
                 "name_he": recipe.name_he,
                 "minutes": recipe.minutes,
@@ -270,6 +286,7 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
         ],
         "baseline": result.baseline,
         "saving": result.saving,
+        "saving_percent": round(100 * result.saving / result.baseline, 1) if result.baseline else None,
         "budget_ceiling": ceiling,
         "over_budget": cheapest > ceiling,
         "items": [
