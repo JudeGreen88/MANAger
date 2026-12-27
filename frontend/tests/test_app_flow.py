@@ -77,11 +77,10 @@ def test_fill_save_edit_and_delete(backend):
     app = create_account(start())
     for name in FORM_NUMBERS:
         app.number_input(key=f"q_{name}").set_value(getattr(COMPLETE, name))
-    for name in ("sex", "goal", "style", "diet", "flexibility_percent"):
+    for name in ("sex", "goal", "style", "diet", "kashrut", "flexibility_percent"):
         app.radio(key=f"q_{name}").set_value(getattr(COMPLETE, name))
     for name in ("training_types", "liked", "disliked", "meals", "allergens"):
         app.multiselect(key=f"q_{name}").set_value(list(getattr(COMPLETE, name)))
-    app.checkbox(key="q_kosher").check()
     click(app, "Save my profile")
     assert db["test-id"] == COMPLETE
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)
@@ -126,3 +125,12 @@ def test_hebrew_plan_uses_translated_recipes_and_shopping(backend):
 
     app.selectbox(key="ui_language").set_value("en").run()
     assert [tab.label for tab in app.tabs] == ["Weekly plan", "Shopping", "Profile"]
+
+
+def test_every_choice_has_a_hebrew_label(backend):
+    from ui.i18n import FIELD_NAMES_HE, OPTION_LABELS
+    options = backend[0].get("/options").json()
+    for group in ("sexes", "training_types", "goals", "styles", "meals", "diets", "kashrut",
+                  "flexibility_percent", "allergens"):
+        assert set(options[group]) <= set(OPTION_LABELS), group
+    assert "Kashrut" in FIELD_NAMES_HE

@@ -12,14 +12,39 @@ CHAINS_HE = {"rami_levy": "רמי לוי", "shufersal": "שופרסל", "osher_a
 AISLES = {
     "vegetables": ("Produce", "ירקות ופירות"),
     "meat": ("Meat", "בשר"),
+    "fish": ("Fish", "דגים"),
     "dairy_eggs": ("Dairy and eggs", "מוצרי חלב וביצים"),
     "protein": ("Plant proteins", "חלבון מהצומח"),
     "grains": ("Grains and bread", "דגנים ולחם"),
     "canned": ("Canned goods", "שימורים"),
     "spreads": ("Spreads", "ממרחים"),
+    "sauces": ("Sauces", "רטבים"),
+    "seeds_nuts": ("Nuts and seeds", "אגוזים וזרעים"),
     "pantry": ("Pantry", "מוצרי מזווה"),
     "other": ("Other items", "מוצרים נוספים"),
 }
+
+SAME_AISLE = {"fruit": "vegetables"}
+
+
+def _day(chain: dict) -> str:
+    return f"{date.fromisoformat(chain['file_date']):%d/%m/%Y}"
+
+
+def item_label(item: dict, chain: str, chain_name: str) -> str:
+    """One line of the list, for the chain the user picked."""
+    offer = item["chains"][chain]
+    unit = unit_label(item["unit"])
+    need = f"{item['needed']:g} {unit}"
+    if not offer["available"]:
+        buy = tr(f"need {need}, no matching product at {chain_name}",
+                 f"דרוש: {need}, אין מוצר מתאים ב{chain_name}")
+    elif offer["sold_by_weight"]:
+        buy = tr(f"about {need}, sold by weight", f"כ־{need}, נמכר במשקל")
+    else:
+        buy = f"{offer['packages']} × {offer['package_size']:g} {unit} " + tr(f"(need {need})", f"(דרוש: {need})")
+    cost = tr("price unknown", "המחיר אינו ידוע") if offer["price"] is None else price(offer["price"])
+    return f"{localized(item)} · {buy} · {cost}"
 
 
 def shopping_screen(shopping: dict) -> None:
@@ -30,16 +55,18 @@ def shopping_screen(shopping: dict) -> None:
                     "רשימת הקניות ריקה כי עדיין לא נמצאו מתכונים שמתאימים להעדפות שלך."))
         return
 
-    price_date = date.fromisoformat(shopping["price_date"]).strftime("%d/%m/%Y")
-    if shopping["is_test_data"]:
-        st.warning(tr(
-            f"Test data: prices are fictional. Reference date: {price_date}.",
-            f"נתוני בדיקה: המחירים להמחשה בלבד. תאריך ייחוס: {price_date}.",
-        ))
-    else:
-        st.caption(tr(f"Price date: {price_date}.", f"תאריך המחירים: {price_date}."))
-    if shopping["stale"]:
-        st.warning(tr("These prices are more than 7 days old.", "המחירים בני יותר משבעה ימים."))
+    chains = shopping["chains"]
+    names = {chain["id"]: tr(chain["name"], CHAINS_HE.get(chain["id"], chain["name"])) for chain in chains}
+    st.info(tr(
+        "Shelf prices from the price file each chain publishes for one branch, without promotions. "
+        "For now everyone sees the Talpiot branches, not the branch nearest to you. The price at the till may differ.",
+        "מחירי מדף מתוך קובץ המחירים שכל רשת מפרסמת לסניף אחד, ללא מבצעים. "
+        "בשלב זה מוצגים לכולם סניפי תלפיות ולא הסניף הקרוב אליך. המחיר בקופה עשוי להיות שונה.",
+    ))
+    old = ", ".join(f"{names[chain['id']]} ({_day(chain)})" for chain in chains if chain["stale"])
+    if old:
+        st.warning(tr(f"These prices are more than 7 days old: {old}. No newer price file was loaded.",
+                      f"המחירים האלה בני יותר משבעה ימים: {old}. לא נטען קובץ מחירים חדש יותר."))
     unknown = shopping["unknown"]
     if unknown:
         english = ", ".join(unknown)
@@ -47,14 +74,14 @@ def shopping_screen(shopping: dict) -> None:
         st.info(tr(f"Items omitted from all totals because prices are unknown: {english}.",
                    f"מוצרים ללא מחיר שאינם נכללים בסכומים: {hebrew}."))
 
-    chains = shopping["chains"]
-    names = {chain["id"]: tr(chain["name"], CHAINS_HE.get(chain["id"], chain["name"])) for chain in chains}
     st.subheader(tr("Compare the same basket", "השוואת אותו סל"))
     for rank, (column, chain) in enumerate(zip(st.columns(len(chains)), chains)):
         column.metric(
             names[chain["id"]], price(chain["total"]),
             help=tr("Lowest known total", "הסכום הידוע הנמוך ביותר") if rank == 0 else None,
         )
+        column.caption(tr(f"{localized(chain, 'branch')}. Price file: {_day(chain)}",
+                          f"{localized(chain, 'branch')}. קובץ מחירים: {_day(chain)}"))
     cheapest = chains[0]
     st.caption(tr(
         f"{names[cheapest['id']]} has the lowest known total, {price(shopping['saving'])} below the chain average.",
@@ -72,12 +99,12 @@ def shopping_screen(shopping: dict) -> None:
         st.success(tr(f"Within your budget ceiling of {ceiling}.", f"הסל נמצא מתחת לתקרת התקציב שלך, {ceiling}."))
 
     st.subheader(tr("Shopping list", "רשימת קניות"))
-    chain = st.radio(tr("Show prices for", "הצגת מחירים לפי רשת"), list(names),
+    chain = st.radio(tr("Show packages and prices for", "הצגת אריזות ומחירים לפי רשת"), list(names),
                      format_func=names.__getitem__, horizontal=True, key="chain")
     progress = st.empty()
     grouped = defaultdict(list)
     for item in items:
-        category = item.get("category", "other")
+        category = SAME_AISLE.get(item["category"], item["category"])
         grouped[category if category in AISLES else "other"].append(item)
     checked = 0
     for category, labels in AISLES.items():
@@ -86,15 +113,8 @@ def shopping_screen(shopping: dict) -> None:
         with st.container(border=True):
             st.markdown(f"**{tr(*labels)}**")
             for item in grouped[category]:
-                cost = item["prices"][chain]
-                displayed_price = tr("Price unknown", "המחיר אינו ידוע") if cost is None else price(cost)
-                unit = unit_label(item["unit"])
-                packages = f"{item['packages']} × {item['package_size']:g} {unit}"
-                needed = tr(f"need {item['needed']:g}", f"דרוש: {item['needed']:g}")
-                checked += st.checkbox(
-                    f"{localized(item)} · {packages} ({needed}) · {displayed_price}", key=f"buy_{item['id']}",
-                )
+                checked += st.checkbox(item_label(item, chain, names[chain]), key=f"buy_{item['id']}")
     progress.progress(checked / len(items), text=tr(
         f"{checked} of {len(items)} items checked", f"סומנו {checked} מתוך {len(items)} מוצרים",
     ))
-    st.caption(tr("Oil and salt are assumed to be at home.", "ההנחה היא שיש בבית שמן ומלח."))
+    st.caption(tr("Oil, salt and spices are assumed to be at home.", "ההנחה היא שיש בבית שמן, מלח ותבלינים."))

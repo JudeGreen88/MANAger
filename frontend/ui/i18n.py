@@ -12,8 +12,11 @@ OPTION_LABELS = {
     "healthy": ("Healthy", "בריא"), "relaxed": ("Relaxed", "גמיש"),
     "breakfast": ("Breakfast", "ארוחת בוקר"), "lunch": ("Lunch", "ארוחת צהריים"),
     "dinner": ("Dinner", "ארוחת ערב"), "gluten": ("Gluten", "גלוטן"),
-    "dairy": ("Dairy (lactose)", "מוצרי חלב (לקטוז)"), "nuts": ("Nuts", "אגוזים"),
+    "dairy": ("Dairy (lactose)", "מוצרי חלב (לקטוז)"), "nuts": ("Nuts and peanuts", "אגוזים ובוטנים"),
     "eggs": ("Eggs", "ביצים"), "soy": ("Soy", "סויה"),
+    "fish": ("Fish", "דגים"), "sesame": ("Sesame", "שומשום"),
+    "keep": ("I keep kashrut", "שמירה על כשרות"),
+    "not_a_factor": ("Kashrut is not a factor for me", "כשרות אינה שיקול עבורי"),
     "none": ("No special diet", "ללא תזונה מיוחדת"),
     "vegetarian": ("Vegetarian", "צמחוני"), "vegan": ("Vegan", "טבעוני"),
     0: ("Strict: never over", "תקציב קשיח, ללא חריגה"),
@@ -26,7 +29,7 @@ FIELD_NAMES_HE = {
     "What you want to spend per week (₪)": "תקציב מזון שבועי רצוי (₪)",
     "How many people you cook for": "מספר הסועדים",
     "Sex": "מין", "Training goal": "מטרת האימון", "Eating style": "סגנון אכילה",
-    "Diet": "סוג תזונה", "Budget flexibility": "גמישות התקציב",
+    "Diet": "סוג תזונה", "Kashrut": "כשרות", "Budget flexibility": "גמישות התקציב",
     "Meals": "ארוחות", "Type of training": "סוג האימון", "Sensitivities": "רגישויות", "Foods": "מזונות",
 }
 VALIDATION_HE = {

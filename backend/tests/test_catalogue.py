@@ -39,6 +39,6 @@ def test_duplicate_id_rejected(tmp_path):
 def test_unknown_allergen_rejected(tmp_path):
     lines = DEFAULT_PATH.read_text(encoding="utf-8").splitlines()
     p = tmp_path / "c.csv"
-    p.write_text("\n".join([lines[0], lines[1].replace("gluten", "sesame")]), encoding="utf-8")
+    p.write_text("\n".join([lines[0], lines[1].replace("gluten", "pollen")]), encoding="utf-8")
     with pytest.raises(CatalogueError):
         load_catalogue(p)

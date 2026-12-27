@@ -1,0 +1,3 @@
+# Only for scripts/fetch_branch_prices.py; the app does not use it.
+# Needs Python 3.10 or newer.
+israeli-prices==0.3.1

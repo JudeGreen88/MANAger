@@ -70,10 +70,14 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
         answers.update(
             allergens=_many(tr("Sensitivities and allergies", "רגישויות ואלרגיות"), "allergens", options["allergens"], saved),
             diet=_one(tr("Diet", "סוג תזונה"), "diet", options["diets"], saved),
-            kosher=st.checkbox(tr("I keep kashrut", "שמירה על כשרות"), value=saved.get("kosher", False), key="q_kosher"),
+            kashrut=_one(tr("Kashrut", "כשרות"), "kashrut", options["kashrut"], saved),
         )
-        st.caption(tr("Product certification is not checked. Always read the product label.",
-                      "לא נבדקת תעודת כשרות למוצרים. יש לקרוא תמיד את התווית."))
+        st.caption(tr(
+            "Recipes that mix meat and dairy are shown only if kashrut is not a factor for you. "
+            "Product certification is not checked. Always read the product label.",
+            "מתכונים שמשלבים בשר וחלב יוצגו רק אם כשרות אינה שיקול עבורך. "
+            "לא נבדקת תעודת כשרות למוצרים. יש לקרוא תמיד את התווית.",
+        ))
         st.subheader(tr("Budget", "תקציב"))
         answers.update(
             current_weekly_spend=_number("current_weekly_spend", saved, numbers),
@@ -117,7 +121,7 @@ def summary(token: str, saved: dict, options: dict) -> None:
         meals = _listed(profile["meals"])
         allergens = _listed(profile["allergens"])
         diet = option(profile["diet"])
-        kosher = tr("Yes", "כן") if profile["kosher"] else tr("No", "לא")
+        kashrut = option(profile["kashrut"])
         liked = _listed(profile["liked"], food_name)
         disliked = _listed(profile["disliked"], food_name)
         st.text("\n".join([
@@ -126,7 +130,7 @@ def summary(token: str, saved: dict, options: dict) -> None:
             tr(f"People: {profile['people']}", f"מספר סועדים: {profile['people']}"),
             tr(f"Sensitivities: {allergens}", f"רגישויות: {allergens}"),
             tr(f"Diet: {diet}", f"סוג תזונה: {diet}"),
-            tr(f"Kashrut: {kosher}", f"כשרות: {kosher}"),
+            tr(f"Kashrut: {kashrut}", f"כשרות: {kashrut}"),
             tr(f"Liked: {liked}", f"מזונות שאוהבים: {liked}"),
             tr(f"Disliked: {disliked}", f"מזונות שלא אוהבים: {disliked}"),
         ]))

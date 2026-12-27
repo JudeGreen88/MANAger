@@ -1,4 +1,6 @@
 .venv/
+.venv-prices/
+.venv312/
 __pycache__/
 .env
 .DS_Store

@@ -1,6 +1,6 @@
 import pytest
 
-from manager.catalogue import load_catalogue
+from manager.catalogue import ALLERGENS, load_catalogue
 from manager.filters import (
     Restrictions,
     allowed_ingredients,
@@ -19,7 +19,7 @@ def test_allergen_removes_ingredients():
 
 
 def test_every_allergen_filter_leaves_no_conflict():
-    for a in ["gluten", "dairy", "nuts", "eggs", "soy"]:
+    for a in sorted(ALLERGENS):
         ok = allowed_ingredients(CAT, Restrictions(allergens=frozenset({a})))
         assert all(a not in ing.allergens for ing in ok.values())
 
@@ -84,7 +84,7 @@ _CAT = load_catalogue()
 
 def test_every_filter_violation_has_a_text_description():
     everything = Restrictions(
-        allergens=frozenset({"gluten", "dairy", "nuts", "eggs", "soy"}),
+        allergens=frozenset(ALLERGENS),
         vegan=True,
         kosher=True,
     )
