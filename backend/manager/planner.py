@@ -1,12 +1,13 @@
-"""A week of meals chosen by code from the test recipes.
+"""A week of meals from the test recipes that fit the user.
 
-A stand-in for the AI step: the same filtering applies first, so whatever
-picks the recipes only ever sees allowed ones.
+Code filters the recipes first. The meals Claude chose (manager/claude_planner.py) are used
+where they keep the rules below; code chooses the others, or all of them if there are none.
 """
 from __future__ import annotations
 
 from collections import Counter
-from typing import Dict, List, Optional, Set
+from types import MappingProxyType
+from typing import Dict, List, Mapping, Optional, Set, Tuple
 
 from manager.catalogue import Ingredient
 from manager.filters import recipe_violations
@@ -37,8 +38,12 @@ def _score(recipe: Recipe, buying: Set[str], catalogue: Dict[str, Ingredient], p
     return len(new) - LIKED_WEIGHT * len(set(recipe.ingredients) & set(profile.liked))
 
 
-def weekly_plan(recipes: List[Recipe], catalogue: Dict[str, Ingredient], profile: Profile) -> Week:
+def weekly_plan(recipes: List[Recipe], catalogue: Dict[str, Ingredient], profile: Profile,
+                suggested: Mapping[str, str] = MappingProxyType({})) -> Week:
     """Seven days of {meal: recipe}; None where no recipe fits.
+
+    `suggested` maps slot(day, meal) to a recipe id. A suggestion is used only if the recipe is
+    allowed, suits the meal and repeats no more than the best other option.
 
     To keep the basket small, prefers recipes that need few ingredients not already
     in the week's list; a liked ingredient makes up for LIKED_WEIGHT new ones. A recipe is used a
@@ -49,14 +54,21 @@ def weekly_plan(recipes: List[Recipe], catalogue: Dict[str, Ingredient], profile
     buying: set = set()
 
     week = []
-    for _ in DAYS:
+    for name in DAYS:
         day: Dict[str, Optional[Recipe]] = {}
         today: set = set()
+
+        def repeats(recipe: Recipe) -> Tuple[bool, int]:
+            return recipe.id in today, used[recipe.id] // MAX_REPEATS
+
         for meal in (m for m in MEALS if m in profile.meals):
             options = [r for r in allowed if meal in r.meals]
-            choice = min(options, default=None, key=lambda r: (
-                r.id in today, used[r.id] // MAX_REPEATS, _score(r, buying, catalogue, profile),
-                used[r.id], r.id))
+            fewest = min((repeats(r) for r in options), default=None)
+            options = [r for r in options if repeats(r) == fewest]
+            wanted = suggested.get(slot(name, meal))
+            choice = next((r for r in options if r.id == wanted), None) or min(
+                options, default=None,
+                key=lambda r: (_score(r, buying, catalogue, profile), used[r.id], r.id))
             if choice:
                 used[choice.id] += 1
                 today.add(choice.id)

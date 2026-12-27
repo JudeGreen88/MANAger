@@ -20,7 +20,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
 from manager import profile as p
-from manager import profile_store, shopping
+from manager import claude_planner, profile_store, shopping
 from manager.auth import MIN_PASSWORD, AuthClient, AuthError, User
 from manager.catalogue import load_catalogue
 from manager.locations import neighbourhoods
@@ -220,8 +220,10 @@ def put_profile(body: ProfileIn, session: tuple = Depends(signed_in)) -> dict:
     if errors:
         raise HTTPException(422, {"errors": errors})
     saved = _load(session[1])
-    if saved is not None and replace(saved, swaps={}) == profile:
-        profile = saved  # nothing changed, so the swapped meals stay
+    if saved is not None and replace(saved, swaps={}, claude_week={}) == profile:
+        profile = saved  # nothing changed, so the week and the swapped meals stay
+    if not profile.claude_week and not profile.swaps:
+        profile = replace(profile, claude_week=_claude_week(profile))
     _save(session[1], profile)
     return _profile_response(profile)
 
@@ -289,8 +291,46 @@ def demo_plan() -> dict:
 def _weeks(profile: p.Profile, catalogue: dict) -> tuple:
     """(the week as planned, the week with the user's swaps)"""
     recipes = load_recipes(catalogue)
-    planned = weekly_plan(recipes, catalogue, profile)
+    planned = weekly_plan(recipes, catalogue, profile, profile.claude_week)
     return planned, apply_swaps(planned, recipes, catalogue, profile)
+
+
+def _claude_week(profile: p.Profile) -> dict:
+    """The meals Claude chose that pass every rule, or {} to let the code choose.
+
+    Asked only when answers are saved, so a week never changes by itself. A week that breaks
+    the budget ceiling is refused if the code's own week costs less (rule 7).
+    """
+    catalogue = load_catalogue()
+    recipes = load_recipes(catalogue)
+    answer = claude_planner.ask(recipes, catalogue, profile, _serving_costs(recipes, profile))
+    if not answer.choices:
+        return {}
+    week = weekly_plan(recipes, catalogue, profile, answer.choices)
+    chosen = {slot(name, meal): recipe.id for name, day in zip(DAYS, week) for meal, recipe in day.items()
+              if recipe and recipe.id == answer.choices.get(slot(name, meal))}
+    total = min(_basket(week, profile, catalogue).totals.values())
+    if total > profile.budget_ceiling():
+        own = weekly_plan(recipes, catalogue, profile)
+        if min(_basket(own, profile, catalogue).totals.values()) < total:
+            return {}
+    return chosen
+
+
+def _serving_costs(recipes: list, profile: p.Profile) -> dict:
+    """Recipe id -> shekels of food in one serving, the average of the chains; None if a price is unknown."""
+    catalogue, products, prices = load_catalogue(), by_ingredient(load_map()), _prices(profile).per_package
+
+    def per_unit(ingredient_id: str) -> Optional[float]:
+        each = [price / products[ingredient_id][c].package_size for c, price in prices.get(ingredient_id, {}).items()]
+        return sum(each) / len(each) if each else None
+
+    costs = {}
+    for recipe in recipes:
+        parts = [(per_unit(i), q) for i, q in recipe.ingredients.items() if not catalogue[i].pantry_staple]
+        costs[recipe.id] = None if any(each is None for each, _ in parts) else round(
+            sum(each * q for each, q in parts), 1)
+    return costs
 
 
 def _swap_state(profile: p.Profile, catalogue: dict, day: str, meal: str) -> tuple:
@@ -352,6 +392,7 @@ def _build_plan(profile: p.Profile) -> dict:
         days.append({"day": day_name, "meals": meals, "kcal": kcal, "protein": protein})
     return {
         "targets": targets._asdict(),
+        "chosen_by_claude": bool(profile.claude_week),
         "days": days,
         "shopping": _shopping(servings, profile, catalogue),
     }

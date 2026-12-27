@@ -42,6 +42,11 @@ def weekly_plan_screen(plan: dict, token: str, open_shopping: Callable[[], None]
                   "נתוני בדיקה: המתכונים והערכים התזונתיים הם להמחשה."))
     st.caption(tr("Quantities are for one person. Weigh rice and pasta dry. Read product labels for allergens and kashrut.",
                   "הכמויות מיועדות לאדם אחד. יש לשקול אורז ופסטה לפני הבישול ולבדוק אלרגנים וכשרות על האריזה."))
+    if plan["chosen_by_claude"]:
+        st.caption(tr("Claude (AI) suggested meals from the recipes that fit your answers. The app checked them and "
+                      "calculated the quantities, nutrition and prices.",
+                      "Claude (בינה מלאכותית) הציע ארוחות מתוך המתכונים שמתאימים לתשובות שלך. האפליקציה בדקה אותן "
+                      "וחישבה את הכמויות, הערכים התזונתיים והמחירים."))
     if any(meal["recipe"] is None for day in plan["days"] for meal in day["meals"]):
         st.error(tr("Some meals have no matching recipe. Review your preferences to find more options.",
                     "לחלק מהארוחות לא נמצא מתכון מתאים. אפשר לעדכן את ההעדפות כדי להרחיב את המבחר."))

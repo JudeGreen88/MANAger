@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
 import api
-from manager import auth, profile_store
+from manager import auth, claude_planner, profile_store
 from manager.catalogue import load_catalogue
 from manager.recipes import load_recipes
 from tests.test_auth import PASSWORD, FakeNeonAuth
@@ -347,3 +347,68 @@ def test_weekly_plan_shows_the_photo_of_each_meal(backend):
     shown = [e.proto.body for e in app.tabs[0].get("html") if "mana-meal-photo" in e.proto.body]
     assert len(shown) == len(planned)
     assert all(f"/{recipe}.webp" in photo and 'alt=""' in photo for recipe, photo in zip(planned, shown))
+
+
+def answer_with(monkeypatch, choices):
+    """Claude's reply, without the network. Returns the list of profiles it was asked about."""
+    asked = []
+
+    def ask(recipes, catalogue, profile, costs):
+        asked.append(profile)
+        return claude_planner.Answer(choices)
+
+    monkeypatch.setattr(claude_planner, "ask", ask)
+    return asked
+
+
+def test_claude_is_asked_when_answers_change_and_its_week_then_stays(backend, monkeypatch):
+    call, db = saved_account(backend)
+    own = call("GET", "/plan").json()
+    assert not own["chosen_by_claude"]
+    choice = call("GET", "/plan/swap?day=Monday&meal=dinner").json()["options"][0]["id"]
+    asked = answer_with(monkeypatch, {"Monday:dinner": choice, "Tuesday:dinner": "unicorn"})
+    dinner = lambda plan: plan["days"][1]["meals"][-1]
+    answers = COMPLETE.to_dict()
+
+    call("PUT", "/profile", answers)  # the same answers, but the code chose the last week
+    assert db["test-id"].claude_week == {"Monday:dinner": choice}
+    plan = call("GET", "/plan").json()
+    assert plan["chosen_by_claude"] and dinner(plan)["recipe"]["id"] == choice and not dinner(plan)["swapped"]
+
+    call("PUT", "/profile", answers)
+    assert len(asked) == 1 and call("GET", "/plan").json() == plan
+
+    swap = call("GET", "/plan/swap?day=Monday&meal=dinner").json()["options"][0]["id"]
+    assert swap != choice
+    call("PUT", "/plan/swap", {"day": "Monday", "meal": "dinner", "recipe_id": swap})
+    call("PUT", "/plan/swap", {"day": "Monday", "meal": "dinner", "recipe_id": None})
+    assert call("GET", "/plan").json() == plan
+
+    answer_with(monkeypatch, {})  # Claude fails after an answer changed: the code chooses
+    call("PUT", "/profile", {**answers, "target_weekly_budget": 300})
+    assert db["test-id"].claude_week == {} and not call("GET", "/plan").json()["chosen_by_claude"]
+
+
+def test_swapped_meals_are_not_replaced_by_saving_the_same_answers(backend, monkeypatch):
+    call, db = saved_account(backend, swaps={"Monday:dinner": "any"})
+    asked = answer_with(monkeypatch, {})
+    call("PUT", "/profile", COMPLETE.to_dict())
+    assert not asked and db["test-id"].swaps
+
+
+def test_claudes_week_cannot_be_sent_with_the_answers(backend):
+    call, db = saved_account(backend)
+    call("PUT", "/profile", {**COMPLETE.to_dict(), "claude_week": {"Monday:dinner": "unicorn"}})
+    assert db["test-id"].claude_week == {}
+
+
+@pytest.mark.parametrize("by_claude", [True, False])
+@pytest.mark.parametrize("lang,text", [("en", "Claude (AI) suggested meals"), ("he", "Claude (בינה מלאכותית)")])
+def test_the_plan_says_when_claude_chose_it(backend, lang, text, by_claude):
+    choice = next(r.id for r in load_recipes(load_catalogue()) if "dinner" in r.meals)
+    backend[1]["test-id"] = replace(COMPLETE, claude_week={"Monday:dinner": choice} if by_claude else {})
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "signin", lang
+    app = create_account(app.run())
+    assert not app.exception and app.caption
+    assert any(text in c.value for c in app.caption) == by_claude

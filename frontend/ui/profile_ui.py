@@ -8,6 +8,7 @@ import streamlit as st
 import api_client as api
 from ui.i18n import field_label, localized, option, tr, validation_error
 
+SAVE_TIMEOUT = 90  # seconds: the database wakes, and Claude gets two attempts of 20 seconds
 
 def _number(name: str, saved: dict, numbers: dict, step=1):
     label, low, high = numbers[name]
@@ -44,6 +45,14 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
         "You can change or delete them at any time.",
         "התשובות שלך, לרבות נתוני בריאות והעדפות כשרות, נשמרות במסד הנתונים לצורך התאמת התפריט. "
         "אפשר לשנות או למחוק אותן בכל עת.",
+    ))
+    st.caption(tr(
+        "Claude, an AI service by Anthropic, may help choose the meals. It gets only the recipes that fit you, the "
+        "meals you plan, your eating style and foods you like. It never gets your name, email, neighbourhood, body "
+        "data, allergies or kashrut answer.",
+        "ייתכן ש־Claude, שירות בינה מלאכותית של חברת Anthropic, יעזור לבחור את הארוחות. נשלחים אליו רק המתכונים "
+        "שמתאימים לך, הארוחות לתכנון, סגנון האכילה והמאכלים האהובים עליך. לא נשלחים אליו שם, דוא״ל, שכונה, "
+        "נתוני גוף, אלרגיות או תשובת הכשרות.",
     ))
     with st.form("questionnaire"):
         st.subheader(tr("About you", "פרטים אישיים"))
@@ -106,7 +115,9 @@ def questionnaire(token: str, saved: Optional[dict], options: dict) -> None:
     if not submitted:
         return
     try:
-        st.session_state.saved = api.call("PUT", "/profile", token, answers)
+        with st.spinner(tr("Saving your answers and choosing the meals. This can take up to a minute.",
+                           "התשובות נשמרות והארוחות נבחרות. זה יכול לקחת עד דקה.")):
+            st.session_state.saved = api.call("PUT", "/profile", token, answers, timeout=SAVE_TIMEOUT)
     except api.SessionExpired:
         raise
     except api.ApiError as error:
