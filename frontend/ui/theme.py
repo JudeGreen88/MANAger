@@ -1,4 +1,5 @@
 """Shared presentation for the live Streamlit screens."""
+from base64 import b64encode
 from html import escape
 from pathlib import Path
 
@@ -7,6 +8,10 @@ import streamlit as st
 from ui.i18n import LANGUAGES, language, tr
 
 STYLES = Path(__file__).with_name("theme.css").read_text(encoding="utf-8")
+# Copies of design/logo/: only frontend/ is deployed (docs/railway.md).
+ASSETS = Path(__file__).with_name("assets")
+FAVICON = ASSETS / "favicon-32.png"
+LOGO = "data:image/svg+xml;base64," + b64encode((ASSETS / "logo-green.svg").read_bytes()).decode()
 
 
 def apply() -> None:
@@ -28,8 +33,7 @@ def _set_language() -> None:
 def masthead() -> None:
     with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
         st.html(
-            '<div class="mana-brand"><span class="mana-mark" aria-hidden="true"></span>'
-            '<span>MANAger</span></div>',
+            f'<div class="mana-brand"><img src="{LOGO}" alt="ManaGer"></div>',
             width="stretch",
         )
         st.selectbox(

@@ -7,7 +7,7 @@ import streamlit as st
 
 from manager.neon_services import load_env, run_checks
 
-st.set_page_config(page_title="MANAger: Neon status (test data)")
+st.set_page_config(page_title="ManaGer: Neon status (test data)")
 load_env()
 
 st.title("Neon service status")
