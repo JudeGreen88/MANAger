@@ -173,6 +173,15 @@ def test_home_price_preview_links_to_the_comparison(backend):
     assert not app.exception
 
 
+@pytest.mark.parametrize("lang,label", [("en", "Test data:"), ("he", "נתוני בדיקה:")])
+def test_public_sample_week_is_labelled_as_test_data(backend, lang, label):
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "demo", lang
+    app.run()
+    assert not app.exception
+    assert [w.value.startswith(label) for w in app.tabs[0].warning] == [True]
+
+
 def test_public_sample_uses_the_dated_branch_prices(backend):
     response = backend[0].get("/demo/plan")
     assert response.status_code == 200

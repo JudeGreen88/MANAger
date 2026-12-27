@@ -112,3 +112,8 @@ def test_complete_statement_shows_all_content():
     assert "coordinator" in a11y.render_statement(
         replace(COMPLETE, coordinator="Test data coordinator")
     )
+
+
+def test_text_fields_do_not_make_an_iphone_zoom_in():
+    css = (ROOT / "ui" / "theme.css").read_text(encoding="utf-8")
+    assert ":is(input, textarea) { font-size: max(16px, 1rem); }" in css
