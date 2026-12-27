@@ -17,11 +17,11 @@ MIN_CONTRAST_LARGE = 3.0
 
 # Theme colours. .streamlit/config.toml must match (checked by a test).
 WHITE = "#FFFFFF"
-SURFACE = "#F8FAFC"
-SURFACE_ALT = "#F1F5F9"
-TEXT = "#0B1C30"
-TEXT_MUTED = "#475569"
-PRIMARY = "#15803D"
+SURFACE = "#F5F9F6"
+SURFACE_ALT = "#EAF5EE"
+TEXT = "#182F26"
+TEXT_MUTED = "#496358"
+PRIMARY = "#116546"
 WARNING = "#904D00"
 
 # (foreground, background) pairs the UI may use for text of any size.

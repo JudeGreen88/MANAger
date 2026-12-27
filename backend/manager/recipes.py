@@ -33,6 +33,8 @@ class Recipe:
     ingredients: Dict[str, float]
     steps: str
     is_test_data: bool
+    name_he: str = ""
+    steps_he: str = ""
 
 
 class Nutrition(NamedTuple):

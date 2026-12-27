@@ -110,3 +110,19 @@ def test_ended_session_returns_to_sign_in(backend):
     app.run()
     assert "user" not in app.session_state
     assert app.error[0].value == "Error: Your session has ended. Sign in again."
+
+
+def test_hebrew_plan_uses_translated_recipes_and_shopping(backend):
+    backend[1]["test-id"] = COMPLETE
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["lang"] = "he"
+    create_account(app.run())
+
+    assert not app.exception
+    assert [tab.label for tab in app.tabs] == ["תפריט שבועי", "קניות", "פרופיל"]
+    assert any("ארוחת" in recipe.label for recipe in app.expander)
+    assert any("גרם" in item.label for item in app.checkbox)
+    assert any("מבשלים" in element.value for element in app.markdown)
+
+    app.selectbox(key="ui_language").set_value("en").run()
+    assert [tab.label for tab in app.tabs] == ["Weekly plan", "Shopping", "Profile"]

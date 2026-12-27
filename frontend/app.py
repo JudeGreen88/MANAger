@@ -1,77 +1,112 @@
-"""MANAger frontend: sign-in, then the questionnaire and saved profile.
-
-    streamlit run app.py      (from frontend/, with the backend running)
-"""
+"""MANAger frontend. Run Streamlit from frontend/, with the API running."""
 import streamlit as st
 
 import api_client as api
-from ui import plan_ui, profile_ui
+from ui import plan_ui, profile_ui, theme
+from ui.i18n import api_error, tr
+from ui.shopping_ui import shopping_screen
 
 
 def sign_in_screen(min_password: int) -> None:
-    notice = st.session_state.pop("notice", None)
-    if notice:
-        st.error(f"Error: {notice}")
-    choice = st.radio("Account", ["Sign in", "Create account"], horizontal=True)
-    creating = choice == "Create account"
-    with st.form("create" if creating else "signin"):
-        st.subheader(choice)
-        name = st.text_input("Name", autocomplete="name") if creating else ""
-        email = st.text_input("Email", autocomplete="email")
-        password = st.text_input(
-            "Password",
-            type="password",
-            autocomplete="new-password" if creating else "current-password",
-            help=f"At least {min_password} characters." if creating else None,
-        )
-        submitted = st.form_submit_button(choice)
-    if not submitted:
-        return
-    body = {"email": email, "password": password}
-    try:
-        if creating:
-            session = api.call("POST", "/auth/sign-up", body={"name": name, **body})
-        else:
-            session = api.call("POST", "/auth/sign-in", body=body)
-    except api.ApiError as error:
-        st.error(f"Error: {error}")
-        return
-    st.session_state.token = session["token"]
-    st.session_state.user = session["user"]
-    st.rerun()
+    with st.container(key="signin-layout"):
+        pitch, account = st.columns([1.35, 1], gap="medium", vertical_alignment="center")
+        with pitch:
+            theme.hero(
+                tr("Meal planning in Jerusalem", "תכנון ארוחות בירושלים"),
+                tr("Plan your meals. Know your grocery budget.", "מתכננים ארוחות. יודעים כמה יעלו הקניות."),
+                tr("Build a weekly plan around your preferences, then compare grocery baskets.",
+                   "בונים תפריט שבועי לפי ההעדפות ומשווים את סל הקניות בין הרשתות."),
+            )
+        with account, st.container(key="account-panel"):
+            notice = st.session_state.pop("notice", None)
+            if notice:
+                st.error(api_error(notice))
+            sign_in = tr("Sign in", "התחברות")
+            sign_up = tr("Create account", "יצירת חשבון")
+            choice = st.radio(
+                tr("Account", "חשבון"), ["Sign in", "Create account"], horizontal=True,
+                format_func=lambda value: sign_up if value == "Create account" else sign_in,
+                label_visibility="collapsed", key="account_mode",
+            )
+            creating = choice == "Create account"
+            with st.form("create" if creating else "signin"):
+                st.subheader(sign_up if creating else sign_in)
+                name = st.text_input(tr("Name", "שם"), autocomplete="name") if creating else ""
+                email = st.text_input(tr("Email", "דוא״ל"), autocomplete="email")
+                password = st.text_input(
+                    tr("Password", "סיסמה"), type="password",
+                    autocomplete="new-password" if creating else "current-password",
+                    help=tr(f"At least {min_password} characters.", f"לפחות {min_password} תווים.") if creating else None,
+                )
+                submitted = st.form_submit_button(sign_up if creating else sign_in, type="primary")
+            if not submitted:
+                return
+            body = {"email": email, "password": password}
+            try:
+                if creating:
+                    session = api.call("POST", "/auth/sign-up", body={"name": name, **body})
+                else:
+                    session = api.call("POST", "/auth/sign-in", body=body)
+            except api.ApiError as error:
+                st.error(api_error(str(error)))
+                return
+            st.session_state.token = session["token"]
+            st.session_state.user = session["user"]
+            st.rerun()
 
 
 def signed_in_screen(options: dict) -> None:
     user, token = st.session_state.user, st.session_state.token
-    st.text(f"Signed in as {user['name']} ({user['email']})")
-    if st.button("Sign out"):
-        try:
-            api.call("POST", "/auth/sign-out", token)
-        except api.SessionExpired:
-            pass  # already signed out
-        except api.ApiError as error:
-            st.error(f"Error: {error}")
-            return
-        st.session_state.clear()  # nothing of this user stays for the next one
-        st.rerun()
+    st.title(tr("Your meal planner", "תכנון הארוחות שלי"))
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.text(tr(f"Signed in as {user['name']} ({user['email']})",
+                   f"מחוברים בתור {user['name']} ({user['email']})"))
+        if st.button(tr("Sign out", "התנתקות")):
+            try:
+                api.call("POST", "/auth/sign-out", token)
+            except api.SessionExpired:
+                pass
+            except api.ApiError as error:
+                st.error(api_error(str(error)))
+                return
+            st.session_state.clear()
+            st.rerun()
     if "saved" not in st.session_state:
         try:
             st.session_state.saved = api.call("GET", "/profile", token)
         except api.SessionExpired:
             raise
         except api.ApiError:
-            st.error("Error: could not load your profile. Reload the page to try again.")
+            st.error(tr("Error: could not load your profile. Reload the page to try again.",
+                        "לא ניתן לטעון את הפרופיל. יש לרענן את הדף ולנסות שוב."))
             return
     saved = st.session_state.saved
     if saved["summary"] is None or st.session_state.get("editing"):
         profile_ui.questionnaire(token, saved["profile"], options)
-    else:
+        return
+
+    week_tab, shopping_tab, profile_tab = st.tabs([
+        tr("Weekly plan", "תפריט שבועי"),
+        tr("Shopping", "קניות"),
+        tr("Profile", "פרופיל"),
+    ])
+    plan = None
+    with week_tab:
+        plan = plan_ui.load_plan(token)
+        if plan is not None:
+            plan_ui.weekly_plan_screen(plan)
+    with shopping_tab:
+        if plan is not None:
+            shopping_screen(plan["shopping"])
+        else:
+            st.info(tr("The weekly plan could not be loaded.", "לא ניתן לטעון את התפריט השבועי."))
+    with profile_tab:
         profile_ui.summary(token, saved, options)
-        plan_ui.weekly_plan_screen(token)
 
 
-st.set_page_config(page_title="MANAger")
-st.title("MANAger")
+st.set_page_config(page_title="MANAger", layout="wide")
+theme.apply()
+theme.masthead()
 try:
     if "options" not in st.session_state:
         st.session_state.options = api.call("GET", "/options")
@@ -84,4 +119,4 @@ except api.SessionExpired as error:
     st.session_state.notice = str(error)
     st.rerun()
 except api.ApiError as error:
-    st.error(f"Error: {error}")
+    st.error(api_error(str(error)))
