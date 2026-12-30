@@ -149,11 +149,17 @@ def slot(day: str, meal: str) -> str:
 
 def apply_swaps(week: Week, recipes: List[Recipe], catalogue: Dict[str, Ingredient],
                 profile: Profile) -> Week:
-    """The week with the user's own choices; a choice that is no longer allowed is ignored."""
+    """The week with the user's own choices."""
+    return apply_choices(week, profile.swaps, recipes, catalogue, profile)
+
+
+def apply_choices(week: Week, choices: Mapping[str, str], recipes: List[Recipe],
+                  catalogue: Dict[str, Ingredient], profile: Profile) -> Week:
+    """The week with the recipes of `choices` (slot -> id); a choice that is no longer allowed is ignored."""
     allowed = {r.id: r for r in allowed_recipes(recipes, catalogue, profile)}
 
     def chosen(day: str, meal: str, planned: Optional[Recipe]) -> Optional[Recipe]:
-        recipe = allowed.get(profile.swaps.get(slot(day, meal)))
+        recipe = allowed.get(choices.get(slot(day, meal)))
         return recipe if recipe and meal in recipe.meals else planned
 
     return [{meal: chosen(name, meal, planned) for meal, planned in day.items()}

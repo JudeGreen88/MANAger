@@ -91,7 +91,7 @@ def test_fill_save_edit_and_delete(backend):
         app.multiselect(key=f"q_{name}").set_value(list(getattr(COMPLETE, name)))
     app.selectbox(key="q_neighbourhood").set_value(COMPLETE.neighbourhood)
     click(app, "Save my profile")
-    assert replace(db["test-id"], repeats=None, mixed=COMPLETE.mixed) == COMPLETE
+    assert replace(db["test-id"], repeats=None, mixed=COMPLETE.mixed, week={}) == COMPLETE
     assert any("Neighbourhood: Rehavia" in t.value for t in app.text)
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)
     assert any("about 1980 kcal" in t.value for t in app.text)

@@ -5,7 +5,7 @@ import pytest
 
 import api
 from manager.catalogue import load_catalogue
-from manager.planner import bases, proteins
+from manager.planner import bases, proteins, weekly_plan
 from manager.profile import MEALS
 from tests.test_profile import COMPLETE
 
@@ -41,7 +41,7 @@ def test_a_lower_budget_repeats_meals_instead_of_going_over(meals):
 def test_an_impossible_budget_gives_the_cheapest_week_and_says_so():
     chosen = api._choose_week(replace(OPEN, target_weekly_budget=30))
     assert api._build_plan(chosen)["shopping"]["over_budget"]
-    assert planned(chosen)[1] < planned(replace(chosen, repeats=0, mixed=2))[1]
+    assert planned(chosen)[1] < planned(replace(chosen, repeats=0, mixed=2, week={}))[1]
 
 
 def test_the_public_sample_week_is_seven_different_dinners_within_budget():
@@ -59,6 +59,50 @@ def test_last_weeks_recipes_return_only_when_repeats_are_not_enough():
     following = replace(OPEN, last_week=last)
     cheapest = planned(api._choose_week(replace(following, target_weekly_budget=30)))[1]  # over budget: no return
     enough = api._choose_week(replace(following, target_weekly_budget=cheapest))
-    assert enough.repeats and not enough.brought_back
+    assert not enough.brought_back and planned(enough)[1] <= cheapest
+    assert api._build_plan(enough)["repeats_for_budget"]
     tighter = api._choose_week(replace(following, target_weekly_budget=cheapest - 1))
     assert tighter.brought_back and planned(tighter)[1] <= cheapest - 1
+
+
+ANSWERS = [dict(meals=meals, **limits) for meals in (("dinner",), ("lunch", "dinner"), MEALS)
+           for limits in ({}, {"allergens": ("dairy",)}, {"allergens": ("eggs",)}, {"diet": "vegetarian"},
+                          {"diet": "vegan", "allergens": ("gluten",)}, {"liked": ("ground_beef",)})]
+
+
+@pytest.mark.parametrize("answers", ANSWERS, ids=str)
+def test_the_app_never_says_over_budget_when_the_rule_of_before_fits(answers):
+    """Rule 7. A varied week costs more, so on a tight budget the week of before must still be found."""
+    old = planned(replace(OPEN, **answers))  # repeats is None: planned as before 2026-12-30
+    chosen = api._choose_week(replace(OPEN, **answers, target_weekly_budget=old[1]))
+    plan = api._build_plan(chosen)
+    assert not plan["shopping"]["over_budget"] and planned(chosen)[1] <= old[1]
+    if chosen.repeats is None:
+        assert plan["repeats_for_budget"] == (len(set(planned(chosen)[0])) < len(planned(chosen)[0]))
+
+
+def test_new_recipes_do_not_change_a_saved_week(monkeypatch):
+    everything = api.load_recipes(CAT)
+    fewer = [r for r in everything if "ground_beef" not in r.ingredients]
+    answers = replace(OPEN, liked=("ground_beef",))  # would take every beef recipe it can
+    monkeypatch.setattr(api, "load_recipes", lambda catalogue: fewer)
+    chosen = api._choose_week(answers)
+    week = planned(chosen)
+    monkeypatch.setattr(api, "load_recipes", lambda catalogue: everything)
+    assert planned(chosen) == week
+    assert set(planned(api._choose_week(answers))[0]) - {r.id for r in fewer}
+
+
+def test_a_week_saved_before_its_meals_were_kept_leaves_out_the_newer_recipes():
+    for liked in ((), ("ground_beef",)):
+        old = replace(OPEN, liked=liked, meals=("lunch", "dinner"))
+        known = [r for r in api.load_recipes(CAT) if r.id not in api.ADDED_SINCE]
+        assert api._weeks(old, CAT)[0] == weekly_plan(known, CAT, old)
+
+
+def test_a_saved_meal_that_is_no_longer_allowed_is_replaced():
+    """Criterion 6: the restrictions are checked on every visit, not only when the week is chosen."""
+    chosen = api._choose_week(OPEN)
+    dairy_free = replace(chosen, allergens=("dairy",))
+    week = api._weeks(dairy_free, CAT)[1]
+    assert all(r and not any("dairy" in CAT[i].allergens for i in r.ingredients) for day in week for r in day.values())

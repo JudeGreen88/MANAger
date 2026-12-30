@@ -22,8 +22,10 @@ unusable reply, the code chooses, and the app works as it did before.
 `POST /plan/next` builds a new week from the same answers. The profile keeps the recipe ids of one week back
 (`last_week`), and the planner uses them only when every other recipe that fits was already used. Claude is not told about
 them: they are left out of its list for a meal that has at least seven others. If the new week is over the budget
-ceiling, code first repeats some meals within the week (`repeats`, as few as it takes); if that is not enough, it brings last week's recipes back one by one (`brought_back`), the one that saves most first, until its
-own week fits. If no week fits, the varied week stays and the app says it is over budget. The screen says how many
+ceiling, code first repeats some meals within the week (`repeats`, as few as it takes), then tries the rule of before
+(any recipe up to twice). If that is not enough, it brings last week's recipes back one by one (`brought_back`), the one
+that saves most first, until its own week fits. If no week fits, the cheapest one without last week's recipes stays and
+the app says it is over budget. The chosen week is saved meal by meal (`week`). The screen says how many
 meals came back and why.
 
 Never sent: name, email, neighbourhood, body data, budget, allergies, diet or kashrut answer. The list of recipes that
