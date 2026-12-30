@@ -3,6 +3,7 @@
 The API client is faked; nothing here reaches the network.
 """
 import json
+import random
 from collections import Counter
 from dataclasses import replace
 from itertools import combinations
@@ -16,7 +17,7 @@ import api
 from manager import claude_planner
 from manager.catalogue import ALLERGENS, load_catalogue
 from manager.filters import recipe_violations
-from manager.planner import DAYS, MAX_REPEATS, slot, weekly_plan
+from manager.planner import allowed_recipes, DAYS, MAX_REPEATS, slot, weekly_plan
 from manager.profile import DIETS, KASHRUT_ANSWERS, MEALS
 from manager.recipes import load_recipes
 from tests.test_profile import COMPLETE
@@ -109,20 +110,48 @@ def test_one_recipe_all_week_is_not_accepted():
     assert Counter(week.values())[dinner] == MAX_REPEATS
 
 
-def test_a_week_over_budget_is_refused_when_the_code_has_a_cheaper_one(claude):
-    cost = lambda week: min(api._basket(week, OPEN, CAT).totals.values())
-    own = weekly_plan(RECIPES, CAT, OPEN)
-    dear = {}
+def test_a_week_over_budget_keeps_what_it_can_of_claudes_choices(claude):
+    cost = lambda profile: min(api._basket(api._weeks(profile, CAT)[1], profile, CAT).totals.values())
     costs = api._serving_costs(RECIPES, OPEN)
     ranked = sorted((r for r in RECIPES if costs[r.id]), key=lambda r: -costs[r.id])
-    for meal in MEALS:
-        for i, d in enumerate(DAYS):
-            dear[slot(d, meal)] = [r.id for r in ranked if meal in r.meals][i // MAX_REPEATS]
-    week = weekly_plan(RECIPES, CAT, OPEN, dear)
-    assert cost(week) > cost(own)
+    dear, used = {}, set()
+    for d in DAYS:
+        for meal in MEALS:
+            dear[slot(d, meal)] = next(r.id for r in ranked if meal in r.meals and r.id not in used)
+            used.add(dear[slot(d, meal)])
     claude.result = reply(dear)
-    assert api._claude_week(OPEN)
-    assert api._claude_week(replace(OPEN, target_weekly_budget=cost(own))) == {}
+    rich = api._choose_week(OPEN)
+    assert rich.claude_week
+    ceiling = round(cost(rich) * .9, 2)
+    chosen = api._choose_week(replace(OPEN, target_weekly_budget=ceiling, flexibility_percent=0))
+    assert cost(chosen) <= ceiling and len(set(chosen.week.values())) == 21
+    assert chosen.claude_week and chosen.claude_week.items() < rich.claude_week.items()
+    assert all(chosen.week[place] == recipe_id for place, recipe_id in chosen.claude_week.items())
+
+
+@pytest.mark.parametrize("budget", [297, 260, 100])
+@pytest.mark.parametrize("seed", range(4))
+def test_a_tight_budget_does_not_throw_all_of_claudes_choices_away(claude, budget, seed):
+    """Four disliked foods leave few recipes; the week that fits used to be the code's alone. Test data."""
+    profile = replace(OPEN, sex="male", height_cm=177, weight_kg=80, training_per_week=3, goal="gain", kashrut="keep",
+                      disliked=("onion", "garlic", "red_pepper", "carrot"), neighbourhood="rehavia",
+                      target_weekly_budget=budget, flexibility_percent=0)
+    cost = lambda chosen: min(api._basket(api._weeks(chosen, CAT)[1], chosen, CAT).totals.values())
+    repeated = lambda chosen: len(chosen.week) - len(set(chosen.week.values()))
+    claude.result = reply({})
+    alone = api._choose_week(profile)
+    assert not alone.claude_week
+
+    allowed, chance, suggested = allowed_recipes(RECIPES, CAT, profile), random.Random(seed), {}
+    for d in DAYS:
+        for meal in MEALS:
+            others = [r.id for r in allowed if meal in r.meals and r.id not in suggested.values()]
+            suggested[slot(d, meal)] = chance.choice(others or [r.id for r in allowed if meal in r.meals])
+    claude.result = reply(suggested)
+    chosen = api._choose_week(profile)
+    assert chosen.claude_week and api._build_plan(chosen)["chosen_by_claude"]
+    assert all(chosen.week[place] == suggested[place] == recipe_id for place, recipe_id in chosen.claude_week.items())
+    assert cost(chosen) <= max(budget, cost(alone)) and repeated(chosen) <= repeated(alone)
 
 
 @pytest.mark.parametrize("result", [
@@ -163,3 +192,19 @@ def test_only_allowed_recipes_and_no_personal_data_are_sent(claude):
 
 def test_cost_of_a_plan():
     assert claude_planner.Answer({}, 1_000_000, 1_000_000).usd == pytest.approx(.60)
+
+
+def test_claude_is_not_offered_last_weeks_recipes_when_others_are_enough(claude):
+    last = {i for i in ids(weekly_plan(RECIPES, CAT, OPEN)).values()}
+    claude.result = reply({})
+    api._claude_week(replace(OPEN, last_week=tuple(last)))
+    sent = claude.requests[0]["messages"][0]["content"]
+    assert not last & {r["id"] for r in json.loads(sent)["recipes"]} and "last" not in sent
+
+
+def test_a_meal_with_few_other_recipes_still_offers_last_weeks(claude):
+    breakfasts = tuple(r.id for r in RECIPES if "breakfast" in r.meals)
+    claude.result = reply({})
+    api._claude_week(replace(OPEN, last_week=breakfasts))
+    sent = json.loads(claude.requests[0]["messages"][0]["content"])["recipes"]
+    assert {r["id"] for r in sent if "breakfast" in r["meals"]} == set(breakfasts)

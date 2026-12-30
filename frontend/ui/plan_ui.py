@@ -38,6 +38,7 @@ def weekly_plan_screen(plan: dict, token: str, open_shopping: Callable[[], None]
     st.header(tr("Your week", "התפריט השבועי שלך"))
     where_to_buy(plan["shopping"])
     st.button(to_shopping, type="primary", on_click=open_shopping, key="to-shopping-top")
+    _next_week(plan, token)
     _test_data_notice()
     st.caption(tr("Quantities are for one person. Weigh rice and pasta dry. Read product labels for allergens and kashrut.",
                   "הכמויות מיועדות לאדם אחד. יש לשקול אורז ופסטה לפני הבישול ולבדוק אלרגנים וכשרות על האריזה."))
@@ -46,6 +47,9 @@ def weekly_plan_screen(plan: dict, token: str, open_shopping: Callable[[], None]
                       "calculated the quantities, nutrition and prices.",
                       "Claude (בינה מלאכותית) הציע ארוחות מתוך המתכונים שמתאימים לתשובות שלך. האפליקציה בדקה אותן "
                       "וחישבה את הכמויות, הערכים התזונתיים והמחירים."))
+    if plan.get("repeats_for_budget"):
+        st.caption(tr("Some recipes come back this week to lower the price of your basket.",
+                      "חלק מהמתכונים חוזרים השבוע כדי להוזיל את הסל שלך."))
     if any(meal["recipe"] is None for day in plan["days"] for meal in day["meals"]):
         st.error(tr("Some meals have no matching recipe. Review your preferences to find more options.",
                     "לחלק מהארוחות לא נמצא מתכון מתאים. אפשר לעדכן את ההעדפות כדי להרחיב את המבחר."))
@@ -68,6 +72,57 @@ def weekly_plan_screen(plan: dict, token: str, open_shopping: Callable[[], None]
                     _meal(entry, column, column)
                     _swap(day["day"], entry, token, column)
     st.button(to_shopping, type="primary", on_click=open_shopping, key="to-shopping-bottom")
+
+
+def _next_week(plan: dict, token: str) -> None:
+    """The button for a new week. It asks first, because the current week is not kept."""
+    state = st.session_state
+    if state.pop("next_week_done", False):
+        st.success(tr("Your next week is ready. The shopping list and prices are updated.",
+                      "התפריט לשבוע הבא מוכן. רשימת הקניות והמחירים עודכנו."))
+    meals = [meal for day in plan["days"] for meal in day["meals"] if meal["recipe"]]
+    again = sum(meal.get("in_last_week", False) and not meal["swapped"] for meal in meals)
+    if again:
+        if not plan["brought_back_for_budget"]:
+            why = tr("Not enough other recipes fit your answers.", "אין מספיק מתכונים אחרים שמתאימים לתשובות שלך.")
+        elif plan["shopping"]["over_budget"]:
+            why = tr("They make the basket cheaper.", "הן מוזילות את הסל.")
+        else:
+            why = tr("They keep the basket within your budget.", "הן עוזרות לסל להישאר בתקציב שלך.")
+        st.info(tr(f"{again} of {len(meals)} meals were also in last week's plan. {why}",
+                   f"{again} מתוך {len(meals)} הארוחות הופיעו גם בתפריט של השבוע שעבר. {why}"))
+    asking = state.get("asking_next_week", False)
+    if st.button(tr("Keep this week", "להישאר עם התפריט הזה") if asking else tr("Plan next week", "תפריט לשבוע הבא"),
+                 key="next-week"):  # stays in place, so the keyboard focus does too
+        state.asking_next_week = not asking
+        st.rerun()
+    if not asking:
+        return
+    with st.container(border=True, key="next-week-panel"):
+        st.write(tr("This builds a new week from the same answers and avoids this week's recipes where it can. "
+                    "It replaces this week, the meals you swapped and the items you checked off. "
+                    "You cannot bring this week back.",
+                    "ייבנה תפריט חדש לפי אותן תשובות, ובמידת האפשר בלי המתכונים של השבוע. "
+                    "הוא יחליף את התפריט הנוכחי, את הארוחות שהחלפת ואת הסימונים ברשימת הקניות. "
+                    "אי אפשר לשחזר את התפריט הנוכחי."))
+        if not st.button(tr("Build next week", "לבנות את התפריט החדש"), type="primary", key="build-next-week"):
+            return
+        try:
+            with st.spinner(tr("Choosing the meals. This can take up to a minute.",
+                               "הארוחות נבחרות. זה יכול לקחת עד דקה.")):
+                state.plan = api.call("POST", "/plan/next", token, timeout=api.PLANNING_TIMEOUT)
+        except api.SessionExpired:
+            raise
+        except api.ApiError as error:
+            st.error(api_error(str(error)))
+            return
+    for key in [key for key in state if str(key).startswith("buy_")]:
+        state[key] = False
+    for key in ("swap", "swap_done", "asking_next_week"):
+        state.pop(key, None)
+    state.next_week_done = True
+    state.focus = "next-week"
+    st.rerun()
 
 
 def _test_data_notice() -> None:
@@ -187,10 +242,8 @@ def _save_swap(token: str, key: str, day: str, meal: str, recipe_id: str | None)
     except api.ApiError as error:
         st.error(api_error(str(error)))
         return
-    before = {item["id"]: item["chains"] for item in state.plan["shopping"]["items"]}
     for item in plan["shopping"]["items"]:  # an amount that changed has to be checked off again
-        if state.get(f"buy_{item['id']}") and before.get(item["id"]) != item["chains"]:
-            state[f"buy_{item['id']}"] = False
+        state[f"buy_{item['id']}"] = item["checked"]
     recipe = next(entry["recipe"] for planned in plan["days"] if planned["day"] == day
                   for entry in planned["meals"] if entry["meal"] == meal)
     state.plan = plan

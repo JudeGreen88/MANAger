@@ -15,7 +15,7 @@ from typing import Dict, List, Mapping, NamedTuple, Optional
 import anthropic
 
 from manager.catalogue import Ingredient
-from manager.planner import DAYS, MAX_REPEATS, allowed_recipes, slot
+from manager.planner import DAYS, MAX_PROTEINS, allowed_recipes, slot
 from manager.profile import MEALS, Profile
 from manager.recipes import Recipe, nutrition
 
@@ -31,16 +31,18 @@ list is suitable for the student. Choose one recipe for each requested meal of e
 
 Rules:
 - Use only ids from the list, and only for a meal named in that recipe's "meals".
-- Never use the same recipe twice on one day, and use it at most {MAX_REPEATS} times in the week \
-while other recipes are left for that meal.
+- Never use the same recipe twice in the week while other recipes are left for that meal.
+- Cook the lunches and dinners of the week from at most {MAX_PROTEINS} different proteins (chicken, beef, \
+fish, eggs, tofu, beans, chickpeas, cheese) and let them take turns.
+- Never plan the same base (pasta or noodles, rice, bread or pita or tortilla) for the same meal on two \
+days in a row, or twice on one day, while there is another choice.
 
 What makes a good week, most important first:
 1. It is cheap: whole packages are bought, so prefer recipes that share ingredients, and prefer a \
 lower cost_per_serving.
 2. It includes foods the student likes.
 3. It fits the eating style: "healthy" means more vegetables, legumes and protein; "relaxed" means \
-quick and familiar food.
-4. It is varied: avoid the same main ingredient at the same meal on consecutive days."""
+quick and familiar food."""
 
 SCHEMA = {
     "type": "object",
@@ -82,10 +84,19 @@ NO_ANSWER = Answer({})
 
 def request_text(recipes: List[Recipe], catalogue: Dict[str, Ingredient], profile: Profile,
                  costs: Mapping[str, Optional[float]]) -> str:
-    """Everything Claude is told about this user."""
+    """Everything Claude is told about this user.
+
+    Last week's recipes are left out of a meal that has enough others, so Claude is not told about
+    them; where there are too few, the planner decides which of them come back.
+    """
+    allowed = allowed_recipes(recipes, catalogue, profile)
+    avoided = profile.avoided()
+    others = {m: sum(m in r.meals and r.id not in avoided for r in allowed) for m in MEALS}
+    enough = {m for m in MEALS if others[m] >= len(DAYS)}
     listed = []
-    for recipe in allowed_recipes(recipes, catalogue, profile):
-        meals = [m for m in recipe.meals if m in profile.meals]
+    for recipe in allowed:
+        meals = [m for m in recipe.meals if m in profile.meals
+                 and not (recipe.id in avoided and m in enough)]
         if not meals:
             continue
         facts = nutrition(recipe.ingredients, catalogue)

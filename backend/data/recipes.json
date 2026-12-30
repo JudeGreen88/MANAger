@@ -1118,6 +1118,236 @@
    "steps": "Cook the rice, covered, for 15 minutes. Fry the diced chicken in the oil with the spices until cooked through. Mix the yogurt with the lemon juice, crushed garlic and diced cucumber and serve on the chicken and rice.",
    "name_he": "עוף ברוטב יוגורט עם אורז ומלפפון",
    "steps_he": "מבשלים את האורז בסיר מכוסה 15 דקות. מטגנים את קוביות העוף בשמן עם התבלינים עד שהעוף עשוי לחלוטין. מערבבים את היוגורט עם מיץ הלימון, השום הכתוש וקוביות המלפפון ומגישים על העוף והאורז."
+  },
+  {
+   "id": "beef_bolognese",
+   "name": "Pasta bolognese",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "pasta": 90,
+    "ground_beef": 100,
+    "tomato_sauce": 100,
+    "onion": 55,
+    "garlic": 5,
+    "spices": 1
+   },
+   "steps": "Brown the beef with the chopped onion and garlic in a non-stick pan until no pink is left. Add the tomato sauce and spices and simmer for 15 minutes. Cook the pasta as the package says, drain and mix with the sauce.",
+   "name_he": "פסטה בולונז",
+   "steps_he": "משחימים את הבשר עם הבצל והשום הקצוצים במחבת נון־סטיק עד שלא נשאר צבע ורוד. מוסיפים את רוטב העגבניות והתבלינים ומבשלים 15 דקות. מבשלים את הפסטה לפי ההוראות על האריזה, מסננים ומערבבים עם הרוטב."
+  },
+  {
+   "id": "beef_rice_vegetables",
+   "name": "Rice with ground beef and vegetables",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 80,
+    "ground_beef": 100,
+    "carrot": 80,
+    "zucchini": 100,
+    "onion": 55,
+    "spices": 1,
+    "salt": 1
+   },
+   "steps": "Cook the rice, covered, for 15 minutes. Dice the carrot and zucchini and chop the onion. Brown the beef with the onion in a non-stick pan until no pink is left, add the vegetables, spices and salt and fry for 8 minutes. Mix with the rice.",
+   "name_he": "אורז עם בשר טחון וירקות",
+   "steps_he": "מבשלים את האורז בסיר מכוסה 15 דקות. חותכים את הגזר והקישוא לקוביות וקוצצים את הבצל. משחימים את הבשר עם הבצל במחבת נון־סטיק עד שלא נשאר צבע ורוד, מוסיפים את הירקות, התבלינים והמלח ומטגנים 8 דקות. מערבבים עם האורז."
+  },
+  {
+   "id": "beef_patties_pita",
+   "name": "Beef patties in a pita with tahini",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pita": 1,
+    "ground_beef": 120,
+    "tomato": 80,
+    "cucumber": 75,
+    "onion": 30,
+    "tahini": 15,
+    "lemon": 10,
+    "spices": 1
+   },
+   "steps": "Mix the beef with the grated onion and spices and shape small flat patties. Fry in a non-stick pan for about 4 minutes on each side, until cooked through. Stir the tahini with the lemon juice and a little water. Serve in the pita with sliced tomato and cucumber and the tahini.",
+   "name_he": "קציצות בשר בפיתה עם טחינה",
+   "steps_he": "מערבבים את הבשר עם הבצל המגורר והתבלינים ויוצרים קציצות קטנות ושטוחות. מטגנים במחבת נון־סטיק כ־4 דקות מכל צד, עד שהן עשויות לחלוטין. מערבבים את הטחינה עם מיץ הלימון ומעט מים. מגישים בפיתה עם עגבנייה ומלפפון פרוסים והטחינה."
+  },
+  {
+   "id": "rice_cakes_tahini_banana",
+   "name": "Rice cakes with tahini, banana and date syrup",
+   "meals": [
+    "breakfast"
+   ],
+   "minutes": 5,
+   "ingredients": {
+    "rice_cakes": 40,
+    "tahini": 20,
+    "banana": 100,
+    "date_syrup": 10
+   },
+   "steps": "Spread the tahini on the rice cakes, top with sliced banana and pour the date syrup over.",
+   "name_he": "פריכיות אורז עם טחינה, בננה וסילאן",
+   "steps_he": "מורחים את הטחינה על פריכיות האורז, מניחים מעל פרוסות בננה ומזלפים את הסילאן."
+  },
+  {
+   "id": "rice_cakes_crushed_chickpeas",
+   "name": "Rice cakes with crushed chickpeas and tomato",
+   "meals": [
+    "breakfast",
+    "dinner"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "rice_cakes": 40,
+    "chickpeas_can": 115,
+    "tomato": 100,
+    "lemon": 15,
+    "olive_oil": 5,
+    "spices": 1
+   },
+   "steps": "Drain the chickpeas and crush them with a fork with the lemon juice, oil and spices. Spread on the rice cakes and top with sliced tomato.",
+   "name_he": "פריכיות אורז עם גרגירי חומוס מעוכים ועגבנייה",
+   "steps_he": "מסננים את גרגירי החומוס ומועכים במזלג עם מיץ הלימון, השמן והתבלינים. מורחים על פריכיות האורז ומניחים מעל פרוסות עגבנייה."
+  },
+  {
+   "id": "bean_corn_salad",
+   "name": "Kidney bean, corn and pepper salad",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 10,
+   "ingredients": {
+    "kidney_beans_can": 230,
+    "corn_can": 80,
+    "red_pepper": 120,
+    "onion": 30,
+    "lemon": 20,
+    "olive_oil": 10,
+    "salt": 1
+   },
+   "steps": "Drain and rinse the beans and corn. Dice the pepper and onion and mix everything with the lemon juice, oil and salt.",
+   "name_he": "סלט שעועית אדומה, תירס ופלפל",
+   "steps_he": "מסננים ושוטפים את השעועית והתירס. חותכים את הפלפל והבצל לקוביות ומערבבים הכול עם מיץ הלימון, השמן והמלח."
+  },
+  {
+   "id": "chickpeas_broccoli_rice",
+   "name": "Chickpeas and broccoli with garlic and lemon on rice",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "rice": 70,
+    "chickpeas_can": 150,
+    "broccoli": 150,
+    "garlic": 5,
+    "lemon": 20,
+    "olive_oil": 8,
+    "salt": 1
+   },
+   "steps": "Cook the rice, covered, for 15 minutes. Fry the broccoli in small florets in the oil for 8 minutes with a little water. Add the garlic and drained chickpeas for 4 minutes, then the lemon juice and salt. Serve on the rice.",
+   "name_he": "גרגירי חומוס וברוקולי בשום ולימון על אורז",
+   "steps_he": "מבשלים את האורז בסיר מכוסה 15 דקות. מטגנים את הברוקולי, מפורק לפרחים קטנים, בשמן עם מעט מים במשך 8 דקות. מוסיפים את השום ואת גרגירי החומוס המסוננים ל־4 דקות, ואז את מיץ הלימון והמלח. מגישים על האורז."
+  },
+  {
+   "id": "tofu_sweet_tomato_rice",
+   "name": "Tofu in sweet tomato sauce on rice",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 70,
+    "tofu": 150,
+    "red_pepper": 120,
+    "carrot": 80,
+    "tomato_sauce": 80,
+    "date_syrup": 10,
+    "garlic": 5,
+    "olive_oil": 8
+   },
+   "steps": "Cook the rice, covered, for 15 minutes. Fry the diced tofu in the oil until golden, about 8 minutes. Add the sliced pepper and carrot for 6 minutes, then the garlic, tomato sauce and date syrup, and simmer for 5 minutes. Serve on the rice.",
+   "name_he": "טופו ברוטב עגבניות מתקתק על אורז",
+   "steps_he": "מבשלים את האורז בסיר מכוסה 15 דקות. מטגנים את קוביות הטופו בשמן עד שהן מזהיבות, כ־8 דקות. מוסיפים את הפלפל והגזר הפרוסים ל־6 דקות, ואז את השום, רוטב העגבניות והסילאן, ומבשלים על אש נמוכה 5 דקות. מגישים על האורז."
+  },
+  {
+   "id": "peanut_vegetable_rice",
+   "name": "Vegetable rice with peanut sauce",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 25,
+   "ingredients": {
+    "rice": 75,
+    "carrot": 80,
+    "zucchini": 120,
+    "red_pepper": 80,
+    "peanut_butter": 35,
+    "lemon": 15,
+    "garlic": 5,
+    "olive_oil": 5
+   },
+   "steps": "Cook the rice, covered, for 15 minutes. Fry the carrot, zucchini and pepper in thin strips in the oil for 8 minutes, with the garlic for the last minute. Mix the peanut butter, lemon juice and 3 tablespoons of hot water, and stir into the vegetables and rice.",
+   "name_he": "אורז עם ירקות ברוטב חמאת בוטנים",
+   "steps_he": "מבשלים את האורז בסיר מכוסה 15 דקות. חותכים את הגזר, הקישוא והפלפל לרצועות דקות ומטגנים בשמן 8 דקות, עם השום בדקה האחרונה. מערבבים את חמאת הבוטנים, מיץ הלימון ו־3 כפות מים חמים, ומערבבים עם הירקות והאורז."
+  },
+  {
+   "id": "tomato_rice_chickpeas_olives",
+   "name": "One-pot tomato rice with chickpeas and olives",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 75,
+    "tomato_sauce": 120,
+    "zucchini": 120,
+    "chickpeas_can": 115,
+    "olives": 25,
+    "onion": 55,
+    "garlic": 5,
+    "spices": 2
+   },
+   "steps": "Cook the chopped onion, zucchini and garlic in a non-stick pot for 5 minutes. Add the rice, tomato sauce, spices and 200 ml of water, cover and cook on low heat for 18 minutes. Add the drained chickpeas and olives for the last 3 minutes.",
+   "name_he": "אורז אדום בסיר אחד עם גרגירי חומוס וזיתים",
+   "steps_he": "מבשלים את הבצל, הקישוא והשום הקצוצים בסיר נון־סטיק 5 דקות. מוסיפים את האורז, רוטב העגבניות, התבלינים ו־200 מ״ל מים, מכסים ומבשלים על אש נמוכה 18 דקות. ב־3 הדקות האחרונות מוסיפים את גרגירי החומוס המסוננים ואת הזיתים."
+  },
+  {
+   "id": "bean_carrot_soup",
+   "name": "Thick bean and carrot soup",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "kidney_beans_can": 150,
+    "tomato_sauce": 150,
+    "carrot": 100,
+    "rice": 40,
+    "onion": 55,
+    "garlic": 5,
+    "olive_oil": 5,
+    "spices": 2
+   },
+   "steps": "Fry the chopped onion and grated carrot in the oil for 5 minutes. Add the garlic, spices, tomato sauce, rice and 400 ml of water, cover and simmer for 18 minutes. Add the drained beans for the last 5 minutes.",
+   "name_he": "מרק סמיך של שעועית אדומה וגזר",
+   "steps_he": "מטגנים את הבצל הקצוץ והגזר המגורר בשמן 5 דקות. מוסיפים את השום, התבלינים, רוטב העגבניות, האורז ו־400 מ״ל מים, מכסים ומבשלים על אש נמוכה 18 דקות. ב־5 הדקות האחרונות מוסיפים את השעועית המסוננת."
   }
  ]
 }
