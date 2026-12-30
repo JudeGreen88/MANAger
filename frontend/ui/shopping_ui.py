@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
+import api_client as api
 from ui.i18n import localized, option, price, tr, unit_label
 
 CHAINS_HE = {"rami_levy": "רמי לוי", "shufersal": "שופרסל", "osher_ad": "אושר עד"}
@@ -49,14 +50,14 @@ def item_label(item: dict, chain: str, chain_name: str) -> str:
     return f"{localized(item)} · {buy} · {cost}"
 
 
-def shopping_screen(shopping: dict) -> None:
+def shopping_screen(shopping: dict, token: str | None = None) -> None:
     st.header(tr("Shopping and prices", "קניות והשוואת מחירים"))
     if not shopping["items"]:
         st.write(tr("There is nothing to buy: no recipe fits your answers yet.",
                     "רשימת הקניות ריקה כי עדיין לא נמצאו מתכונים שמתאימים להעדפות שלך."))
         return
     compare_screen(shopping)
-    checklist_screen(shopping)
+    checklist_screen(shopping, token=token)
 
 
 def chain_name(chain: dict) -> str:
@@ -211,7 +212,20 @@ def compare_screen(shopping: dict, *, demo: bool = False) -> None:
         _budget_message(shopping)
 
 
-def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
+def _save_checked(items: list, token: str) -> None:
+    """Runs when a box is pressed. Sends every checked item, so the next press repairs a failed one."""
+    state = st.session_state
+    for item in items:
+        item["checked"] = state.get(f"buy_{item['id']}", item["checked"])
+    state.pop("check_error", None)
+    try:
+        api.call("PUT", "/plan/checked", token, {"items": [item["id"] for item in items if item["checked"]]})
+    except api.ApiError as error:  # raised again by checklist_screen: here nothing would catch it
+        state.check_error = error
+
+
+def checklist_screen(shopping: dict, *, key_prefix: str = "", token: str | None = None) -> None:
+    """The list to use in the store. With a token, the checked items are saved."""
     items = shopping["items"]
     st.subheader(tr("Shopping list", "רשימת קניות"))
     if not items:
@@ -230,6 +244,12 @@ def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
         where += f" · {_distance(selected)}"
     st.text(where)
     st.link_button(tr("Directions in Google Maps (new tab)", "מסלול ב־Google Maps (לשונית חדשה)"), _map_link(selected))
+    error = st.session_state.pop("check_error", None) if token else None
+    if isinstance(error, api.SessionExpired):
+        raise error
+    if error:
+        st.error(tr("Your last check mark was not saved. Check the connection. It is saved with the next item you check.",
+                    "הסימון האחרון לא נשמר. יש לבדוק את החיבור. הוא יישמר עם המוצר הבא שתסמנו."))
     progress = st.empty()
     grouped = defaultdict(list)
     for item in items:
@@ -242,7 +262,12 @@ def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
         with st.container(border=True):
             st.markdown(f"**{tr(*labels)}**")
             for item in grouped[category]:
-                checked += st.checkbox(item_label(item, chain, names[chain]), key=f"{key_prefix}buy_{item['id']}")
+                key = f"{key_prefix}buy_{item['id']}"
+                if token:
+                    st.session_state.setdefault(key, item["checked"])
+                checked += st.checkbox(
+                    item_label(item, chain, names[chain]), key=key,
+                    on_change=_save_checked if token else None, args=(items, token) if token else None)
     progress.progress(checked / len(items), text=tr(
         f"{checked} of {len(items)} items checked", f"סומנו {checked} מתוך {len(items)} מוצרים",
     ))
