@@ -63,7 +63,8 @@ def test_last_weeks_recipes_return_only_when_nothing_else_fits():
         if planned(chosen)[1] <= ceiling:
             returned.append(bool(chosen.brought_back))
         else:
-            assert not chosen.brought_back and api._build_plan(chosen)["shopping"]["over_budget"]
+            assert api._build_plan(chosen)["shopping"]["over_budget"]
+            assert len(chosen.brought_back) <= 7 // 3 and len(set(chosen.week.values())) == 7
     assert returned and returned == sorted(returned)  # never before a tighter budget needs it
 
 
@@ -76,6 +77,28 @@ def test_a_week_over_the_budget_is_still_varied(limits, budget):
     if price > budget:
         assert len(set(recipes)) == 21
         assert not api._build_plan(chosen)["repeats_for_budget"]
+
+
+@pytest.mark.parametrize("limits", [{}, {"allergens": ("gluten",)}, {"diet": "vegan"}], ids=str)
+def test_a_following_week_that_cannot_fit_is_not_much_dearer_than_it_has_to_be(limits):
+    first = api._choose_week(replace(OPEN, **limits, target_weekly_budget=30))
+    following = replace(first, last_week=tuple(sorted(set(first.week.values()))))
+    chosen = api._choose_week(following)
+    recipes, price = planned(chosen)
+    assert len(set(recipes)) == 21
+    without = api._choose_week(replace(following, target_weekly_budget=5000))  # no last-week recipe for the price
+    assert price < planned(without)[1]
+    forced = len(set(following.last_week) & set(without.week.values()))  # too few other recipes
+    assert len(set(following.last_week) & set(recipes)) <= max(7, forced)
+
+
+def test_last_weeks_recipes_return_before_a_meal_repeats_within_the_week():
+    first = api._choose_week(replace(OPEN, target_weekly_budget=30))
+    following = replace(first, last_week=tuple(sorted(set(first.week.values()))), flexibility_percent=0)
+    ceiling = planned(first)[1] + 10
+    chosen = api._choose_week(replace(following, target_weekly_budget=ceiling))
+    assert planned(chosen)[1] <= ceiling and chosen.brought_back
+    assert len(set(chosen.week.values())) == 21 and not chosen.repeats
 
 
 def test_meals_become_cheaper_before_any_repeats():

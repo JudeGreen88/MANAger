@@ -506,7 +506,8 @@ def test_next_week_stays_within_the_budget_when_a_week_that_fits_exists(backend)
 
     db["test-id"] = replace(db["test-id"], target_weekly_budget=30, last_week=())  # nothing fits
     impossible = call("POST", "/plan/next").json()
-    assert impossible["shopping"]["over_budget"] and not impossible["brought_back_for_budget"]
+    assert impossible["shopping"]["over_budget"] and again(impossible) <= 21 // 3
+    assert len({e["recipe"]["id"] for d in impossible["days"] for e in d["meals"]}) == 21
 
 
 def test_next_week_needs_a_session_and_a_profile(backend):

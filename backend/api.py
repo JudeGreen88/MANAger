@@ -352,10 +352,12 @@ def _choose_week(profile: p.Profile) -> p.Profile:
 
     If a week without repeats is over the budget ceiling, code tries, until a week fits:
     1. to replace meals by others that make the basket cheaper, still without repeats (_cheaper_week);
-    2. to repeat as few meals as it takes;
-    3. the rule of before (any recipe up to twice), which sometimes finds a cheaper basket;
-    4. to bring back last week's recipes one by one, the one that saves most first, with the rules of 2 and then of 3.
-    If still no week fits, repeats would not help: the cheapest week of 1 stays and the app says it is over the budget.
+    2. the same with last week's recipes, one at a time, so no more of them return than it takes;
+    3. to repeat as few meals as it takes;
+    4. the rule of before (any recipe up to twice), which sometimes finds a cheaper basket;
+    5. to bring back last week's recipes one by one, the one that saves most first, with the rules of 3 and then of 4.
+    If still no week fits, repeats would not help: the cheapest week of 1 stays, with at most a third of its meals from
+    last week, and the app says it is over the budget.
     The week is saved meal by meal, so that new recipes or rules never change it.
     """
     catalogue = load_catalogue()
@@ -386,6 +388,12 @@ def _choose_week(profile: p.Profile) -> p.Profile:
         if fits(cheaper[-1]):
             return cheaper[-1]
     meals = len(DAYS) * len(profile.meals)
+    if profile.last_week:
+        cheaper = [_cheaper_week(week, returning=meals // 3) for week in cheaper]
+        for week in cheaper:
+            returned = _cheaper_week(week, returning=meals)
+            if fits(returned):
+                return returned
     # What giving up a rule is worth, in repeated meals: the same base two days in a row is the worst.
     loss = {2: 0, 1: 1, 0: 5}
     for repeats, mixed in sorted(((n, mixed) for n in range(meals // 2 + 1) for mixed in loss),
@@ -410,12 +418,13 @@ def _choose_week(profile: p.Profile) -> p.Profile:
     return min(cheaper, key=cost)
 
 
-def _cheaper_week(profile: p.Profile) -> p.Profile:
+def _cheaper_week(profile: p.Profile, returning: int = 0) -> p.Profile:
     """The profile with a cheaper week: one meal at a time is replaced, the change that saves most first,
     until the week is within the budget ceiling or no change saves anything.
 
-    A replacement passes the same filters, is not in this week or the last one, and does not put the same base
-    (pasta, rice, bread...) on the same meal two days in a row. The planner counts new ingredients; this counts shekels.
+    A replacement passes the same filters, is not in this week, and does not put the same base (pasta, rice, bread...)
+    on the same meal two days in a row. At most `returning` meals of the week come from last week, or as many as already do.
+    The planner counts new ingredients; this counts shekels.
     """
     catalogue = load_catalogue()
     recipes = allowed_recipes(load_recipes(catalogue), catalogue, profile)
@@ -429,7 +438,8 @@ def _cheaper_week(profile: p.Profile) -> p.Profile:
         return min(shopping.compare(items, prices).totals.values())
 
     def changes(week: dict) -> list:
-        used = set(week.values()) | profile.avoided()
+        used = set(week.values())
+        returned = len(last_week.intersection(used))
         found = []
         for place in week:
             day, meal = place.split(":")
@@ -437,10 +447,13 @@ def _cheaper_week(profile: p.Profile) -> p.Profile:
             near = [week.get(slot(DAYS[i], meal)) for i in (index - 1, index + 1) if 0 <= i < len(DAYS)]
             taken = {base for recipe_id in near if recipe_id for base in bases(by_id[recipe_id])}
             found += [{**week, place: r.id} for r in recipes
-                      if meal in r.meals and r.id not in used and not bases(r) & taken]
+                      if meal in r.meals and r.id not in used and not bases(r) & taken
+                      and (r.id not in last_week or returned - (week[place] in last_week) < returning)]
         return found
 
+    last_week = frozenset(profile.last_week)
     week = dict(profile.week)
+    returning = max(returning, len(last_week.intersection(week.values())))  # some return when there are too few others
     total = cost(week)
     while total > profile.budget_ceiling():
         best = min(((cost(changed), i, changed) for i, changed in enumerate(changes(week))), default=None)
@@ -448,7 +461,8 @@ def _cheaper_week(profile: p.Profile) -> p.Profile:
             break
         total, _, week = best
     kept = {place: recipe_id for place, recipe_id in profile.claude_week.items() if week.get(place) == recipe_id}
-    return replace(profile, week=week, claude_week=kept)
+    back = last_week.intersection(week.values()) - set(profile.week.values())
+    return replace(profile, week=week, claude_week=kept, brought_back=tuple(sorted(back.union(profile.brought_back))))
 
 
 def _claude_week(profile: p.Profile) -> dict:
