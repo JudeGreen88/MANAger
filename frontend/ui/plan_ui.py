@@ -83,9 +83,12 @@ def _next_week(plan: dict, token: str) -> None:
     meals = [meal for day in plan["days"] for meal in day["meals"] if meal["recipe"]]
     again = sum(meal.get("in_last_week", False) and not meal["swapped"] for meal in meals)
     if again:
-        why = tr("They keep the basket within your budget.", "הן עוזרות לסל להישאר בתקציב שלך.") if plan[
-            "brought_back_for_budget"] else tr("Not enough other recipes fit your answers.",
-                                               "אין מספיק מתכונים אחרים שמתאימים לתשובות שלך.")
+        if not plan["brought_back_for_budget"]:
+            why = tr("Not enough other recipes fit your answers.", "אין מספיק מתכונים אחרים שמתאימים לתשובות שלך.")
+        elif plan["shopping"]["over_budget"]:
+            why = tr("They make the basket cheaper.", "הן מוזילות את הסל.")
+        else:
+            why = tr("They keep the basket within your budget.", "הן עוזרות לסל להישאר בתקציב שלך.")
         st.info(tr(f"{again} of {len(meals)} meals were also in last week's plan. {why}",
                    f"{again} מתוך {len(meals)} הארוחות הופיעו גם בתפריט של השבוע שעבר. {why}"))
     asking = state.get("asking_next_week", False)

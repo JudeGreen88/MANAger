@@ -54,15 +54,62 @@ def test_the_public_sample_week_is_seven_different_dinners_within_budget():
     assert not plan["shopping"]["over_budget"] and not plan["shopping"]["unknown"]
 
 
-def test_last_weeks_recipes_return_only_when_repeats_are_not_enough():
-    last = tuple(sorted(set(planned(api._choose_week(OPEN))[0])))
-    following = replace(OPEN, last_week=last)
-    cheapest = planned(api._choose_week(replace(following, target_weekly_budget=30)))[1]  # over budget: no return
-    enough = api._choose_week(replace(following, target_weekly_budget=cheapest))
-    assert not enough.brought_back and planned(enough)[1] <= cheapest
-    assert api._build_plan(enough)["repeats_for_budget"]
-    tighter = api._choose_week(replace(following, target_weekly_budget=cheapest - 1))
-    assert tighter.brought_back and planned(tighter)[1] <= cheapest - 1
+def test_last_weeks_recipes_return_only_when_nothing_else_fits():
+    following = replace(OPEN, meals=("dinner",))
+    following = replace(following, last_week=tuple(sorted(set(planned(api._choose_week(following))[0]))))
+    returned = []
+    for ceiling in (200, 90, 75, 70, 65, 60, 55, 50):
+        chosen = api._choose_week(replace(following, target_weekly_budget=ceiling))
+        if planned(chosen)[1] <= ceiling:
+            returned.append(bool(chosen.brought_back))
+        else:
+            assert api._build_plan(chosen)["shopping"]["over_budget"]
+            assert len(chosen.brought_back) <= 7 // 3 and len(set(chosen.week.values())) == 7
+    assert returned and returned == sorted(returned)  # never before a tighter budget needs it
+
+
+@pytest.mark.parametrize("limits", [{}, {"allergens": ("dairy",)}, {"diet": "vegetarian"}, {"diet": "vegan"}], ids=str)
+@pytest.mark.parametrize("budget", [30, 220])
+def test_a_week_over_the_budget_is_still_varied(limits, budget):
+    """Repeating meals is worth it only when it makes the week fit."""
+    chosen = api._choose_week(replace(OPEN, **limits, target_weekly_budget=budget))
+    recipes, price = planned(chosen)
+    if price > budget:
+        assert len(set(recipes)) == 21
+        assert not api._build_plan(chosen)["repeats_for_budget"]
+
+
+@pytest.mark.parametrize("limits", [{}, {"allergens": ("gluten",)}, {"diet": "vegan"}], ids=str)
+def test_a_following_week_that_cannot_fit_is_not_much_dearer_than_it_has_to_be(limits):
+    first = api._choose_week(replace(OPEN, **limits, target_weekly_budget=30))
+    following = replace(first, last_week=tuple(sorted(set(first.week.values()))))
+    chosen = api._choose_week(following)
+    recipes, price = planned(chosen)
+    assert len(set(recipes)) == 21
+    without = api._choose_week(replace(following, target_weekly_budget=5000))  # no last-week recipe for the price
+    assert price < planned(without)[1]
+    forced = len(set(following.last_week) & set(without.week.values()))  # too few other recipes
+    assert len(set(following.last_week) & set(recipes)) <= max(7, forced)
+
+
+def test_last_weeks_recipes_return_before_a_meal_repeats_within_the_week():
+    first = api._choose_week(replace(OPEN, target_weekly_budget=30))
+    following = replace(first, last_week=tuple(sorted(set(first.week.values()))), flexibility_percent=0)
+    ceiling = planned(first)[1] + 10
+    chosen = api._choose_week(replace(following, target_weekly_budget=ceiling))
+    assert planned(chosen)[1] <= ceiling and chosen.brought_back
+    assert len(set(chosen.week.values())) == 21 and not chosen.repeats
+
+
+def test_meals_become_cheaper_before_any_repeats():
+    varied = planned(api._choose_week(OPEN))[1]
+    chosen = api._choose_week(replace(OPEN, target_weekly_budget=round(varied * .8, 2)))
+    recipes, price = planned(chosen)
+    assert price <= varied * .8 and len(set(recipes)) == 21
+    by_id = {r.id: r for r in api.load_recipes(CAT)}
+    for meal in MEALS:
+        week = [by_id[chosen.week[f"{day}:{meal}"]] for day in api.DAYS]
+        assert not any(bases(a) & bases(b) for a, b in zip(week, week[1:])) or meal == "breakfast"
 
 
 ANSWERS = [dict(meals=meals, **limits) for meals in (("dinner",), ("lunch", "dinner"), MEALS)
