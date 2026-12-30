@@ -59,6 +59,7 @@ class Profile:
     brought_back: Tuple[str, ...] = ()  # the ones of last_week that may return, to keep the week within the budget
     repeats: Optional[int] = None  # meals that may bring a recipe back in the same week; None: saved before this rule
     mixed: int = 2  # how the meals of a week differ from each other, see planner.weekly_plan
+    checked: Dict[str, dict] = field(default_factory=dict)  # ingredient checked off the list (US11) -> packages per chain
 
     def errors(self) -> List[str]:
         """Problems as sentences that say what to fix; empty when valid."""

@@ -17,6 +17,7 @@ from manager.catalogue import load_catalogue
 from manager.recipes import load_recipes
 from tests.test_auth import PASSWORD, FakeNeonAuth
 from tests.test_profile import COMPLETE
+from ui import stay_signed_in
 from ui.plan_ui import PHOTOS
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -26,6 +27,7 @@ FORM_NUMBERS = ("age", "height_cm", "weight_kg", "training_per_week",
 
 @pytest.fixture
 def backend(monkeypatch):
+    monkeypatch.setattr(stay_signed_in, "saved_token", lambda: None)  # AppTest has no real cookies
     fake, db, client = FakeNeonAuth(), {}, TestClient(api.app)
     monkeypatch.setattr(auth, "require", lambda name: "https://example.test/db/auth")
 
@@ -546,3 +548,21 @@ def test_the_plan_says_how_many_meals_come_back(backend):
     backend[1]["test-id"] = replace(COMPLETE, last_week=everything)
     app = create_account(start())
     assert any("were also in last week" in note.value for note in app.info)
+
+
+@pytest.mark.parametrize("lang,text", [("en", "This basket is"), ("he", "הסל הזה זול")])
+def test_weekly_plan_compares_the_basket_with_what_the_user_spends_today(backend, lang, text):
+    backend[1]["test-id"] = COMPLETE  # spends 300; lunch and dinner only
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "signin", lang
+    create_account(app.run())
+    shopping = app.session_state["plan"]["shopping"]
+    assert shopping["below_current_spend"] == round(300 - shopping["chains"][0]["total"], 2)
+    assert shopping["not_covered"] == ["breakfast"]
+    assert any(text in line.value for line in app.markdown)
+
+
+def test_no_personal_saving_when_the_user_spends_nothing_today(backend):
+    backend[1]["test-id"] = replace(COMPLETE, current_weekly_spend=0)
+    app = create_account(start())
+    assert not app.exception and not any("spend on food" in line.value for line in app.markdown)

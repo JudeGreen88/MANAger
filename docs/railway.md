@@ -1,7 +1,7 @@
 # Running and deploying
 
 ## Locally
-The screens need Python 3.12, as on Railway (Streamlit 1.66 or later does not run on Python 3.9). Once:
+The screens need Python 3.12, as on Railway (Streamlit 1.69 or later does not run on Python 3.9). Once:
 `python3.12 -m venv .venv312 && .venv312/bin/pip install -r requirements.txt`. With `.env.local` at the repo root,
 two terminals:
 
@@ -10,8 +10,10 @@ cd backend && ../.venv312/bin/python -m uvicorn api:app --port 8000
 ```
 
 ```bash
-cd frontend && ../.venv312/bin/python -m streamlit run app.py
+cd frontend && ../.venv312/bin/python -m streamlit run server.py
 ```
+
+Start `server.py`, not `app.py`: it adds the route that keeps users signed in after a reload.
 
 Tests, from the repo root: `.venv312/bin/python -m pytest -q`.
 

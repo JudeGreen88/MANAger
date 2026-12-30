@@ -239,10 +239,8 @@ def _save_swap(token: str, key: str, day: str, meal: str, recipe_id: str | None)
     except api.ApiError as error:
         st.error(api_error(str(error)))
         return
-    before = {item["id"]: item["chains"] for item in state.plan["shopping"]["items"]}
     for item in plan["shopping"]["items"]:  # an amount that changed has to be checked off again
-        if state.get(f"buy_{item['id']}") and before.get(item["id"]) != item["chains"]:
-            state[f"buy_{item['id']}"] = False
+        state[f"buy_{item['id']}"] = item["checked"]
     recipe = next(entry["recipe"] for planned in plan["days"] if planned["day"] == day
                   for entry in planned["meals"] if entry["meal"] == meal)
     state.plan = plan

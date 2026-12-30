@@ -77,3 +77,25 @@ def test_a_ticked_item_stays_ticked_when_the_chain_changes():
     app.checkbox[0].check().run()
     app.radio(key="chain").set_value("B").run()
     assert app.checkbox[0].value
+
+
+def show_saving(less, not_covered, unknown, people):
+    from ui.shopping_ui import _personal_saving
+    _personal_saving({"current_spend": 300, "below_current_spend": less, "not_covered": not_covered,
+                      "unknown": unknown, "people": people})
+
+
+@pytest.mark.parametrize("less,not_covered,unknown,people,headline,details", [
+    (60.5, [], [], 1, "You could save about ₪60.50 this week.", "You told us you spend ₪300.00 a week now."),
+    (60.5, ["breakfast"], [], 1, "This basket is ₪60.50 below", "Not in the basket: breakfast; oil"),
+    (60.5, [], ["Oats"], 1, "This basket is ₪60.50 below", "items without a price"),
+    (60.5, ["breakfast"], [], 1, "This basket is", "Your real saving will be smaller."),
+    (60.5, [], [], 2, "You could save", "The basket is for 2 people."),
+    (-20.0, [], [], 1, "This basket costs ₪20.00 more", "Not in the basket: oil"),
+    (0.0, [], [], 1, "This basket costs the same", "Not in the basket: oil"),
+])
+def test_personal_saving_says_what_it_leaves_out(less, not_covered, unknown, people, headline, details):
+    app = AppTest.from_function(show_saving, args=(less, not_covered, unknown, people)).run()
+    assert headline in app.markdown[0].value and details in app.caption[0].value
+    if less <= 0:
+        assert "saving" not in app.caption[0].value and "save" not in app.markdown[0].value

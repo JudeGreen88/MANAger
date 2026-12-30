@@ -8,7 +8,8 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
-from ui.i18n import localized, price, tr, unit_label
+import api_client as api
+from ui.i18n import localized, option, price, tr, unit_label
 
 CHAINS_HE = {"rami_levy": "רמי לוי", "shufersal": "שופרסל", "osher_ad": "אושר עד"}
 AISLES = {
@@ -49,14 +50,14 @@ def item_label(item: dict, chain: str, chain_name: str) -> str:
     return f"{localized(item)} · {buy} · {cost}"
 
 
-def shopping_screen(shopping: dict) -> None:
+def shopping_screen(shopping: dict, token: str | None = None) -> None:
     st.header(tr("Shopping and prices", "קניות והשוואת מחירים"))
     if not shopping["items"]:
         st.write(tr("There is nothing to buy: no recipe fits your answers yet.",
                     "רשימת הקניות ריקה כי עדיין לא נמצאו מתכונים שמתאימים להעדפות שלך."))
         return
     compare_screen(shopping)
-    checklist_screen(shopping)
+    checklist_screen(shopping, token=token)
 
 
 def chain_name(chain: dict) -> str:
@@ -123,6 +124,40 @@ def _budget_message(shopping: dict) -> None:
         st.success(tr(f"Within your budget ceiling of {ceiling}.", f"הסל נמצא מתחת לתקרת התקציב שלך, {ceiling}."))
 
 
+def _personal_saving(shopping: dict) -> None:
+    """The basket against what the user said they spend today, with everything the basket leaves out."""
+    spend = shopping["current_spend"]
+    if not spend:
+        return
+    less = shopping["below_current_spend"]
+    amount = price(abs(less))
+    whole_week = not shopping["not_covered"] and not shopping["unknown"]
+    if less <= 0:
+        headline = tr(f"This basket costs {amount} more than you spend on food in a week now.",
+                      f"הסל הזה יקר ב־{amount} ממה שהוצאת עד היום על אוכל בשבוע.") if less else tr(
+                      "This basket costs the same as you spend on food in a week now.",
+                      "הסל הזה עולה בדיוק כמו ההוצאה השבועית שלך על אוכל כיום.")
+    elif whole_week:
+        headline = tr(f"You could save about {amount} this week.", f"אפשר לחסוך השבוע בערך {amount}.")
+    else:
+        headline = tr(f"This basket is {amount} below what you spend on food in a week now.",
+                      f"הסל הזה זול ב־{amount} מההוצאה השבועית שלך על אוכל כיום.")
+    left_out = [option(meal).lower() for meal in shopping["not_covered"]]
+    if shopping["unknown"]:
+        left_out.append(tr("items without a price", "מוצרים ללא מחיר"))
+    left_out.append(tr("oil, salt, sugar and spices", "שמן, מלח, סוכר ותבלינים"))
+    left_out.append(tr("food you buy outside this list", "אוכל שקונים מחוץ לרשימה"))
+    details = tr(f"You told us you spend {price(spend)} a week now. Not in the basket: {'; '.join(left_out)}.",
+                 f"לפי התשובה שלך, ההוצאה השבועית היא {price(spend)}. לא כלול בסל: {'; '.join(left_out)}.")
+    if less > 0 and not whole_week:
+        details += tr(" Your real saving will be smaller.", " החיסכון בפועל יהיה קטן יותר.")
+    if shopping["people"] > 1:
+        details += tr(f" The basket is for {shopping['people']} people.", f" הסל מיועד ל־{shopping['people']} אנשים.")
+    with st.container(border=True, key="personal-saving"):
+        st.markdown(f"**{headline}**")
+        st.caption(details)
+
+
 def where_to_buy(shopping: dict) -> None:
     """Short answer for the weekly plan; the details are in the shopping tab."""
     if not shopping["items"] or not _has_prices(shopping):
@@ -131,6 +166,7 @@ def where_to_buy(shopping: dict) -> None:
     _area_note(shopping)
     _chain_ranking(shopping)
     _budget_message(shopping)
+    _personal_saving(shopping)
 
 
 def compare_screen(shopping: dict, *, demo: bool = False) -> None:
@@ -176,7 +212,20 @@ def compare_screen(shopping: dict, *, demo: bool = False) -> None:
         _budget_message(shopping)
 
 
-def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
+def _save_checked(items: list, token: str) -> None:
+    """Runs when a box is pressed. Sends every checked item, so the next press repairs a failed one."""
+    state = st.session_state
+    for item in items:
+        item["checked"] = state.get(f"buy_{item['id']}", item["checked"])
+    state.pop("check_error", None)
+    try:
+        api.call("PUT", "/plan/checked", token, {"items": [item["id"] for item in items if item["checked"]]})
+    except api.ApiError as error:  # raised again by checklist_screen: here nothing would catch it
+        state.check_error = error
+
+
+def checklist_screen(shopping: dict, *, key_prefix: str = "", token: str | None = None) -> None:
+    """The list to use in the store. With a token, the checked items are saved."""
     items = shopping["items"]
     st.subheader(tr("Shopping list", "רשימת קניות"))
     if not items:
@@ -195,6 +244,12 @@ def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
         where += f" · {_distance(selected)}"
     st.text(where)
     st.link_button(tr("Directions in Google Maps (new tab)", "מסלול ב־Google Maps (לשונית חדשה)"), _map_link(selected))
+    error = st.session_state.pop("check_error", None) if token else None
+    if isinstance(error, api.SessionExpired):
+        raise error
+    if error:
+        st.error(tr("Your last check mark was not saved. Check the connection. It is saved with the next item you check.",
+                    "הסימון האחרון לא נשמר. יש לבדוק את החיבור. הוא יישמר עם המוצר הבא שתסמנו."))
     progress = st.empty()
     grouped = defaultdict(list)
     for item in items:
@@ -207,7 +262,12 @@ def checklist_screen(shopping: dict, *, key_prefix: str = "") -> None:
         with st.container(border=True):
             st.markdown(f"**{tr(*labels)}**")
             for item in grouped[category]:
-                checked += st.checkbox(item_label(item, chain, names[chain]), key=f"{key_prefix}buy_{item['id']}")
+                key = f"{key_prefix}buy_{item['id']}"
+                if token:
+                    st.session_state.setdefault(key, item["checked"])
+                checked += st.checkbox(
+                    item_label(item, chain, names[chain]), key=key,
+                    on_change=_save_checked if token else None, args=(items, token) if token else None)
     progress.progress(checked / len(items), text=tr(
         f"{checked} of {len(items)} items checked", f"סומנו {checked} מתוך {len(items)} מוצרים",
     ))
