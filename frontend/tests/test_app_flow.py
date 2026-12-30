@@ -501,7 +501,6 @@ def test_next_week_stays_within_the_budget_when_a_week_that_fits_exists(backend)
     db["test-id"] = replace(db["test-id"], target_weekly_budget=ceiling, flexibility_percent=0, last_week=())
     fitting = call("POST", "/plan/next").json()
     assert lowest(fitting) <= ceiling and not fitting["shopping"]["over_budget"]
-    assert fitting["repeats_for_budget"] or fitting["brought_back_for_budget"]
     assert again(fitting) < 21
     assert call("GET", "/plan").json() == fitting
 

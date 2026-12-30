@@ -109,20 +109,23 @@ def test_one_recipe_all_week_is_not_accepted():
     assert Counter(week.values())[dinner] == MAX_REPEATS
 
 
-def test_a_week_over_budget_is_refused_when_the_code_has_a_cheaper_one(claude):
-    cost = lambda week: min(api._basket(week, OPEN, CAT).totals.values())
-    own = weekly_plan(RECIPES, CAT, OPEN)
-    dear = {}
+def test_a_week_over_budget_keeps_what_it_can_of_claudes_choices(claude):
+    cost = lambda profile: min(api._basket(api._weeks(profile, CAT)[1], profile, CAT).totals.values())
     costs = api._serving_costs(RECIPES, OPEN)
     ranked = sorted((r for r in RECIPES if costs[r.id]), key=lambda r: -costs[r.id])
-    for meal in MEALS:
-        for i, d in enumerate(DAYS):
-            dear[slot(d, meal)] = [r.id for r in ranked if meal in r.meals][i // MAX_REPEATS]
-    week = weekly_plan(RECIPES, CAT, OPEN, dear)
-    assert cost(week) > cost(own)
+    dear, used = {}, set()
+    for d in DAYS:
+        for meal in MEALS:
+            dear[slot(d, meal)] = next(r.id for r in ranked if meal in r.meals and r.id not in used)
+            used.add(dear[slot(d, meal)])
     claude.result = reply(dear)
-    assert api._claude_week(OPEN)
-    assert api._claude_week(replace(OPEN, target_weekly_budget=cost(own))) == {}
+    rich = api._choose_week(OPEN)
+    assert rich.claude_week
+    ceiling = round(cost(rich) * .9, 2)
+    chosen = api._choose_week(replace(OPEN, target_weekly_budget=ceiling, flexibility_percent=0))
+    assert cost(chosen) <= ceiling and len(set(chosen.week.values())) == 21
+    assert chosen.claude_week and chosen.claude_week.items() < rich.claude_week.items()
+    assert all(chosen.week[place] == recipe_id for place, recipe_id in chosen.claude_week.items())
 
 
 @pytest.mark.parametrize("result", [
