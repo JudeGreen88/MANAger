@@ -1,10 +1,11 @@
 # Recipe list (2026-12-27)
 
-Status: **in the app as test data** (`backend/data/recipes.json`): 66 recipes, 56 ingredients.
+Status: **in the app as test data** (`backend/data/recipes.json`): 69 recipes, 56 ingredients.
+#61-63 were added and approved on 2026-12-30; #64-71 were approved on 2026-12-27.
 Numbers are those of the list the team reviewed. Decisions of 2026-12-27: #11 and #12 removed as
 duplicates, #33 (salmon) and the expensive recipes kept (#29, #33, #37, #38 cost more than 12 ILS a portion),
 gluten-free breakfasts added (#49-55), non-kosher recipes added (#56-60) and shown only to users who
-answer that kashrut is not a factor for them. #61-68 were approved and added the same day.
+answer that kashrut is not a factor for them.
 
 ## Still to check by a person
 1. **Allergen and kashrut tags.** The app filters by the questionnaire answers, but only as well as
@@ -124,32 +125,41 @@ Meat with dairy. No pork or seafood: none was found in the three branch files.
 - **#59:** Brown the beef with the chopped onion and garlic in a non-stick pan. Add the tomato sauce and spices and simmer for 15 minutes. Cook the pasta as the package says, mix and sprinkle the cheese on top.
 - **#60:** Cook the rice, covered, for 15 minutes. Fry the diced chicken in the oil with the spices until cooked through. Mix the yogurt with the lemon juice, crushed garlic and diced cucumber and serve on the chicken and rice.
 
-## F. Vegan and gluten-free, added after the first list
+## F. Ground beef without dairy (added and approved 2026-12-30)
+Until then the only ground beef recipes had cheese, so users who keep kashrut had none.
+
+| # | Recipe | Meals | Min | Ingredients per person | Diet | Contains | Kosher rule | ILS |
+|---|---|---|---|---|---|---|---|---|
+| 61 | Pasta bolognese | lunch, dinner | 30 | 90 g pasta, 100 g ground beef, 100 g tomato sauce, 55 g onion, 5 g garlic, 1 g spice mix | meat | gluten | yes | 7.8 |
+| 62 | Rice with ground beef and vegetables | lunch, dinner | 30 | 80 g white rice, 100 g ground beef, 80 g carrot, 100 g zucchini, 55 g onion, 1 g spice mix, 1 g salt | meat | none | yes | 7.7 |
+| 63 | Beef patties in a pita with tahini | lunch, dinner | 20 | 1 pita, 120 g ground beef, 80 g tomato, 75 g cucumber, 30 g onion, 15 g tahini, 10 g lemon, 1 g spice mix | meat | gluten, sesame | yes | 10.0 |
+
+## G. Vegan and gluten-free, added after the first list
 Approved by the team and added on 2026-12-27. Eight vegan and gluten-free recipes, for the users with the fewest choices. They use only ingredients that are already
 in the catalogue and have a price in all three Talpiot branches. Written by Claude; nobody has cooked them. Same rules
 and calculations as above.
 
 | # | Recipe | Meals | Min | Ingredients per person | Diet | Contains | Kosher rule | ILS |
 |---|---|---|---|---|---|---|---|---|
-| 61 | Rice cakes with tahini, banana and date syrup | breakfast | 5 | 40 g rice cakes, 20 g raw tahini, 100 g banana, 10 g date syrup (silan) | vegan | sesame | yes | 4.2 |
-| 62 | Rice cakes with crushed chickpeas and tomato | breakfast, dinner | 10 | 40 g rice cakes, 115 g canned chickpeas, 100 g tomato, 15 g lemon, 5 ml olive oil, 1 g spice mix | vegan | none | yes | 7.4 |
-| 63 | Kidney bean, corn and pepper salad | lunch, dinner | 10 | 230 g canned kidney beans, 80 g canned corn, 120 g red pepper, 30 g onion, 20 g lemon, 10 ml olive oil, 1 g salt | vegan | none | yes | 11.6 |
-| 64 | Chickpeas and broccoli with garlic and lemon on rice | lunch, dinner | 25 | 70 g white rice, 150 g canned chickpeas, 150 g broccoli, 5 g garlic, 20 g lemon, 8 ml olive oil, 1 g salt | vegan | none | yes | 9.6 |
-| 65 | Tofu in sweet tomato sauce on rice | lunch, dinner | 30 | 70 g white rice, 150 g tofu, 120 g red pepper, 80 g carrot, 80 g tomato sauce, 10 g date syrup (silan), 5 g garlic, 8 ml olive oil | vegan | soy | yes | 9.8 |
-| 66 | Vegetable rice with peanut sauce | lunch, dinner | 25 | 75 g white rice, 80 g carrot, 120 g zucchini, 80 g red pepper, 35 g peanut butter, 15 g lemon, 5 g garlic, 5 ml olive oil | vegan | nuts | yes | 4.6 |
-| 67 | One-pot tomato rice with chickpeas and olives | lunch, dinner | 30 | 75 g white rice, 120 g tomato sauce, 120 g zucchini, 115 g canned chickpeas, 25 g olives, 55 g onion, 5 g garlic, 2 g spice mix | vegan | none | yes | 9.1 |
-| 68 | Thick bean and carrot soup | lunch, dinner | 30 | 150 g canned kidney beans, 150 g tomato sauce, 100 g carrot, 40 g white rice, 55 g onion, 5 g garlic, 5 ml olive oil, 2 g spice mix | vegan | none | yes | 8.7 |
+| 64 | Rice cakes with tahini, banana and date syrup | breakfast | 5 | 40 g rice cakes, 20 g raw tahini, 100 g banana, 10 g date syrup (silan) | vegan | sesame | yes | 4.2 |
+| 65 | Rice cakes with crushed chickpeas and tomato | breakfast, dinner | 10 | 40 g rice cakes, 115 g canned chickpeas, 100 g tomato, 15 g lemon, 5 ml olive oil, 1 g spice mix | vegan | none | yes | 7.4 |
+| 66 | Kidney bean, corn and pepper salad | lunch, dinner | 10 | 230 g canned kidney beans, 80 g canned corn, 120 g red pepper, 30 g onion, 20 g lemon, 10 ml olive oil, 1 g salt | vegan | none | yes | 11.6 |
+| 67 | Chickpeas and broccoli with garlic and lemon on rice | lunch, dinner | 25 | 70 g white rice, 150 g canned chickpeas, 150 g broccoli, 5 g garlic, 20 g lemon, 8 ml olive oil, 1 g salt | vegan | none | yes | 9.6 |
+| 68 | Tofu in sweet tomato sauce on rice | lunch, dinner | 30 | 70 g white rice, 150 g tofu, 120 g red pepper, 80 g carrot, 80 g tomato sauce, 10 g date syrup (silan), 5 g garlic, 8 ml olive oil | vegan | soy | yes | 9.8 |
+| 69 | Vegetable rice with peanut sauce | lunch, dinner | 25 | 75 g white rice, 80 g carrot, 120 g zucchini, 80 g red pepper, 35 g peanut butter, 15 g lemon, 5 g garlic, 5 ml olive oil | vegan | nuts | yes | 4.6 |
+| 70 | One-pot tomato rice with chickpeas and olives | lunch, dinner | 30 | 75 g white rice, 120 g tomato sauce, 120 g zucchini, 115 g canned chickpeas, 25 g olives, 55 g onion, 5 g garlic, 2 g spice mix | vegan | none | yes | 9.1 |
+| 71 | Thick bean and carrot soup | lunch, dinner | 30 | 150 g canned kidney beans, 150 g tomato sauce, 100 g carrot, 40 g white rice, 55 g onion, 5 g garlic, 5 ml olive oil, 2 g spice mix | vegan | none | yes | 8.7 |
 
-- **#61:** Spread the tahini on the rice cakes, top with sliced banana and pour the date syrup over.
-- **#62:** Drain the chickpeas and crush them with a fork with the lemon juice, oil and spices. Spread on the rice cakes and top with sliced tomato.
-- **#63:** Drain and rinse the beans and corn. Dice the pepper and onion and mix everything with the lemon juice, oil and salt.
-- **#64:** Cook the rice, covered, for 15 minutes. Fry the broccoli in small florets in the oil for 8 minutes with a little water. Add the garlic and drained chickpeas for 4 minutes, then the lemon juice and salt. Serve on the rice.
-- **#65:** Cook the rice, covered, for 15 minutes. Fry the diced tofu in the oil until golden, about 8 minutes. Add the sliced pepper and carrot for 6 minutes, then the garlic, tomato sauce and date syrup, and simmer for 5 minutes. Serve on the rice.
-- **#66:** Cook the rice, covered, for 15 minutes. Fry the carrot, zucchini and pepper in thin strips in the oil for 8 minutes, with the garlic for the last minute. Mix the peanut butter, lemon juice and 3 tablespoons of hot water, and stir into the vegetables and rice.
-- **#67:** Cook the chopped onion, zucchini and garlic in a non-stick pot for 5 minutes. Add the rice, tomato sauce, spices and 200 ml of water, cover and cook on low heat for 18 minutes. Add the drained chickpeas and olives for the last 3 minutes.
-- **#68:** Fry the chopped onion and grated carrot in the oil for 5 minutes. Add the garlic, spices, tomato sauce, rice and 400 ml of water, cover and simmer for 18 minutes. Add the drained beans for the last 5 minutes.
+- **#64:** Spread the tahini on the rice cakes, top with sliced banana and pour the date syrup over.
+- **#65:** Drain the chickpeas and crush them with a fork with the lemon juice, oil and spices. Spread on the rice cakes and top with sliced tomato.
+- **#66:** Drain and rinse the beans and corn. Dice the pepper and onion and mix everything with the lemon juice, oil and salt.
+- **#67:** Cook the rice, covered, for 15 minutes. Fry the broccoli in small florets in the oil for 8 minutes with a little water. Add the garlic and drained chickpeas for 4 minutes, then the lemon juice and salt. Serve on the rice.
+- **#68:** Cook the rice, covered, for 15 minutes. Fry the diced tofu in the oil until golden, about 8 minutes. Add the sliced pepper and carrot for 6 minutes, then the garlic, tomato sauce and date syrup, and simmer for 5 minutes. Serve on the rice.
+- **#69:** Cook the rice, covered, for 15 minutes. Fry the carrot, zucchini and pepper in thin strips in the oil for 8 minutes, with the garlic for the last minute. Mix the peanut butter, lemon juice and 3 tablespoons of hot water, and stir into the vegetables and rice.
+- **#70:** Cook the chopped onion, zucchini and garlic in a non-stick pot for 5 minutes. Add the rice, tomato sauce, spices and 200 ml of water, cover and cook on low heat for 18 minutes. Add the drained chickpeas and olives for the last 3 minutes.
+- **#71:** Fry the chopped onion and grated carrot in the oil for 5 minutes. Add the garlic, spices, tomato sauce, rice and 400 ml of water, cover and simmer for 18 minutes. Add the drained beans for the last 5 minutes.
 
-**Effect**, code's own plan, three meals a day: meals of the second week that were also in the first, and the cheapest
+**Effect**, measured on 2026-12-27, before the beef recipes and the "Varied weeks" rule; code's own plan, three meals a day: meals of the second week that were also in the first, and the cheapest
 Talpiot basket of the second week.
 
 | User | Before | With the eight |
@@ -163,23 +173,24 @@ Talpiot basket of the second week.
 The last row costs more because the planner counts new ingredients, not shekels. The budget ceiling still holds.
 
 ## Variety
+Counted on 2026-12-30, with all 69 recipes.
 Number of recipes for breakfast / lunch / dinner. All rows but the first also keep kashrut.
 
 | User | Recipes |
 |---|---|
-| Kashrut not a factor | 26 / 42 / 53 |
-| Keeps kashrut | 26 / 37 / 48 |
+| Kashrut not a factor | 26 / 45 / 56 |
+| Keeps kashrut | 26 / 40 / 51 |
 | Vegetarian | 26 / 28 / 39 |
 | Vegan | 13 / 19 / 22 |
-| No gluten | 16 / 19 / 26 |
-| No dairy | 18 / 29 / 36 |
-| No nuts | 22 / 35 / 46 |
-| No eggs | 19 / 35 / 40 |
-| No soy | 25 / 31 / 41 |
-| No fish | 26 / 33 / 44 |
-| No sesame | 20 / 33 / 43 |
+| No gluten | 16 / 20 / 27 |
+| No dairy | 18 / 32 / 39 |
+| No nuts | 22 / 38 / 49 |
+| No eggs | 19 / 38 / 43 |
+| No soy | 25 / 34 / 44 |
+| No fish | 26 / 36 / 47 |
+| No sesame | 20 / 35 / 45 |
 | Vegan and no gluten | 9 / 14 / 17 |
-| No gluten and no dairy | 12 / 19 / 24 |
+| No gluten and no dairy | 12 / 20 / 25 |
 
 ## Ingredients
 The product of each chain, its package and what still needs a decision are in `docs/product_map.md`.

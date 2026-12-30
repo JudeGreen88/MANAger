@@ -17,6 +17,7 @@ from manager.catalogue import load_catalogue
 from manager.recipes import load_recipes
 from tests.test_auth import PASSWORD, FakeNeonAuth
 from tests.test_profile import COMPLETE
+from ui import stay_signed_in
 from ui.plan_ui import PHOTOS
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -26,6 +27,7 @@ FORM_NUMBERS = ("age", "height_cm", "weight_kg", "training_per_week",
 
 @pytest.fixture
 def backend(monkeypatch):
+    monkeypatch.setattr(stay_signed_in, "saved_token", lambda: None)  # AppTest has no real cookies
     fake, db, client = FakeNeonAuth(), {}, TestClient(api.app)
     monkeypatch.setattr(auth, "require", lambda name: "https://example.test/db/auth")
 
@@ -89,7 +91,7 @@ def test_fill_save_edit_and_delete(backend):
         app.multiselect(key=f"q_{name}").set_value(list(getattr(COMPLETE, name)))
     app.selectbox(key="q_neighbourhood").set_value(COMPLETE.neighbourhood)
     click(app, "Save my profile")
-    assert db["test-id"] == COMPLETE
+    assert replace(db["test-id"], repeats=None, mixed=COMPLETE.mixed, week={}) == COMPLETE
     assert any("Neighbourhood: Rehavia" in t.value for t in app.text)
     assert any("Weekly budget ceiling: ₪275" in t.value for t in app.text)
     assert any("about 1980 kcal" in t.value for t in app.text)
@@ -499,7 +501,8 @@ def test_next_week_stays_within_the_budget_when_a_week_that_fits_exists(backend)
     db["test-id"] = replace(db["test-id"], target_weekly_budget=ceiling, flexibility_percent=0, last_week=())
     fitting = call("POST", "/plan/next").json()
     assert lowest(fitting) <= ceiling and not fitting["shopping"]["over_budget"]
-    assert fitting["brought_back_for_budget"] and again(varied) <= again(fitting) < 21
+    assert fitting["repeats_for_budget"] or fitting["brought_back_for_budget"]
+    assert again(fitting) < 21
     assert call("GET", "/plan").json() == fitting
 
     db["test-id"] = replace(db["test-id"], target_weekly_budget=30, last_week=())  # nothing fits
@@ -546,3 +549,21 @@ def test_the_plan_says_how_many_meals_come_back(backend):
     backend[1]["test-id"] = replace(COMPLETE, last_week=everything)
     app = create_account(start())
     assert any("were also in last week" in note.value for note in app.info)
+
+
+@pytest.mark.parametrize("lang,text", [("en", "This basket is"), ("he", "הסל הזה זול")])
+def test_weekly_plan_compares_the_basket_with_what_the_user_spends_today(backend, lang, text):
+    backend[1]["test-id"] = COMPLETE  # spends 300; lunch and dinner only
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "signin", lang
+    create_account(app.run())
+    shopping = app.session_state["plan"]["shopping"]
+    assert shopping["below_current_spend"] == round(300 - shopping["chains"][0]["total"], 2)
+    assert shopping["not_covered"] == ["breakfast"]
+    assert any(text in line.value for line in app.markdown)
+
+
+def test_no_personal_saving_when_the_user_spends_nothing_today(backend):
+    backend[1]["test-id"] = replace(COMPLETE, current_weekly_spend=0)
+    app = create_account(start())
+    assert not app.exception and not any("spend on food" in line.value for line in app.markdown)

@@ -1120,6 +1120,69 @@
    "steps_he": "מבשלים את האורז בסיר מכוסה 15 דקות. מטגנים את קוביות העוף בשמן עם התבלינים עד שהעוף עשוי לחלוטין. מערבבים את היוגורט עם מיץ הלימון, השום הכתוש וקוביות המלפפון ומגישים על העוף והאורז."
   },
   {
+   "id": "beef_bolognese",
+   "name": "Pasta bolognese",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "pasta": 90,
+    "ground_beef": 100,
+    "tomato_sauce": 100,
+    "onion": 55,
+    "garlic": 5,
+    "spices": 1
+   },
+   "steps": "Brown the beef with the chopped onion and garlic in a non-stick pan until no pink is left. Add the tomato sauce and spices and simmer for 15 minutes. Cook the pasta as the package says, drain and mix with the sauce.",
+   "name_he": "פסטה בולונז",
+   "steps_he": "משחימים את הבשר עם הבצל והשום הקצוצים במחבת נון־סטיק עד שלא נשאר צבע ורוד. מוסיפים את רוטב העגבניות והתבלינים ומבשלים 15 דקות. מבשלים את הפסטה לפי ההוראות על האריזה, מסננים ומערבבים עם הרוטב."
+  },
+  {
+   "id": "beef_rice_vegetables",
+   "name": "Rice with ground beef and vegetables",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 30,
+   "ingredients": {
+    "rice": 80,
+    "ground_beef": 100,
+    "carrot": 80,
+    "zucchini": 100,
+    "onion": 55,
+    "spices": 1,
+    "salt": 1
+   },
+   "steps": "Cook the rice, covered, for 15 minutes. Dice the carrot and zucchini and chop the onion. Brown the beef with the onion in a non-stick pan until no pink is left, add the vegetables, spices and salt and fry for 8 minutes. Mix with the rice.",
+   "name_he": "אורז עם בשר טחון וירקות",
+   "steps_he": "מבשלים את האורז בסיר מכוסה 15 דקות. חותכים את הגזר והקישוא לקוביות וקוצצים את הבצל. משחימים את הבשר עם הבצל במחבת נון־סטיק עד שלא נשאר צבע ורוד, מוסיפים את הירקות, התבלינים והמלח ומטגנים 8 דקות. מערבבים עם האורז."
+  },
+  {
+   "id": "beef_patties_pita",
+   "name": "Beef patties in a pita with tahini",
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "minutes": 20,
+   "ingredients": {
+    "pita": 1,
+    "ground_beef": 120,
+    "tomato": 80,
+    "cucumber": 75,
+    "onion": 30,
+    "tahini": 15,
+    "lemon": 10,
+    "spices": 1
+   },
+   "steps": "Mix the beef with the grated onion and spices and shape small flat patties. Fry in a non-stick pan for about 4 minutes on each side, until cooked through. Stir the tahini with the lemon juice and a little water. Serve in the pita with sliced tomato and cucumber and the tahini.",
+   "name_he": "קציצות בשר בפיתה עם טחינה",
+   "steps_he": "מערבבים את הבשר עם הבצל המגורר והתבלינים ויוצרים קציצות קטנות ושטוחות. מטגנים במחבת נון־סטיק כ־4 דקות מכל צד, עד שהן עשויות לחלוטין. מערבבים את הטחינה עם מיץ הלימון ומעט מים. מגישים בפיתה עם עגבנייה ומלפפון פרוסים והטחינה."
+  },
+  {
    "id": "rice_cakes_tahini_banana",
    "name": "Rice cakes with tahini, banana and date syrup",
    "meals": [

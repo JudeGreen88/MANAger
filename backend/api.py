@@ -25,7 +25,7 @@ from manager.auth import MIN_PASSWORD, AuthClient, AuthError, User
 from manager.catalogue import load_catalogue
 from manager.locations import neighbourhoods
 from manager.neon_services import load_env
-from manager.planner import DAYS, Week, apply_swaps, slot, swap_options, weekly_plan
+from manager.planner import DAYS, Week, apply_choices, apply_swaps, slot, swap_options, weekly_plan
 from manager.portions import portion
 from manager.product_map import by_ingredient, load_map
 from manager.recipes import load_recipes, nutrition
@@ -45,9 +45,18 @@ CHAIN_NAMES = {"shufersal": "Shufersal", "rami_levy": "Rami Levy", "osher_ad": "
 ALLERGEN_ORDER = ("gluten", "dairy", "nuts", "eggs", "soy", "fish", "sesame")
 DATABASE_PROBLEM = "Could not reach the database."
 SWAP_OPTIONS = 3  # suggestions shown at a time
+# Weeks saved without their meals (Profile.week) are planned again on every visit. They leave out the recipes added
+# since, or the week would change after the user bought the food. Add new recipes here while such profiles exist.
+ADDED_SINCE = frozenset({
+    "beef_bolognese", "beef_rice_vegetables", "beef_patties_pita",
+    "rice_cakes_tahini_banana", "rice_cakes_crushed_chickpeas", "bean_corn_salad",
+    "chickpeas_broccoli_rice", "tofu_sweet_tomato_rice", "peanut_vegetable_rice",
+    "tomato_rice_chickpeas_olives", "bean_carrot_soup",
+})
 DEMO_PROFILE = p.Profile(
     age=23, height_cm=170, weight_kg=65.5, sex="female", training_per_week=2,
-    goal="maintain", meals=("dinner",), style="healthy", liked=("chickpeas_can",),
+    goal="maintain", meals=("dinner",), style="healthy",
+    liked=("ground_beef", "chicken_breast", "eggs", "pasta"), repeats=0,
     kashrut="keep", current_weekly_spend=220, target_weekly_budget=180, people=1,
 )
 
@@ -89,8 +98,14 @@ class SwapIn(BaseModel):
     recipe_id: Optional[str] = None  # None brings the planned meal back
 
 
+class CheckedIn(BaseModel):
+    items: List[str]  # every ingredient that is checked off, not only the last one
+
+
 def _token(client: AuthClient) -> str:
-    return base64.urlsafe_b64encode(json.dumps(dict(client.session.cookies)).encode()).decode()
+    # "session_data" is Neon Auth's short copy of the session. Without it the token fits in a browser cookie.
+    cookies = {k: v for k, v in dict(client.session.cookies).items() if not k.endswith("session_data")}
+    return base64.urlsafe_b64encode(json.dumps(cookies).encode()).decode()
 
 
 def signed_in(authorization: str = Header("")) -> tuple:
@@ -197,6 +212,12 @@ def sign_in(body: SignIn) -> dict:
         raise HTTPException(400, str(error))
 
 
+@app.get("/auth/user")
+def signed_in_user(session: tuple = Depends(signed_in)) -> dict:
+    """Who a saved token belongs to, or 401 when it has ended."""
+    return session[1]._asdict()
+
+
 @app.post("/auth/sign-out")
 def sign_out(session: tuple = Depends(signed_in)) -> dict:
     try:
@@ -222,10 +243,12 @@ def put_profile(body: ProfileIn, session: tuple = Depends(signed_in)) -> dict:
     saved = _load(session[1])
     if saved is not None:
         profile = replace(profile, last_week=saved.last_week)
-        if replace(saved, swaps={}, claude_week={}, brought_back=()) == profile:
+        if replace(saved, swaps={}, claude_week={}, brought_back=(), repeats=None, mixed=2, week={}, checked={}) == profile:
             profile = saved  # nothing changed, so the week and the swapped meals stay
     if not profile.claude_week and not profile.swaps:
-        profile = _choose_week(profile)
+        before, profile = profile, _choose_week(profile)
+        if before.checked and _weeks(before, load_catalogue()) != _weeks(profile, load_catalogue()):
+            profile = replace(profile, checked={})  # another week: nothing on its list was bought yet
     _save(session[1], profile)
     return _profile_response(profile)
 
@@ -251,7 +274,7 @@ def next_week(session: tuple = Depends(signed_in)) -> dict:
     profile = _complete_profile(session[1])
     _, week = _weeks(profile, load_catalogue())
     eaten = tuple(sorted({recipe.id for day in week for recipe in day.values() if recipe}))
-    profile = _choose_week(replace(profile, last_week=eaten, swaps={}))
+    profile = _choose_week(replace(profile, last_week=eaten, swaps={}, checked={}))
     _save(session[1], profile)
     return _build_plan(profile)
 
@@ -291,8 +314,19 @@ def put_swap(body: SwapIn, session: tuple = Depends(signed_in)) -> dict:
             raise HTTPException(422, "This recipe cannot be used for this meal.")
         swaps[slot(body.day, body.meal)] = body.recipe_id
     profile = replace(profile, swaps=swaps)
+    to_buy = _to_buy(_shopping_items(profile))  # an amount that changed has to be checked off again
+    profile = replace(profile, checked={i: q for i, q in profile.checked.items() if to_buy.get(i) == q})
     _save(session[1], profile)
     return _build_plan(profile)
+
+
+@app.put("/plan/checked")
+def put_checked(body: CheckedIn, session: tuple = Depends(signed_in)) -> dict:
+    """Save which items of the shopping list are checked off (US11)."""
+    profile = _complete_profile(session[1])
+    to_buy = _to_buy(_shopping_items(profile))
+    _save(session[1], replace(profile, checked={i: to_buy[i] for i in body.items if i in to_buy}))
+    return {}
 
 
 @app.get("/demo/plan")
@@ -304,31 +338,67 @@ def demo_plan() -> dict:
 def _weeks(profile: p.Profile, catalogue: dict) -> tuple:
     """(the week as planned, the week with the user's swaps)"""
     recipes = load_recipes(catalogue)
-    planned = weekly_plan(recipes, catalogue, profile, profile.claude_week)
+    known = recipes
+    if profile.repeats is None and not profile.week:
+        known = [r for r in recipes if r.id not in ADDED_SINCE]
+    planned = weekly_plan(known, catalogue, profile, profile.claude_week)
+    planned = apply_choices(planned, profile.week, recipes, catalogue, profile)
     return planned, apply_swaps(planned, recipes, catalogue, profile)
 
 
 def _choose_week(profile: p.Profile) -> p.Profile:
-    """The profile with a new week: Claude's or the code's, with as few of last week's recipes as possible.
+    """The profile with a new week: Claude's or the code's, as varied as the budget allows (rule 7).
 
-    If that week is over the budget ceiling, last week's recipes return one by one, the one that saves
-    most first, until the code's week fits (rule 7). If no week fits, the varied one stays and the app says so.
+    If a week without repeats is over the budget ceiling, code tries, until a week fits:
+    1. to repeat as few meals as it takes;
+    2. the rule of before (any recipe up to twice), which sometimes finds a cheaper basket;
+    3. to bring back last week's recipes one by one, the one that saves most first, with the rules of 1 and then of 2.
+    If still no week fits, the cheapest one without last week's recipes stays and the app says it is over the budget.
+    The week is saved meal by meal, so that new recipes or rules never change it.
     """
     catalogue = load_catalogue()
+    recipes = load_recipes(catalogue)
+    by_id = {r.id: r for r in recipes}
+
+    def planned(rules: p.Profile, known: list = recipes) -> p.Profile:
+        week = weekly_plan(known, catalogue, rules, rules.claude_week)
+        return replace(rules, week={slot(name, meal): recipe.id for name, day in zip(DAYS, week)
+                                    for meal, recipe in day.items() if recipe})
 
     def cost(candidate: p.Profile) -> float:
-        return min(_basket(_weeks(candidate, catalogue)[1], candidate, catalogue).totals.values())
+        week = [{meal: by_id.get(candidate.week.get(slot(name, meal))) for meal in profile.meals} for name in DAYS]
+        return min(_basket(week, candidate, catalogue).totals.values())
 
-    profile = replace(profile, claude_week={}, brought_back=())
-    varied = replace(profile, claude_week=_claude_week(profile))
-    if cost(varied) <= profile.budget_ceiling():
-        return varied
-    while profile.avoided():
-        profile = min((replace(profile, brought_back=(*profile.brought_back, recipe_id))
-                       for recipe_id in sorted(profile.avoided())), key=cost)
-        if cost(profile) <= profile.budget_ceiling():
-            return profile
-    return varied
+    def fits(candidate: p.Profile) -> bool:
+        return cost(candidate) <= profile.budget_ceiling()
+
+    varied = replace(profile, claude_week={}, brought_back=(), repeats=0, mixed=2, week={})
+    weeks = [planned(replace(varied, claude_week=_claude_week(varied)))]
+    if fits(weeks[0]):
+        return weeks[0]
+    meals = len(DAYS) * len(profile.meals)
+    # What giving up a rule is worth, in repeated meals: the same base two days in a row is the worst.
+    loss = {2: 0, 1: 1, 0: 5}
+    for repeats, mixed in sorted(((n, mixed) for n in range(meals // 2 + 1) for mixed in loss),
+                                 key=lambda option: (option[0] + loss[option[1]], -option[1])):
+        weeks.append(planned(replace(varied, repeats=repeats, mixed=mixed)))
+        if fits(weeks[-1]):
+            return weeks[-1]
+    rule_of_before = replace(varied, repeats=None)
+    # Also without the newer recipes: it counts ingredients, not shekels, so it may pick one that costs more.
+    older = [r for r in recipes if r.id not in ADDED_SINCE]
+    before = [(rule_of_before, recipes), (rule_of_before, older)]
+    for rules, known in before:
+        weeks.append(planned(rules, known))
+        if fits(weeks[-1]):
+            return weeks[-1]
+    for rules, known in [(replace(varied, repeats=repeats, mixed=mixed), recipes), *before]:
+        while rules.avoided():
+            rules = min((planned(replace(rules, brought_back=(*rules.brought_back, recipe_id)), known)
+                         for recipe_id in sorted(rules.avoided())), key=cost)
+            if fits(rules):
+                return rules
+    return min(weeks, key=cost)
 
 
 def _claude_week(profile: p.Profile) -> dict:
@@ -376,11 +446,25 @@ def _swap_state(profile: p.Profile, catalogue: dict, day: str, meal: str) -> tup
     return planned, week, swap_options(week, load_recipes(catalogue), catalogue, profile, day, meal)
 
 
-def _basket(week: Week, profile: p.Profile, catalogue: dict) -> shopping.Comparison:
+def _items(week: Week, profile: p.Profile, catalogue: dict) -> list:
     kcal = daily_targets(profile).kcal
     servings = [portion(r, meal, kcal, catalogue) for day in week for meal, r in day.items() if r]
-    items = shopping.shopping_list(servings, profile.people, catalogue, by_ingredient(load_map()))
-    return shopping.compare(items, _prices(profile))
+    return shopping.shopping_list(servings, profile.people, catalogue, by_ingredient(load_map()))
+
+
+def _basket(week: Week, profile: p.Profile, catalogue: dict) -> shopping.Comparison:
+    return shopping.compare(_items(week, profile, catalogue), _prices(profile))
+
+
+def _shopping_items(profile: p.Profile) -> list:
+    catalogue = load_catalogue()
+    return _items(_weeks(profile, catalogue)[1], profile, catalogue)
+
+
+def _to_buy(items: list) -> dict:
+    """Ingredient id -> packages (or kilograms) per chain. Rounded, so the order of the meals cannot change it."""
+    return {item.ingredient_id: {c: None if n is None else round(n, 3) for c, n in item.packages.items()}
+            for item in items}
 
 
 def _prices(profile: p.Profile) -> shopping.Prices:
@@ -413,6 +497,8 @@ def _build_plan(profile: p.Profile) -> dict:
     targets = daily_targets(profile)
     servings, days = [], []
     planned, week = _weeks(profile, catalogue)
+    recipe_ids = [recipe.id for day in planned for recipe in day.values() if recipe]
+    allowed_to_repeat = profile.repeats or (profile.repeats is None and profile.week)  # only to fit the budget
     for day_name, day, original in zip(DAYS, week, planned):
         kcal = protein = 0.0
         meals = []
@@ -431,8 +517,10 @@ def _build_plan(profile: p.Profile) -> dict:
         "targets": targets._asdict(),
         "chosen_by_claude": bool(profile.claude_week),
         "brought_back_for_budget": bool(profile.brought_back),
+        "repeats_for_budget": bool(allowed_to_repeat) and len(set(recipe_ids)) < len(recipe_ids),
         "days": days,
-        "shopping": _shopping(servings, profile, catalogue),
+        "shopping": {**_shopping(servings, profile, catalogue), "not_covered": [
+            meal for meal in p.MEALS if any(day.get(meal) is None for day in week)]},
     }
 
 
@@ -440,6 +528,7 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
     prices = _prices(profile)
     products = by_ingredient(load_map())
     items = shopping.shopping_list(servings, profile.people, catalogue, products)
+    to_buy = _to_buy(items)
     result = shopping.compare(items, prices)
     cheapest = min(result.totals.values())
     ceiling = profile.budget_ceiling()
@@ -463,6 +552,9 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
         "baseline": result.baseline,
         "saving": result.saving,
         "saving_percent": round(100 * result.saving / result.baseline, 1) if result.baseline else None,
+        "current_spend": profile.current_weekly_spend,
+        "below_current_spend": round((profile.current_weekly_spend or 0) - cheapest, 2),
+        "people": profile.people,
         "budget_ceiling": ceiling,
         "over_budget": cheapest > ceiling,
         "items": [
@@ -473,6 +565,7 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
                 "category": catalogue[item.ingredient_id].category,
                 "unit": catalogue[item.ingredient_id].package_unit,
                 "needed": item.needed,
+                "checked": profile.checked.get(item.ingredient_id) == to_buy[item.ingredient_id],
                 "chains": {
                     c: {
                         "available": item.packages[c] is not None,
