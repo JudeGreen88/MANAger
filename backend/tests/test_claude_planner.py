@@ -3,6 +3,7 @@
 The API client is faked; nothing here reaches the network.
 """
 import json
+import random
 from collections import Counter
 from dataclasses import replace
 from itertools import combinations
@@ -16,7 +17,7 @@ import api
 from manager import claude_planner
 from manager.catalogue import ALLERGENS, load_catalogue
 from manager.filters import recipe_violations
-from manager.planner import DAYS, MAX_REPEATS, slot, weekly_plan
+from manager.planner import allowed_recipes, DAYS, MAX_REPEATS, slot, weekly_plan
 from manager.profile import DIETS, KASHRUT_ANSWERS, MEALS
 from manager.recipes import load_recipes
 from tests.test_profile import COMPLETE
@@ -126,6 +127,31 @@ def test_a_week_over_budget_keeps_what_it_can_of_claudes_choices(claude):
     assert cost(chosen) <= ceiling and len(set(chosen.week.values())) == 21
     assert chosen.claude_week and chosen.claude_week.items() < rich.claude_week.items()
     assert all(chosen.week[place] == recipe_id for place, recipe_id in chosen.claude_week.items())
+
+
+@pytest.mark.parametrize("budget", [297, 260, 100])
+@pytest.mark.parametrize("seed", range(4))
+def test_a_tight_budget_does_not_throw_all_of_claudes_choices_away(claude, budget, seed):
+    """Four disliked foods leave few recipes; the week that fits used to be the code's alone. Test data."""
+    profile = replace(OPEN, sex="male", height_cm=177, weight_kg=80, training_per_week=3, goal="gain", kashrut="keep",
+                      disliked=("onion", "garlic", "red_pepper", "carrot"), neighbourhood="rehavia",
+                      target_weekly_budget=budget, flexibility_percent=0)
+    cost = lambda chosen: min(api._basket(api._weeks(chosen, CAT)[1], chosen, CAT).totals.values())
+    repeated = lambda chosen: len(chosen.week) - len(set(chosen.week.values()))
+    claude.result = reply({})
+    alone = api._choose_week(profile)
+    assert not alone.claude_week
+
+    allowed, chance, suggested = allowed_recipes(RECIPES, CAT, profile), random.Random(seed), {}
+    for d in DAYS:
+        for meal in MEALS:
+            others = [r.id for r in allowed if meal in r.meals and r.id not in suggested.values()]
+            suggested[slot(d, meal)] = chance.choice(others or [r.id for r in allowed if meal in r.meals])
+    claude.result = reply(suggested)
+    chosen = api._choose_week(profile)
+    assert chosen.claude_week and api._build_plan(chosen)["chosen_by_claude"]
+    assert all(chosen.week[place] == suggested[place] == recipe_id for place, recipe_id in chosen.claude_week.items())
+    assert cost(chosen) <= max(budget, cost(alone)) and repeated(chosen) <= repeated(alone)
 
 
 @pytest.mark.parametrize("result", [

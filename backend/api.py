@@ -351,7 +351,14 @@ def _weeks(profile: p.Profile, catalogue: dict) -> tuple:
 
 
 def _choose_week(profile: p.Profile) -> p.Profile:
-    """The profile with a new week: Claude's or the code's, as varied as the budget allows (rule 7).
+    """The profile with a new week, as varied as the budget allows, with as many of Claude's choices as fit in it."""
+    clean = replace(profile, claude_week={}, brought_back=(), repeats=0, mixed=2, week={})
+    by_claude = _claude_week(clean)
+    return _keep_choices(_find_week(clean, by_claude), by_claude)
+
+
+def _find_week(varied: p.Profile, by_claude: dict) -> p.Profile:
+    """Claude's week or the code's, within the budget ceiling if possible (rule 7).
 
     If a week without repeats is over the budget ceiling, code tries, until a week fits:
     1. to replace meals by others that make the basket cheaper, still without repeats (_cheaper_week);
@@ -373,15 +380,13 @@ def _choose_week(profile: p.Profile) -> p.Profile:
                                     for meal, recipe in day.items() if recipe})
 
     def cost(candidate: p.Profile) -> float:
-        week = [{meal: by_id.get(candidate.week.get(slot(name, meal))) for meal in profile.meals} for name in DAYS]
+        week = [{meal: by_id.get(candidate.week.get(slot(name, meal))) for meal in varied.meals} for name in DAYS]
         return min(_basket(week, candidate, catalogue).totals.values())
 
     def fits(candidate: p.Profile) -> bool:
-        return cost(candidate) <= profile.budget_ceiling()
+        return cost(candidate) <= varied.budget_ceiling()
 
-    varied = replace(profile, claude_week={}, brought_back=(), repeats=0, mixed=2, week={})
     own = planned(varied)
-    by_claude = _claude_week(varied)
     starts = [planned(replace(varied, claude_week=by_claude)), own] if by_claude else [own]
     if fits(starts[0]):
         return starts[0]
@@ -390,11 +395,11 @@ def _choose_week(profile: p.Profile) -> p.Profile:
         cheaper.append(_cheaper_week(start))
         if fits(cheaper[-1]):
             return cheaper[-1]
-    meals = len(DAYS) * len(profile.meals)
-    if profile.last_week:
+    meals = len(DAYS) * len(varied.meals)
+    if varied.last_week:
         cheaper = [_cheaper_week(week, returning=meals // 3) for week in cheaper]
     repeated = min(cheaper, key=cost)
-    if profile.last_week:
+    if varied.last_week:
         repeated = _cheaper_week(repeated, returning=meals)
         if fits(repeated):
             return repeated
@@ -424,6 +429,49 @@ def _choose_week(profile: p.Profile) -> p.Profile:
             if fits(rules):
                 return rules
     return min(cheaper, key=cost)
+
+
+def _keep_choices(profile: p.Profile, by_claude: dict) -> p.Profile:
+    """The week with Claude's choices put back one by one, where the budget and the variety stay as good.
+
+    A tight budget can lead to a week the code built alone. A choice that is planned on another day changes places with
+    the meal of that day; any other choice replaces the meal.
+    """
+    catalogue = load_catalogue()
+    by_id = {r.id: r for r in load_recipes(catalogue)}
+    last_week = frozenset(profile.last_week)
+
+    def cost(week: dict) -> float:
+        days = [{meal: by_id.get(week.get(slot(name, meal))) for meal in profile.meals} for name in DAYS]
+        return min(_basket(days, profile, catalogue).totals.values())
+
+    def flaws(week: dict) -> tuple:
+        """Repeated meals, the same base two days in a row, the same recipe twice a day, meals of last week."""
+        days = [[week.get(slot(name, meal)) for meal in profile.meals] for name in DAYS]
+        return (len(week) - len(set(week.values())),
+                sum(bool(a and b and bases(by_id[a]) & bases(by_id[b]))
+                    for day, following in zip(days, days[1:]) for a, b in zip(day, following)),
+                sum(len(day) - len(set(day)) for day in days),
+                sum(recipe_id in last_week for recipe_id in week.values()))
+
+    week = dict(profile.week)
+    limit, allowed = max(cost(week), profile.budget_ceiling()), flaws(week)
+    changed = True
+    while changed:
+        changed = False
+        for place, recipe_id in by_claude.items():
+            if week.get(place) == recipe_id:
+                continue
+            meal = place.split(":")[1]
+            options = [{**week, place: recipe_id}]
+            options += [{**week, place: recipe_id, other: week[place]} for other in week
+                        if week[other] == recipe_id and other.endswith(":" + meal) and by_claude.get(other) != recipe_id]
+            for option in options:
+                if all(new <= old for new, old in zip(flaws(option), allowed)) and cost(option) <= limit:
+                    week, changed = option, True
+                    break
+    kept = {place: recipe_id for place, recipe_id in by_claude.items() if week.get(place) == recipe_id}
+    return replace(profile, week=week, claude_week=kept)
 
 
 def _cheaper_week(profile: p.Profile, returning: int = 0, tries: int = 40) -> p.Profile:
