@@ -380,19 +380,16 @@ def test_a_swap_unchecks_only_the_items_whose_amount_changed(backend):
         assert app.checkbox(key=f"buy_{item_id}").value == (before.get(item_id) == chains), item_id
 
 
-NO_PHOTO_YET = {"beef_bolognese", "beef_rice_vegetables", "beef_patties_pita"}  # added 2026-12-30; empty this set
-
-
 def test_every_recipe_has_a_photo():
     recipes = {recipe.id for recipe in load_recipes(load_catalogue())}
-    assert recipes - {photo.stem for photo in PHOTOS.glob("*.webp")} == NO_PHOTO_YET
+    assert recipes <= {photo.stem for photo in PHOTOS.glob("*.webp")}
 
 
 def test_weekly_plan_shows_the_photo_of_each_meal(backend):
     backend[1]["test-id"] = COMPLETE
     app = create_account(start())
     planned = [entry["recipe"]["id"] for day in app.session_state["plan"]["days"]
-               for entry in day["meals"] if entry["recipe"] and entry["recipe"]["id"] not in NO_PHOTO_YET]
+               for entry in day["meals"] if entry["recipe"]]
     shown = [e.proto.body for e in app.tabs[0].get("html") if "mana-meal-photo" in e.proto.body]
     assert len(shown) == len(planned)
     assert all(f"/{recipe}.webp" in photo and 'alt=""' in photo for recipe, photo in zip(planned, shown))

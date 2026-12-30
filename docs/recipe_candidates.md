@@ -1,7 +1,7 @@
 # Recipe list (2026-12-27)
 
 Status: **in the app as test data** (`backend/data/recipes.json`): 61 recipes, 56 ingredients.
-#61-63 were added on 2026-12-30 and wait for the team's review and for a photo.
+#61-63 were added on 2026-12-30 and wait for the team's review.
 Numbers are those of the list the team reviewed. Decisions of 2026-12-27: #11 and #12 removed as
 duplicates, #33 (salmon) and the expensive recipes kept (#29, #33, #37, #38 cost more than 12 ILS a portion),
 gluten-free breakfasts added (#49-55), non-kosher recipes added (#56-60) and shown only to users who
