@@ -47,6 +47,9 @@ def weekly_plan_screen(plan: dict, token: str, open_shopping: Callable[[], None]
                       "calculated the quantities, nutrition and prices.",
                       "Claude (בינה מלאכותית) הציע ארוחות מתוך המתכונים שמתאימים לתשובות שלך. האפליקציה בדקה אותן "
                       "וחישבה את הכמויות, הערכים התזונתיים והמחירים."))
+    if plan.get("repeats_for_budget"):
+        st.caption(tr("Some recipes come back this week to lower the price of your basket.",
+                      "חלק מהמתכונים חוזרים השבוע כדי להוזיל את הסל שלך."))
     if any(meal["recipe"] is None for day in plan["days"] for meal in day["meals"]):
         st.error(tr("Some meals have no matching recipe. Review your preferences to find more options.",
                     "לחלק מהארוחות לא נמצא מתכון מתאים. אפשר לעדכן את ההעדפות כדי להרחיב את המבחר."))

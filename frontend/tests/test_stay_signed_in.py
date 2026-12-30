@@ -7,6 +7,7 @@ from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
 from tests.test_app_flow import COMPLETE, APP, AppTest, backend, click, create_account, start  # noqa: F401
+import api
 from ui import stay_signed_in
 
 HEADERS = {stay_signed_in.HEADER: "1"}
@@ -139,13 +140,29 @@ def test_a_check_that_was_not_saved_says_so_and_is_saved_with_the_next_one(backe
     assert [key for key, checked in boxes(start()).items() if checked] == [first, second]
 
 
-def test_saving_the_same_answers_keeps_the_checks(backend, browser):  # noqa: F811
-    client, db = backend
-    db["test-id"] = COMPLETE
-    app = signed_in(browser)
-    app.checkbox(key=next(iter(boxes(app)))).check().run()
-    checked = db["test-id"].checked
+def save_same_answers(client, app):
     headers = {"Authorization": f"Bearer {app.session_state['token']}"}
     answers = client.get("/profile", headers=headers).json()["profile"]
     assert client.put("/profile", json=answers, headers=headers).status_code == 200
+
+
+def test_saving_the_same_answers_keeps_the_checks(backend, browser):  # noqa: F811
+    client, db = backend
+    db["test-id"] = api._choose_week(COMPLETE)
+    app = signed_in(browser)
+    app.checkbox(key=next(iter(boxes(app)))).check().run()
+    checked = db["test-id"].checked
+    save_same_answers(client, app)
     assert checked and db["test-id"].checked == checked
+
+
+def test_the_same_answers_with_another_week_start_an_empty_list(backend, browser):  # noqa: F811
+    client, db = backend
+    db["test-id"] = COMPLETE  # a week of before 2026-12-30: saving the answers gives a varied one
+    app = signed_in(browser)
+    for key in boxes(app):
+        app.checkbox(key=key).check().run()
+    assert all(boxes(app).values())
+    save_same_answers(client, app)
+    assert db["test-id"].week and db["test-id"].checked == {}
+    assert not any(boxes(start()).values())
