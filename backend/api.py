@@ -469,7 +469,8 @@ def _build_plan(profile: p.Profile) -> dict:
         "chosen_by_claude": bool(profile.claude_week),
         "brought_back_for_budget": bool(profile.brought_back),
         "days": days,
-        "shopping": _shopping(servings, profile, catalogue),
+        "shopping": {**_shopping(servings, profile, catalogue), "not_covered": [
+            meal for meal in p.MEALS if any(day.get(meal) is None for day in week)]},
     }
 
 
@@ -501,6 +502,9 @@ def _shopping(servings: list, profile: p.Profile, catalogue: dict) -> dict:
         "baseline": result.baseline,
         "saving": result.saving,
         "saving_percent": round(100 * result.saving / result.baseline, 1) if result.baseline else None,
+        "current_spend": profile.current_weekly_spend,
+        "below_current_spend": round((profile.current_weekly_spend or 0) - cheapest, 2),
+        "people": profile.people,
         "budget_ceiling": ceiling,
         "over_budget": cheapest > ceiling,
         "items": [

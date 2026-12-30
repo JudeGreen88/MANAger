@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 import streamlit as st
 
 import api_client as api
-from ui.i18n import localized, price, tr, unit_label
+from ui.i18n import localized, option, price, tr, unit_label
 
 CHAINS_HE = {"rami_levy": "רמי לוי", "shufersal": "שופרסל", "osher_ad": "אושר עד"}
 AISLES = {
@@ -124,6 +124,40 @@ def _budget_message(shopping: dict) -> None:
         st.success(tr(f"Within your budget ceiling of {ceiling}.", f"הסל נמצא מתחת לתקרת התקציב שלך, {ceiling}."))
 
 
+def _personal_saving(shopping: dict) -> None:
+    """The basket against what the user said they spend today, with everything the basket leaves out."""
+    spend = shopping["current_spend"]
+    if not spend:
+        return
+    less = shopping["below_current_spend"]
+    amount = price(abs(less))
+    whole_week = not shopping["not_covered"] and not shopping["unknown"]
+    if less <= 0:
+        headline = tr(f"This basket costs {amount} more than you spend on food in a week now.",
+                      f"הסל הזה יקר ב־{amount} ממה שהוצאת עד היום על אוכל בשבוע.") if less else tr(
+                      "This basket costs the same as you spend on food in a week now.",
+                      "הסל הזה עולה בדיוק כמו ההוצאה השבועית שלך על אוכל כיום.")
+    elif whole_week:
+        headline = tr(f"You could save about {amount} this week.", f"אפשר לחסוך השבוע בערך {amount}.")
+    else:
+        headline = tr(f"This basket is {amount} below what you spend on food in a week now.",
+                      f"הסל הזה זול ב־{amount} מההוצאה השבועית שלך על אוכל כיום.")
+    left_out = [option(meal).lower() for meal in shopping["not_covered"]]
+    if shopping["unknown"]:
+        left_out.append(tr("items without a price", "מוצרים ללא מחיר"))
+    left_out.append(tr("oil, salt, sugar and spices", "שמן, מלח, סוכר ותבלינים"))
+    left_out.append(tr("food you buy outside this list", "אוכל שקונים מחוץ לרשימה"))
+    details = tr(f"You told us you spend {price(spend)} a week now. Not in the basket: {'; '.join(left_out)}.",
+                 f"לפי התשובה שלך, ההוצאה השבועית היא {price(spend)}. לא כלול בסל: {'; '.join(left_out)}.")
+    if less > 0 and not whole_week:
+        details += tr(" Your real saving will be smaller.", " החיסכון בפועל יהיה קטן יותר.")
+    if shopping["people"] > 1:
+        details += tr(f" The basket is for {shopping['people']} people.", f" הסל מיועד ל־{shopping['people']} אנשים.")
+    with st.container(border=True, key="personal-saving"):
+        st.markdown(f"**{headline}**")
+        st.caption(details)
+
+
 def where_to_buy(shopping: dict) -> None:
     """Short answer for the weekly plan; the details are in the shopping tab."""
     if not shopping["items"] or not _has_prices(shopping):
@@ -132,6 +166,7 @@ def where_to_buy(shopping: dict) -> None:
     _area_note(shopping)
     _chain_ranking(shopping)
     _budget_message(shopping)
+    _personal_saving(shopping)
 
 
 def compare_screen(shopping: dict, *, demo: bool = False) -> None:
