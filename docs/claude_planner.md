@@ -10,7 +10,8 @@ checks each choice, and chooses by itself whatever is missing.
 3. Claude returns recipe ids only. An id is used if the recipe is allowed, suits the meal and does not repeat too
    often. Code fills the other meals.
 4. Code calculates quantities, nutrition, packages and prices, as before. If Claude's week is over the budget ceiling,
-   code replaces one meal at a time by a cheaper one and keeps the rest of Claude's choices.
+   code replaces one meal at a time by a cheaper one. If the week that fits is one the code built, Claude's choices are
+   put back one by one where they stay within the ceiling and add no repeats.
 5. The accepted choices are saved with the profile, so the week stays the same until an answer changes
    or the user asks for the next week.
 
