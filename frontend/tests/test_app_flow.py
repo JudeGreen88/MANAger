@@ -17,6 +17,7 @@ from manager.catalogue import load_catalogue
 from manager.recipes import load_recipes
 from tests.test_auth import PASSWORD, FakeNeonAuth
 from tests.test_profile import COMPLETE
+from ui import stay_signed_in
 from ui.plan_ui import PHOTOS
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -26,6 +27,7 @@ FORM_NUMBERS = ("age", "height_cm", "weight_kg", "training_per_week",
 
 @pytest.fixture
 def backend(monkeypatch):
+    monkeypatch.setattr(stay_signed_in, "saved_token", lambda: None)  # AppTest has no real cookies
     fake, db, client = FakeNeonAuth(), {}, TestClient(api.app)
     monkeypatch.setattr(auth, "require", lambda name: "https://example.test/db/auth")
 

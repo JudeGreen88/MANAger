@@ -1,8 +1,8 @@
-"""ManaGer frontend. Run Streamlit from frontend/, with the API running."""
+"""ManaGer frontend. Run `streamlit run server.py` from frontend/, with the API running."""
 import streamlit as st
 
 import api_client as api
-from ui import plan_ui, profile_ui, public_ui, statement_ui, theme
+from ui import plan_ui, profile_ui, public_ui, statement_ui, stay_signed_in, theme
 from ui.i18n import api_error, language, tr
 from ui.shopping_ui import shopping_screen
 
@@ -39,6 +39,8 @@ def sign_in_screen(min_password: int, *, start_create: bool = False) -> None:
                     help=tr(f"At least {min_password} characters.", f"לפחות {min_password} תווים.") if creating else None,
                 )
                 submitted = st.form_submit_button(sign_up if creating else sign_in, type="primary")
+            st.caption(tr("You stay signed in on this device for up to 7 days. On a shared computer, sign out when you finish.",
+                          "החיבור נשמר במכשיר הזה עד 7 ימים. במחשב משותף יש להתנתק בסיום."))
             st.button(tr("Back to home", "חזרה לעמוד הבית"),
                       on_click=public_ui.open_view, args=("home",))
             if not submitted:
@@ -54,6 +56,7 @@ def sign_in_screen(min_password: int, *, start_create: bool = False) -> None:
                 return
             st.session_state.token = session["token"]
             st.session_state.user = session["user"]
+            stay_signed_in.remember(session["token"])
             st.rerun()
 
 
@@ -72,6 +75,7 @@ def signed_in_screen(options: dict) -> None:
                 st.error(api_error(str(error)))
                 return
             st.session_state.clear()
+            stay_signed_in.forget()
             public_ui.open_view("signin")
             st.rerun()
     if "saved" not in st.session_state:
@@ -105,11 +109,29 @@ def signed_in_screen(options: dict) -> None:
             plan_ui.weekly_plan_screen(plan, token, open_shopping)
     with shopping_tab:
         if plan is not None:
-            shopping_screen(plan["shopping"])
+            shopping_screen(plan["shopping"], token)
         else:
             st.info(tr("The weekly plan could not be loaded.", "לא ניתן לטעון את התפריט השבועי."))
     with profile_tab:
         profile_ui.summary(token, saved, options)
+
+
+def restore_session() -> str | None:
+    """Sign in again after a reload, with the token this browser kept. Returns an error to show."""
+    if "user" in st.session_state or st.query_params.get("view") == statement_ui.VIEW:
+        return None
+    token = stay_signed_in.saved_token()
+    if not token:
+        return None
+    try:
+        st.session_state.user = api.call("GET", "/auth/user", token)
+    except api.SessionExpired:
+        stay_signed_in.forget()
+        return None
+    except api.ApiError as error:  # the cookie stays: the next run or reload tries again
+        return str(error)
+    st.session_state.token = token
+    return None
 
 
 def page_title() -> str:
@@ -123,9 +145,12 @@ def page_title() -> str:
     return f"{name} · ManaGer" if name else "ManaGer"
 
 
+restore_error = restore_session()
 st.set_page_config(page_title=page_title(), page_icon=str(theme.FAVICON), layout="wide")
 theme.apply()
 theme.masthead()
+if restore_error:
+    st.error(api_error(restore_error))
 try:
     view = st.query_params.get("view", "home")
     signed_in = "user" in st.session_state
@@ -149,6 +174,7 @@ try:
         public_ui.home()
 except api.SessionExpired as error:
     st.session_state.clear()
+    stay_signed_in.forget()
     st.session_state.notice = str(error)
     public_ui.open_view("signin")
     st.rerun()
@@ -156,3 +182,4 @@ except api.ApiError as error:
     st.error(api_error(str(error)))
 if st.query_params.get("view") != statement_ui.VIEW:
     statement_ui.link()
+stay_signed_in.update_cookie()

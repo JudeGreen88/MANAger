@@ -57,6 +57,7 @@ class Profile:
     claude_week: Dict[str, str] = field(default_factory=dict)  # the same, for the meals Claude chose; empty: code chose
     last_week: Tuple[str, ...] = ()  # recipe ids of the week before this one, so the plan can avoid them
     brought_back: Tuple[str, ...] = ()  # the ones of last_week that may return, to keep the week within the budget
+    checked: Dict[str, dict] = field(default_factory=dict)  # ingredient checked off the list (US11) -> packages per chain
 
     def errors(self) -> List[str]:
         """Problems as sentences that say what to fix; empty when valid."""
