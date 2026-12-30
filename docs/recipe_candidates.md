@@ -1,6 +1,7 @@
 # Recipe list (2026-12-27)
 
-Status: **in the app as test data** (`backend/data/recipes.json`): 58 recipes, 56 ingredients.
+Status: **in the app as test data** (`backend/data/recipes.json`): 61 recipes, 56 ingredients.
+#61-63 were added on 2026-12-30 and wait for the team's review and for a photo.
 Numbers are those of the list the team reviewed. Decisions of 2026-12-27: #11 and #12 removed as
 duplicates, #33 (salmon) and the expensive recipes kept (#29, #33, #37, #38 cost more than 12 ILS a portion),
 gluten-free breakfasts added (#49-55), non-kosher recipes added (#56-60) and shown only to users who
@@ -124,7 +125,17 @@ Meat with dairy. No pork or seafood: none was found in the three branch files.
 - **#59:** Brown the beef with the chopped onion and garlic in a non-stick pan. Add the tomato sauce and spices and simmer for 15 minutes. Cook the pasta as the package says, mix and sprinkle the cheese on top.
 - **#60:** Cook the rice, covered, for 15 minutes. Fry the diced chicken in the oil with the spices until cooked through. Mix the yogurt with the lemon juice, crushed garlic and diced cucumber and serve on the chicken and rice.
 
+## F. Ground beef without dairy (added 2026-12-30, to review)
+Until then the only ground beef recipes had cheese, so users who keep kashrut had none.
+
+| # | Recipe | Meals | Min | Ingredients per person | Diet | Contains | Kosher rule | ILS |
+|---|---|---|---|---|---|---|---|---|
+| 61 | Pasta bolognese | lunch, dinner | 30 | 90 g pasta, 100 g ground beef, 100 g tomato sauce, 55 g onion, 5 g garlic, 1 g spice mix | meat | gluten | yes | 7.8 |
+| 62 | Rice with ground beef and vegetables | lunch, dinner | 30 | 80 g white rice, 100 g ground beef, 80 g carrot, 100 g zucchini, 55 g onion, 1 g spice mix, 1 g salt | meat | none | yes | 7.7 |
+| 63 | Beef patties in a pita with tahini | lunch, dinner | 20 | 1 pita, 120 g ground beef, 80 g tomato, 75 g cucumber, 30 g onion, 15 g tahini, 10 g lemon, 1 g spice mix | meat | gluten, sesame | yes | 10.0 |
+
 ## Variety
+Counted on 2026-12-27, before #61-63.
 Number of recipes for breakfast / lunch / dinner. All rows but the first also keep kashrut.
 
 | User | Recipes |

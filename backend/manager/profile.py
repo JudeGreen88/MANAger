@@ -57,6 +57,8 @@ class Profile:
     claude_week: Dict[str, str] = field(default_factory=dict)  # the same, for the meals Claude chose; empty: code chose
     last_week: Tuple[str, ...] = ()  # recipe ids of the week before this one, so the plan can avoid them
     brought_back: Tuple[str, ...] = ()  # the ones of last_week that may return, to keep the week within the budget
+    repeats: Optional[int] = None  # meals that may bring a recipe back in the same week; None: saved before this rule
+    mixed: int = 2  # how the meals of a week differ from each other, see planner.weekly_plan
 
     def errors(self) -> List[str]:
         """Problems as sentences that say what to fix; empty when valid."""

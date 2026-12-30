@@ -47,7 +47,8 @@ DATABASE_PROBLEM = "Could not reach the database."
 SWAP_OPTIONS = 3  # suggestions shown at a time
 DEMO_PROFILE = p.Profile(
     age=23, height_cm=170, weight_kg=65.5, sex="female", training_per_week=2,
-    goal="maintain", meals=("dinner",), style="healthy", liked=("chickpeas_can",),
+    goal="maintain", meals=("dinner",), style="healthy",
+    liked=("ground_beef", "chicken_breast", "eggs", "pasta"), repeats=0,
     kashrut="keep", current_weekly_spend=220, target_weekly_budget=180, people=1,
 )
 
@@ -222,7 +223,7 @@ def put_profile(body: ProfileIn, session: tuple = Depends(signed_in)) -> dict:
     saved = _load(session[1])
     if saved is not None:
         profile = replace(profile, last_week=saved.last_week)
-        if replace(saved, swaps={}, claude_week={}, brought_back=()) == profile:
+        if replace(saved, swaps={}, claude_week={}, brought_back=(), repeats=None, mixed=2) == profile:
             profile = saved  # nothing changed, so the week and the swapped meals stay
     if not profile.claude_week and not profile.swaps:
         profile = _choose_week(profile)
@@ -309,26 +310,36 @@ def _weeks(profile: p.Profile, catalogue: dict) -> tuple:
 
 
 def _choose_week(profile: p.Profile) -> p.Profile:
-    """The profile with a new week: Claude's or the code's, with as few of last week's recipes as possible.
+    """The profile with a new week: Claude's or the code's, as varied as the budget allows (rule 7).
 
-    If that week is over the budget ceiling, last week's recipes return one by one, the one that saves
-    most first, until the code's week fits (rule 7). If no week fits, the varied one stays and the app says so.
+    If a week without repeats is over the budget ceiling, code repeats as few meals as it takes to fit.
+    If none does, last week's recipes return one by one, the one that saves most first. If still no week fits,
+    the cheapest one without last week's recipes stays and the app says it is over the budget.
     """
     catalogue = load_catalogue()
 
     def cost(candidate: p.Profile) -> float:
         return min(_basket(_weeks(candidate, catalogue)[1], candidate, catalogue).totals.values())
 
-    profile = replace(profile, claude_week={}, brought_back=())
-    varied = replace(profile, claude_week=_claude_week(profile))
-    if cost(varied) <= profile.budget_ceiling():
-        return varied
+    profile = replace(profile, claude_week={}, brought_back=(), repeats=0, mixed=2)
+    weeks = [replace(profile, claude_week=_claude_week(profile))]
+    if cost(weeks[0]) <= profile.budget_ceiling():
+        return weeks[0]
+    meals = len(DAYS) * len(profile.meals)
+    # What giving up a rule is worth, in repeated meals: the same base two days in a row is the worst.
+    loss = {2: 0, 1: 1, 0: 5}
+    for repeats, mixed in sorted(((n, mixed) for n in range(meals // 2 + 1) for mixed in loss),
+                                 key=lambda option: (option[0] + loss[option[1]], -option[1])):
+        profile = replace(profile, repeats=repeats, mixed=mixed)
+        if cost(profile) <= profile.budget_ceiling():
+            return profile
+        weeks.append(profile)
     while profile.avoided():
         profile = min((replace(profile, brought_back=(*profile.brought_back, recipe_id))
                        for recipe_id in sorted(profile.avoided())), key=cost)
         if cost(profile) <= profile.budget_ceiling():
             return profile
-    return varied
+    return min(weeks, key=cost)
 
 
 def _claude_week(profile: p.Profile) -> dict:
@@ -431,6 +442,7 @@ def _build_plan(profile: p.Profile) -> dict:
         "targets": targets._asdict(),
         "chosen_by_claude": bool(profile.claude_week),
         "brought_back_for_budget": bool(profile.brought_back),
+        "repeats_for_budget": bool(profile.repeats),
         "days": days,
         "shopping": _shopping(servings, profile, catalogue),
     }

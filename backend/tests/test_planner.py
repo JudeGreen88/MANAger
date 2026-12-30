@@ -7,8 +7,9 @@ import pytest
 
 from manager.catalogue import ALLERGENS, load_catalogue
 from manager.filters import recipe_violations
-from manager.planner import DAYS, allowed_recipes, apply_swaps, slot, swap_options, weekly_plan
-from manager.profile import DIETS, KASHRUT_ANSWERS, MEALS
+from manager.planner import (BASES, DAYS, PROTEINS, allowed_recipes, apply_swaps, bases, proteins, slot,
+                             swap_options, weekly_plan)
+from manager.profile import DIETS, KASHRUT_ANSWERS, MEALS, Profile
 from manager.recipes import Recipe, RecipeError, _check, load_recipes, nutrition
 from tests.test_profile import COMPLETE
 
@@ -183,3 +184,51 @@ def test_swap_suggestions_start_with_recipes_that_were_not_in_last_week():
     week = weekly_plan(RECIPES, CAT, p)
     options = swap_options(week, RECIPES, CAT, p, "Tuesday", "dinner")
     assert options and options[0].id not in last
+
+
+VARIED = replace(OPEN, repeats=0)
+
+
+def test_every_meal_of_a_varied_week_is_a_different_recipe():
+    for meals in (("dinner",), ("lunch", "dinner"), MEALS):
+        for liked in ((), ("chickpeas_can",), ("chicken_breast",), ("eggs", "pasta")):
+            week = recipe_ids(weekly_plan(RECIPES, CAT, replace(VARIED, meals=meals, liked=liked)))
+            assert len(set(week)) == len(week) == 7 * len(meals), (meals, liked)
+
+
+@pytest.mark.parametrize("liked", [(), ("chickpeas_can",), ("chicken_breast",), ("eggs",), ("pasta",), ("rice",),
+                                   ("ground_beef", "chicken_breast", "eggs")])
+def test_dinners_change_base_every_day_and_need_few_proteins(liked):
+    week = [day["dinner"] for day in weekly_plan(RECIPES, CAT, replace(VARIED, meals=("dinner",), liked=liked))]
+    assert not any(bases(a) & bases(b) for a, b in zip(week, week[1:]))
+    assert len({protein for r in week for protein in proteins(r)}) <= 3
+
+
+def test_repeats_are_limited_and_never_on_the_next_day():
+    for mixed in (0, 1, 2):
+        for repeats in range(8):
+            week = weekly_plan(RECIPES, CAT, replace(VARIED, meals=("lunch", "dinner"), repeats=repeats, mixed=mixed))
+            planned = recipe_ids(week)
+            assert len(planned) - len(set(planned)) <= repeats and max(Counter(planned).values()) <= 2
+            for today, tomorrow in zip(week, week[1:]):
+                assert not {r.id for r in today.values()} & {r.id for r in tomorrow.values()}
+
+
+def test_a_varied_week_has_no_gaps_when_few_recipes_fit():
+    p = replace(VARIED, diet="vegan", allergens=("gluten",))
+    assert len(recipe_ids(weekly_plan(RECIPES, CAT, p))) == 21
+
+
+def test_beef_can_be_planned_when_keeping_kosher():
+    allowed = allowed_recipes(RECIPES, CAT, replace(OPEN, kashrut="keep"))
+    assert sum("ground_beef" in r.ingredients for r in allowed) >= 3
+
+
+def test_proteins_and_bases_are_catalogue_ingredients():
+    assert not (set(PROTEINS) | set(BASES)) - set(CAT)
+
+
+def test_weeks_saved_before_the_variety_rule_do_not_change():
+    old = Profile.from_dict({k: v for k, v in OPEN.to_dict().items() if k not in ("repeats", "mixed")})
+    assert old.repeats is None
+    assert max(Counter(recipe_ids(weekly_plan(RECIPES, CAT, old))).values()) == 2
