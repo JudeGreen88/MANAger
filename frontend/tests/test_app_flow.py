@@ -487,14 +487,15 @@ def test_next_week_is_new_saved_and_kept_when_an_answer_changes(backend, monkeyp
 
 
 def test_next_week_stays_within_the_budget_when_a_week_that_fits_exists(backend):
-    call, db = saved_account(backend, meals=("breakfast", "lunch", "dinner"), diet="vegetarian",
-                             allergens=("gluten",), disliked=(), liked=(), people=1)
+    call, db = saved_account(backend, meals=("breakfast", "lunch", "dinner"), diet="none",
+                             allergens=(), disliked=(), liked=(), people=1)
     first = call("GET", "/plan").json()
     lowest = lambda plan: plan["shopping"]["chains"][0]["total"]
     again = lambda plan: sum(e["in_last_week"] for d in plan["days"] for e in d["meals"])
     db["test-id"] = replace(db["test-id"], target_weekly_budget=5000)
     varied = call("POST", "/plan/next").json()
-    assert lowest(varied) > lowest(first) and not varied["brought_back_for_budget"]
+    assert lowest(varied) > lowest(first), "this test needs answers whose second week costs more"
+    assert not varied["brought_back_for_budget"]
 
     ceiling = round((lowest(varied) + lowest(first)) / 2)
     db["test-id"] = replace(db["test-id"], target_weekly_budget=ceiling, flexibility_percent=0, last_week=())

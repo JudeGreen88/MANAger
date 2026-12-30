@@ -47,7 +47,12 @@ DATABASE_PROBLEM = "Could not reach the database."
 SWAP_OPTIONS = 3  # suggestions shown at a time
 # Weeks saved without their meals (Profile.week) are planned again on every visit. They leave out the recipes added
 # since, or the week would change after the user bought the food. Add new recipes here while such profiles exist.
-ADDED_SINCE = frozenset({"beef_bolognese", "beef_rice_vegetables", "beef_patties_pita"})
+ADDED_SINCE = frozenset({
+    "beef_bolognese", "beef_rice_vegetables", "beef_patties_pita",
+    "rice_cakes_tahini_banana", "rice_cakes_crushed_chickpeas", "bean_corn_salad",
+    "chickpeas_broccoli_rice", "tofu_sweet_tomato_rice", "peanut_vegetable_rice",
+    "tomato_rice_chickpeas_olives", "bean_carrot_soup",
+})
 DEMO_PROFILE = p.Profile(
     age=23, height_cm=170, weight_kg=65.5, sex="female", training_per_week=2,
     goal="maintain", meals=("dinner",), style="healthy",

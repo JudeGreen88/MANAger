@@ -20,7 +20,7 @@ reads them. Refresh the copies after each change, including each price update, w
 | Table | File | Content |
 | --- | --- | --- |
 | `ingredients` | `catalogue.csv` | 56 rows, test data |
-| `recipes` | `recipes.json` | 61 rows, test data |
+| `recipes` | `recipes.json` | 69 rows, test data |
 | `products` | `product_map.csv` | the product of each chain for each ingredient |
 | `branch_prices` | `branch_prices.json` | real shelf prices of 16 branches, with branch and file date |
 
