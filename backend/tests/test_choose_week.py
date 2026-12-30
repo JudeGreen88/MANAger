@@ -95,10 +95,32 @@ def test_a_following_week_that_cannot_fit_is_not_much_dearer_than_it_has_to_be(l
 def test_last_weeks_recipes_return_before_a_meal_repeats_within_the_week():
     first = api._choose_week(replace(OPEN, target_weekly_budget=30))
     following = replace(first, last_week=tuple(sorted(set(first.week.values()))), flexibility_percent=0)
-    ceiling = planned(first)[1] + 10
+    ceiling = planned(first)[1] + 30  # closer to the lowest price possible, some meals repeat as well
     chosen = api._choose_week(replace(following, target_weekly_budget=ceiling))
     assert planned(chosen)[1] <= ceiling and chosen.brought_back
     assert len(set(chosen.week.values())) == 21 and not chosen.repeats
+
+
+# Four disliked foods leave 28 of 69 recipes, 8 of them for lunch. Test data.
+FEW_RECIPES = replace(OPEN, age=24, sex="male", height_cm=177, weight_kg=80, training_per_week=3, goal="gain",
+                      kashrut="keep", disliked=("onion", "garlic", "red_pepper", "carrot"), neighbourhood="rehavia",
+                      flexibility_percent=0)
+
+
+@pytest.mark.parametrize("budget, different", [(297, 19), (280, 18), (260, 16), (240, 13)])
+def test_a_week_with_few_recipes_repeats_no_more_than_the_budget_needs(budget, different):
+    chosen = api._choose_week(replace(FEW_RECIPES, target_weekly_budget=budget))
+    recipes, price = planned(chosen)
+    assert price <= budget and len(set(recipes)) >= different
+    days = [tuple(chosen.week[f"{day}:{meal}"] for meal in MEALS) for day in api.DAYS]
+    assert len(set(days)) == 7, "two days are the same"
+    assert all(len(set(day)) == 3 for day in days)
+    assert max(recipes.count(r) for r in recipes) <= 2
+
+
+def test_the_same_answers_always_give_the_same_week():
+    tight = replace(FEW_RECIPES, target_weekly_budget=260)
+    assert api._choose_week(tight) == api._choose_week(tight)
 
 
 def test_meals_become_cheaper_before_any_repeats():

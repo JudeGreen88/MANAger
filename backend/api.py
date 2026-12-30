@@ -11,9 +11,12 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import random
+from collections import Counter
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import date
+from functools import lru_cache
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -353,7 +356,7 @@ def _choose_week(profile: p.Profile) -> p.Profile:
     If a week without repeats is over the budget ceiling, code tries, until a week fits:
     1. to replace meals by others that make the basket cheaper, still without repeats (_cheaper_week);
     2. the same with last week's recipes, one at a time, so no more of them return than it takes;
-    3. to repeat as few meals as it takes;
+    3. to repeat as few meals as it takes, one more at a time, first by price and then by the planner's own rules;
     4. the rule of before (any recipe up to twice), which sometimes finds a cheaper basket;
     5. to bring back last week's recipes one by one, the one that saves most first, with the rules of 3 and then of 4.
     If still no week fits, repeats would not help: the cheapest week of 1 stays, with at most a third of its meals from
@@ -390,10 +393,15 @@ def _choose_week(profile: p.Profile) -> p.Profile:
     meals = len(DAYS) * len(profile.meals)
     if profile.last_week:
         cheaper = [_cheaper_week(week, returning=meals // 3) for week in cheaper]
-        for week in cheaper:
-            returned = _cheaper_week(week, returning=meals)
-            if fits(returned):
-                return returned
+    repeated = min(cheaper, key=cost)
+    if profile.last_week:
+        repeated = _cheaper_week(repeated, returning=meals)
+        if fits(repeated):
+            return repeated
+    for repeats in range(1, meals // 2 + 1):
+        repeated = _cheaper_week(replace(repeated, repeats=repeats), returning=meals, tries=0)
+        if fits(repeated):
+            return repeated
     # What giving up a rule is worth, in repeated meals: the same base two days in a row is the worst.
     loss = {2: 0, 1: 1, 0: 5}
     for repeats, mixed in sorted(((n, mixed) for n in range(meals // 2 + 1) for mixed in loss),
@@ -418,11 +426,14 @@ def _choose_week(profile: p.Profile) -> p.Profile:
     return min(cheaper, key=cost)
 
 
-def _cheaper_week(profile: p.Profile, returning: int = 0) -> p.Profile:
+def _cheaper_week(profile: p.Profile, returning: int = 0, tries: int = 40) -> p.Profile:
     """The profile with a cheaper week: one meal at a time is replaced, the change that saves most first,
     until the week is within the budget ceiling or no change saves anything.
 
-    A replacement passes the same filters, is not in this week, and does not put the same base (pasta, rice, bread...)
+    One change at a time can get stuck above a week that fits, so then a few meals are changed at random and the search
+    goes on from there, up to `tries` times. The random numbers are the same every time, and so is the result.
+
+    A replacement passes the same filters, is not in this week (except `profile.repeats` meals), and does not put the same base (pasta, rice, bread...)
     on the same meal two days in a row. At most `returning` meals of the week come from last week, or as many as already do.
     The planner counts new ingredients; this counts shekels.
     """
@@ -431,35 +442,82 @@ def _cheaper_week(profile: p.Profile, returning: int = 0) -> p.Profile:
     by_id = {r.id: r for r in recipes}
     kcal, products, prices = daily_targets(profile).kcal, by_ingredient(load_map()), _prices(profile)
     servings = {(r.id, meal): portion(r, meal, kcal, catalogue) for r in recipes for meal in r.meals}
+    last_week = frozenset(profile.last_week)
+    nothing = (0.0,) * len(shopping.CHAINS)
 
-    def cost(week: dict) -> float:
-        meals = [servings[recipe_id, place.split(":")[1]] for place, recipe_id in week.items()]
-        items = shopping.shopping_list(meals, profile.people, catalogue, products)
-        return min(shopping.compare(items, prices).totals.values())
+    @lru_cache(maxsize=None)
+    def price(ingredient_id: str, quantity: float) -> tuple:
+        """Shekels per chain for one line of the shopping list; nothing if it is not bought or a price is unknown."""
+        items = shopping.shopping_list([{ingredient_id: quantity}], profile.people, catalogue, products)
+        each = [shopping.price_of(item, chain, prices) for item in items for chain in shopping.CHAINS]
+        return nothing if not each or None in each else tuple(each)
+
+    def needs(week: dict) -> Counter:
+        total = Counter()
+        for place, recipe_id in week.items():
+            total.update(servings[recipe_id, place.split(":")[1]])
+        return total
 
     def changes(week: dict) -> list:
-        used = set(week.values())
-        returned = len(last_week.intersection(used))
+        """The (place, recipe id) pairs that may replace a meal of the week."""
+        count = Counter(week.values())
+        used = set(count)
+        if len(week) - len(count) < (profile.repeats or 0):
+            used = {recipe_id for recipe_id, times in count.items() if times > 1}
+        returned = sum(recipe_id in last_week for recipe_id in week.values())
         found = []
         for place in week:
             day, meal = place.split(":")
             index = DAYS.index(day)
             near = [week.get(slot(DAYS[i], meal)) for i in (index - 1, index + 1) if 0 <= i < len(DAYS)]
             taken = {base for recipe_id in near if recipe_id for base in bases(by_id[recipe_id])}
-            found += [{**week, place: r.id} for r in recipes
-                      if meal in r.meals and r.id not in used and not bases(r) & taken
+            close = {*near, *(week.get(slot(day, other)) for other in profile.meals)}
+            found += [(place, r.id) for r in recipes
+                      if meal in r.meals and r.id not in used and r.id not in close and not bases(r) & taken
                       and (r.id not in last_week or returned - (week[place] in last_week) < returning)]
         return found
 
-    last_week = frozenset(profile.last_week)
-    week = dict(profile.week)
-    returning = max(returning, len(last_week.intersection(week.values())))  # some return when there are too few others
-    total = cost(week)
-    while total > profile.budget_ceiling():
-        best = min(((cost(changed), i, changed) for i, changed in enumerate(changes(week))), default=None)
-        if best is None or best[0] >= total:
+    def lowered(week: dict) -> tuple:
+        """(total, week) after every single change that saves, the one that saves most first."""
+        week = dict(week)
+        needed = needs(week)
+        totals = [sum(chain) for chain in zip(nothing, *(price(i, q) for i, q in needed.items()))]
+        while min(totals) > profile.budget_ceiling():
+            best = None
+            for place, recipe_id in changes(week):
+                meal = place.split(":")[1]
+                old, new = servings[week[place], meal], servings[recipe_id, meal]
+                changed = list(totals)
+                for i in {**old, **new}:
+                    before = needed[i]
+                    after = before - old.get(i, 0) + new.get(i, 0)
+                    if after != before:
+                        changed = [t - x + y for t, x, y in zip(changed, price(i, before), price(i, after))]
+                if best is None or min(changed) < min(best[0]) - .001:
+                    best = changed, place, recipe_id
+            if best is None or min(best[0]) > min(totals) - .01:
+                break
+            totals, place, recipe_id = best
+            week[place] = recipe_id
+            needed = needs(week)
+        return min(totals), week
+
+    # Some return when there are too few others.
+    returning = max(returning, sum(recipe_id in last_week for recipe_id in profile.week.values()))
+    total, week = lowered(profile.week)
+    chance = random.Random(0)
+    for _ in range(tries):
+        if total <= profile.budget_ceiling():
             break
-        total, _, week = best
+        other = dict(week)
+        for _ in range(4):
+            options = changes(other)
+            if options:
+                place, recipe_id = chance.choice(options)
+                other[place] = recipe_id
+        other_total, other = lowered(other)
+        if other_total < total - .01:
+            total, week = other_total, other
     kept = {place: recipe_id for place, recipe_id in profile.claude_week.items() if week.get(place) == recipe_id}
     back = last_week.intersection(week.values()) - set(profile.week.values())
     return replace(profile, week=week, claude_week=kept, brought_back=tuple(sorted(back.union(profile.brought_back))))
