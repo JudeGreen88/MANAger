@@ -78,6 +78,7 @@ H6. Invite code expiry, owner approval, member removal and the consent text work
 | Missing prices | Excluded everywhere, marked "price unknown" |
 | Kashrut | Recipe-level rule |
 | Savings baseline | Average of the three chains |
+| Personal saving | Under the chain ranking, the weekly plan compares the cheapest basket with what the user said they spend today (US3, 2026-12-30). It says "you could save" only when the basket has all three meals and every price; otherwise it names what is left out and says the real saving will be smaller. The savings baseline of the success metric stays the average of the three chains |
 | UI design | Stitch prototype in `design/` (reference only, mock data labelled "Test data"); app stays Streamlit |
 | Name and logo | Written "ManaGer" (was "MANAger"), 2026-12-27; wordmark with a fork as the first m, green `#137C3B` or white, files in `design/logo/`. File, folder, repository, Railway and Stitch project names keep the old spelling |
 | Roommates household | V1.1, design in `docs/roommates_household.md`. Meals `together`/`solo` with portion size; strictest common allergen/diet/kashrut filter in code; owner builds and locks the plan; only the household total ceiling binds; leftover package split by use; join by expiring invite code with owner approval and own accounts; V1 core "people" only multiplies quantities |
