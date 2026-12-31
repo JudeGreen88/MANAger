@@ -87,7 +87,7 @@ def _area_note(shopping: dict) -> None:
                    "אפשר לבחור שכונה בלשונית הפרופיל, בכפתור שינוי התשובות."))
 
 
-def _has_prices(shopping: dict) -> bool:
+def has_prices(shopping: dict) -> bool:
     return len(shopping["unknown"]) < len(shopping["items"])
 
 
@@ -160,7 +160,7 @@ def _personal_saving(shopping: dict) -> None:
 
 def where_to_buy(shopping: dict) -> None:
     """Short answer for the weekly plan; the details are in the shopping tab."""
-    if not shopping["items"] or not _has_prices(shopping):
+    if not has_prices(shopping):
         return
     st.subheader(tr("Where to buy this week", "איפה לקנות השבוע"))
     _area_note(shopping)
@@ -198,7 +198,7 @@ def compare_screen(shopping: dict, *, demo: bool = False) -> None:
                    f"מוצרים ללא מחיר שאינם נכללים בסכומים: {hebrew}."))
 
     st.subheader(tr("Compare the same basket", "השוואת אותו סל"))
-    if not _has_prices(shopping):
+    if not has_prices(shopping):
         st.info(tr("There are no prices to compare for this basket.", "אין מחירים להשוואה עבור הסל הזה."))
         return
     _chain_ranking(shopping)
@@ -235,10 +235,13 @@ def checklist_screen(shopping: dict, *, key_prefix: str = "", token: str | None 
     chain = st.radio(tr("Show packages and prices for", "הצגת אריזות ומחירים לפי רשת"), list(names),
                      format_func=names.__getitem__, horizontal=True, key=f"{key_prefix}chain")
     selected = next(entry for entry in shopping["chains"] if entry["id"] == chain)
-    summary_label = tr("Known subtotal", "סכום חלקי ידוע") if shopping["unknown"] else tr(
-        "Checkout total", "סך הכול בקופה"
-    )
-    st.caption(f"{summary_label} · {price(selected['total'])}")
+    if has_prices(shopping):
+        summary_label = tr("Known subtotal", "סכום חלקי ידוע") if shopping["unknown"] else tr(
+            "Checkout total", "סך הכול בקופה"
+        )
+        st.caption(f"{summary_label} · {price(selected['total'])}")
+    else:
+        st.caption(tr("No total available", "אין סכום זמין"))
     where = localized(selected, "branch")
     if selected["distance_km"] is not None:
         where += f" · {_distance(selected)}"
