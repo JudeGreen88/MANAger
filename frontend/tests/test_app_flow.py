@@ -184,6 +184,34 @@ def test_public_sample_week_is_labelled_as_test_data(backend, lang, label):
     assert [w.value.startswith(label) for w in app.tabs[0].warning] == [True]
 
 
+@pytest.mark.parametrize("lang,unavailable", [
+    ("en", "No comparable prices for this basket."),
+    ("he", "אין מחירים להשוואה עבור הסל הזה."),
+])
+def test_unpriced_sample_keeps_the_list_without_a_winner_or_zero_total(backend, lang, unavailable):
+    sample = backend[0].get("/demo/plan").json()
+    basket = sample["shopping"]
+    basket["unknown"] = [item["name"] for item in basket["items"]]
+    basket["unknown_he"] = [item["name_he"] for item in basket["items"]]
+    for item in basket["items"]:
+        for offer in item["chains"].values():
+            offer["price"] = None
+    for chain in basket["chains"]:
+        chain["total"] = 0
+    basket.update(saving=0, saving_percent=None, baseline=0)
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"], app.query_params["lang"] = "demo", lang
+    app.session_state["sample_plan"] = sample
+    app.run()
+    assert not app.exception
+    assert not any('<section class="mana-sample-basket"' in el.proto.body for el in app.get("html"))
+    assert not any("₪0.00" in el.value for el in app.caption)
+    assert any(unavailable in el.value for el in app.info)
+    assert len(app.checkbox) == len(basket["items"])
+    app.checkbox[0].check().run()
+    assert app.checkbox[0].value
+
+
 def test_public_sample_uses_the_dated_branch_prices(backend):
     response = backend[0].get("/demo/plan")
     assert response.status_code == 200
