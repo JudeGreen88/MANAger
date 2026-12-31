@@ -94,8 +94,11 @@ def demo() -> None:
         st.button(tr("Try again", "ניסיון נוסף"))
         return
     shopping = plan["shopping"]
-    cheapest = shopping["chains"][0]
-    _basket_preview(shopping, cheapest)
+    if shopping_ui.has_prices(shopping):
+        _basket_preview(shopping, shopping["chains"][0])
+    elif shopping["items"]:
+        st.info(tr("No comparable prices for this basket. You can still use the shopping list.",
+                   "אין מחירים להשוואה עבור הסל הזה. עדיין אפשר להשתמש ברשימת הקניות."))
 
     tabs = {
         "week": tr("Weekly plan", "תפריט שבועי"),
